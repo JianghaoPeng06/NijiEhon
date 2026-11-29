@@ -188,12 +188,28 @@ const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html
 
 const canonicalUrl = file => `${siteOrigin}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}`;
 
-function searchHead(html, file, description) {
+function searchHead(html, file, description, shareTags = '') {
   const tags = description
     ? `<meta name="description" content="${escape(description.replace(/\s+/g, ' ').trim())}">\n<link rel="canonical" href="${canonicalUrl(file)}">`
     : '<meta name="robots" content="noindex">';
   return html.replace(/<\/title>(?:\n<!-- BEGIN ADMIN: seo -->[\s\S]*?<!-- END ADMIN: seo -->)?/,
-    () => `</title>\n<!-- BEGIN ADMIN: seo -->\n${tags}\n<!-- END ADMIN: seo -->`);
+    () => `</title>\n<!-- BEGIN ADMIN: seo -->\n${tags}${shareTags}\n<!-- END ADMIN: seo -->`);
+}
+
+function shareMetadata(item, file, description, article) {
+  const tags = [
+    ['og:type', article ? 'article' : 'website'],
+    ['og:site_name', 'NijiEhon'],
+    ['og:url', canonicalUrl(file)],
+    ['og:title', item.title],
+    ['og:description', description],
+    ['twitter:card', item.image ? 'summary_large_image' : 'summary']
+  ];
+  if (item.image) {
+    tags.push(['og:image', new URL(item.image, siteOrigin).href], ['og:image:alt', item.imageAlt || item.title]);
+  }
+  return tags.map(([key, value]) =>
+    `\n<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escape(value)}">`).join('');
 }
 
 function sitemap(files) {
@@ -579,11 +595,13 @@ export function detail(shell, collection, item, products) {
   const content = !available ? `<article><h1>${escape(item.title)}</h1><p>这项内容目前未公开。</p></article>` : article ? articleDetails(item, products) : productDetails(item, products);
   const extraScript = available && !article ? '<script type="module" src="product.js"></script>\n' : '';
   const html = pageShell(shell, item.title, content, extraScript, `<a href="${list}">${section}</a> / `);
-  if (item.preview || item.status !== 'published') return searchHead(html);
-  const description = article
-    ? item.summary || item.blocks?.find(block => block.type === 'paragraph')?.text || `${item.title} · NijiEhon 研究`
-    : `了解${item.title}的使用说明与规格示例。本站的产品页面和购物车用于学习与演示。`;
-  return searchHead(html, route(collection, item.slug), description);
+  if (item.preview || !available) return searchHead(html);
+  const file = route(collection, item.slug);
+  const firstParagraph = article ? item.blocks.find(block => block.type === 'text')?.text : item.body;
+  const excerpt = Array.from((firstParagraph || '').replace(/\s+/g, ' ').trim());
+  const summary = item.summary || (excerpt.length > 160 ? excerpt.slice(0, 159).join('') + '…' : excerpt.join('')) || item.title;
+  const description = article ? summary : `了解${item.title}的使用说明与规格示例。本站的产品页面和购物车用于学习与演示。`;
+  return searchHead(html, file, item.status === 'published' ? description : '', shareMetadata(item, file, summary, article));
 }
 
 export function render(data, read) {

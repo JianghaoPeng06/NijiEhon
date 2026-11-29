@@ -30,7 +30,8 @@
       const url = shareButton.dataset.share;
       if (navigator.share) {
         try {
-          await navigator.share({ title: document.title, url });
+          const text = document.querySelector('meta[property="og:description"]')?.content;
+          await navigator.share({ title: document.title, text, url });
           return;
         } catch (error) {
           if (error.name === 'AbortError') return;
