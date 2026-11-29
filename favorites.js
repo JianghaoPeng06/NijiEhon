@@ -23,6 +23,28 @@
     timer = setTimeout(() => { feedback.textContent = ''; }, 4000);
   }
 
+  const shareButton = document.querySelector('button[data-share]');
+  if (shareButton) {
+    shareButton.hidden = false;
+    shareButton.addEventListener('click', async () => {
+      const url = shareButton.dataset.share;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        report('分享链接已复制');
+      } catch {
+        window.prompt('复制分享链接', url);
+      }
+    });
+  }
+
   function render(saved) {
     for (const button of buttons) {
       const active = saved.has(button.dataset.favorite);

@@ -254,6 +254,14 @@ function favoriteMarker(collection, item) {
   return `<span class="favorite-badge" data-favorite-marker="${route(collection, item.slug)}" aria-hidden="true" hidden>${bookmark}</span>`;
 }
 
+function detailActions(collection, item) {
+  if (item.preview) return '';
+  return `<div class="detail-actions">
+<button type="button" data-share="${canonicalUrl(route(collection, item.slug))}" hidden>分享</button>
+${favoriteButton(collection, item)}
+</div>`;
+}
+
 function productCard(item, saved = false) {
   const href = route('products', item.slug);
   const price = item.priceMode === 'hidden' ? '' : `${item.sample ? '样例 · ' : ''}${displayPrice(item)}`;
@@ -384,7 +392,7 @@ ${info ? `<p class="product-kicker">${info}</p>` : ''}
 <h1>${escape(item.title)}</h1>
 <div class="product-offer">
 <p class="product-price">${item.sample ? '<span>样例价格</span> ' : ''}${displayPrice(item)}</p>
-${item.preview ? '' : favoriteButton('products', item)}
+${detailActions('products', item)}
 </div>
 ${item.summary ? `<p class="product-intro">${escape(item.summary)}</p>` : ''}
 ${purchaseForm(item)}
@@ -434,7 +442,7 @@ ${outlineList}
 </div>
 </nav>` : '';
   return `<article class="research-article">
-<div class="article-toolbar"><a href="research.html">探索研究</a>${item.preview ? '' : favoriteButton('articles', item)}</div>
+<div class="article-toolbar"><a href="research.html">探索研究</a>${detailActions('articles', item)}</div>
 <div class="article-header">
 ${articleMeta(item)}
 <h1>${escape(item.title)}</h1>
