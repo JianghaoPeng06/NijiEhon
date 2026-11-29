@@ -198,16 +198,26 @@ async function connect(id) {
   await main.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.until('!document.querySelector("#site-search").open && document.activeElement.matches("header .search")');
+  const researchPage = await (await fetch(origin + '/research.html')).text();
+  const researchCards = researchPage.match(/<!-- BEGIN ADMIN: research -->([\s\S]*?)<!-- END ADMIN: research -->/)?.[1] || '';
+  const researchArticles = Array.from(researchCards.matchAll(/<a\b[^>]*href="(guide-[a-z0-9-]+\.html)"[^>]*>([\s\S]*?)<\/a>/g),
+    ([, href, card]) => ({ href, pinned: card.includes('class="article-pin"'), date: card.match(/<time datetime="([^"]+)"/)?.[1] || '' }));
+  assert(researchArticles.length, 'research has published articles');
+  assert.deepEqual(researchArticles, researchArticles.toSorted((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.localeCompare(a.date)),
+    'research lists pins first and newest articles first within each group');
+  const homeArticles = researchArticles.slice(0, 6).map(card => card.href);
   assert(await main.run(`(() => {
     const poster = document.querySelector(".banner").getBoundingClientRect();
-    const articles = [...document.querySelectorAll(".article-list > a")];
+    const articles = [...document.querySelectorAll(".home-article-list > a")];
+    const expected = ${JSON.stringify(homeArticles)};
     return Math.abs(poster.width / poster.height - 16 / 9) < 0.01
-      && articles.length === 3 && articles.every(link => {
+      && articles.length === expected.length && articles.every((link, index) => {
         const image = link.querySelector(".mini").getBoundingClientRect();
-        return Math.abs(image.width - image.height) < 1 && getComputedStyle(link).borderBottomWidth === "0px"
-          && !!link.querySelector("time[datetime='2026-11-28']");
+        return link.getAttribute("href") === expected[index]
+          && Math.abs(image.width - image.height) < 1 && getComputedStyle(link).borderBottomWidth === "0px"
+          && !!link.querySelector("time[datetime]");
       });
-  })()`), 'poster ratio, square article thumbnails and dates are present');
+  })()`), 'poster ratio and up to six articles with pins first, square thumbnails and dates');
   assert(await main.run(`(() => {
     const button = document.querySelector("header .login");
     const login = getComputedStyle(button);
@@ -216,7 +226,6 @@ async function connect(id) {
       && width >= 84 && height === 36 && getComputedStyle(button, "::after").height === "44px"
       && getComputedStyle(document.querySelector(".login-privacy")).textAlign === "center";
   })()`), 'the low, wide dark login pill retains a 44px hit area');
-  const researchPage = await (await fetch(origin + '/research.html')).text();
   const featured = researchPage.match(/<div class="grid">([\s\S]*?)<\/div>\s*(?:<div class="article-list">|<!-- END ADMIN: research -->)/)?.[1];
   assert.equal(featured?.match(/class="article-meta"/g)?.length, 3, 'all featured research cards show dates and reading times');
   assert(await main.run('getComputedStyle(document.querySelector("header"), "::after").transitionDuration === "0.22s"'));

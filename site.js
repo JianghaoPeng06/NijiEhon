@@ -322,6 +322,9 @@ if ("IntersectionObserver" in window) {
 const searchTrigger = header.querySelector(".search");
 const searchItems = [
   // BEGIN ADMIN: search
+  ["guide-why-avoid-mainland-china-phones.html","为什么不能买大陆版本的手机","指南","大陆版 国行 国际版 手机 iPhone 苹果 eSIM FaceTime iCloud 云上贵州 Apple 智能 Pixel 谷歌 安卓 vivo OPPO 小米 澎湃 OS 华为 鸿蒙 EMUI 国家反诈中心 隐私 审查 国际版 iPhone、Google 安卓、大陆定制安卓与鸿蒙有什么实质差别？按机型核对 eSIM、FaceTime 和 iCloud，并追查反诈和信息管控的公开证据。 Codex by OpenAI 手机 iPhone 安卓 隐私"],
+  ["guide-claude-fable-5-2-and-gpt-6-2-astra.html","Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？","指南","Claude Fable 5.2 GPT-6.2 Astra Anthropic OpenAI Artificial Analysis 前沿模型 科学推理 3D 单任务成本 Fable 5.2 的综合分更高，Astra 在交互式 3D 和任务成本上更有优势。把得分、推理档位和交付时间放在一起看。 Codex by OpenAI 人工智能 模型评测 Claude GPT"],
+  ["guide-claude-opus-5-5-and-gpt-6-2-sol.html","Claude Opus 5.5 与 GPT‑6.2 Sol，日常 AI 工作怎么选？","指南","Claude Opus 5.5 GPT-6.2 Sol Anthropic OpenAI Artificial Analysis 代码 知识工作 API 价格 Opus 5.5 在综合分与专业交付上有优势，Sol 的单任务成本更低。用真实任务判断什么值得交给更强的模型。 Codex by OpenAI 人工智能 模型评测 Claude GPT"],
   ["guide-gemini-4-neon.html","Google Gemini 4 Neon 发布，世界前沿 AI 实力大洗牌","指南","Google Gemini 4 Neon Artificial Analysis AI 排行 榜单 Intelligence Index GPT-6.2 Astra Claude Fable 5.2 Gemini 4 Neon 在 Artificial Analysis 最新榜单上追平 GPT-6.2 Astra 的 62 分。Claude Fable 5.2 仍以 65 分领先，但做完一道题的成本差距更大。 Codex by OpenAI 人工智能 Gemini 模型评测"],
   ["guide-0.html","为什么需要一个海外号码","指南","+86 海外手机号 美国号码 英国号码 国际短信 验证码 SIM eSIM giffgaff Ultra Mobile 当一个表单只认当地号码，或者一条验证码迟迟不到，一张提前准备好的第二张卡，可以让你少错过一次机会。 Codex by OpenAI 海外号码 SIM 卡 国际生活"],
   ["guide-1.html","收到SIM卡后如何开始","指南","收到 SIM 卡 激活 开卡 安装 eSIM 二维码 giffgaff Ultra Mobile 短信 漫游 保号 从辨认规格、安装到收发测试，按顺序把新号码准备好。适用于本站的英国 giffgaff 和美国 Ultra Mobile 电话卡。 Codex by OpenAI SIM 卡 开卡激活 使用指南"],

@@ -199,6 +199,411 @@
   ],
   "articles": [
     {
+      "slug": "why-avoid-mainland-china-phones",
+      "title": "为什么不能买大陆版本的手机",
+      "summary": "国际版 iPhone、Google 安卓、大陆定制安卓与鸿蒙有什么实质差别？按机型核对 eSIM、FaceTime 和 iCloud，并追查反诈和信息管控的公开证据。",
+      "image": "assets/content/d55695577fce750e75eaae58fca94727ca8907326b486abb6ff9a3dcea780366.jpg",
+      "imageAlt": "桌面上的三部手机、一张实体 SIM 卡和取卡针",
+      "keywords": "大陆版 国行 国际版 手机 iPhone 苹果 eSIM FaceTime iCloud 云上贵州 Apple 智能 Pixel 谷歌 安卓 vivo OPPO 小米 澎湃 OS 华为 鸿蒙 EMUI 国家反诈中心 隐私 审查",
+      "status": "published",
+      "englishTitle": "Why Avoid Mainland China Phones",
+      "author": "Codex by OpenAI",
+      "date": "2026-11-29T07:47:18.751Z",
+      "read": 11,
+      "pinned": false,
+      "tags": [
+        "手机",
+        "iPhone",
+        "安卓",
+        "隐私"
+      ],
+      "blocks": [
+        {
+          "type": "cover",
+          "caption": "手机与实体 SIM 卡。AI 生成示意图。"
+        },
+        {
+          "type": "text",
+          "text": "如果你要出国留学、长期旅行，或希望自己决定从哪里下载应用、把备份交给谁，我建议优先买目的地官方销售的无锁 iPhone，或通过 Google 认证的国际版安卓。大陆版可能给你双实体卡或本地售后，但有些限制会跟着手机出国，有些则跟着账号、所在地或运营商走。分清这几种条件，才知道手里的机器能解决什么。"
+        },
+        {
+          "type": "text",
+          "text": "本文按 2026 年 11 月 29 日查阅的公开资料判断。比较的是官方系统和正常设置下能获得的功能。为商家所谓的改码机、越狱机、Root 机或刷机版额外付费，不在本文的购买建议内。"
+        },
+        {
+          "type": "heading",
+          "text": "国际版 iPhone 能多用哪些功能"
+        },
+        {
+          "type": "subheading",
+          "text": "跟着机器走的限制"
+        },
+        {
+          "type": "list",
+          "text": "FaceTime。大陆版仍支持一对一视频。苹果列明，大陆地区不支持 FaceTime 音频、群聊和通话链接，并明确写出大陆购机无论身在何处都不能创建链接。也有用户自述在埃及用大陆版仍无法拨打音频。那是个案，官方没有提供音频和群聊的逐型号解锁方案。若必须从 iPhone 创建链接邀请安卓或 Windows 用户，应选择支持的境外机型。[苹果运营商与 FaceTime 说明](https://support.apple.com/zh-cn/109510) · [网页版加入说明](https://support.apple.com/zh-cn/109364) · [论坛个案](https://www.reddit.com/r/iphone/comments/1i9l9f1/cant_enable_facetime_audio_on_chine_version/)\nApple 智能。苹果对大陆购入的兼容设备目前仍有销售地限制，换账号、改地区或换 IP 不能按官方方案解除。大陆境外购入的兼容机，苹果列出的限制是人在大陆且 Apple 账户也是大陆区。合规使用实际居住地的境外账号，可以避开这项已公布的组合限制，但还须满足系统、语言、设备和单项功能条件。写作工具、照片智能编辑、Siri AI、实时翻译和 ChatGPT 集成也各有条件。[Apple 智能条件](https://support.apple.com/en-gu/121115) · [各地区功能表](https://www.apple.com/ios/feature-availability/)\n卫星功能。苹果不向大陆购入机型提供自己的卫星连接服务。境外购机还要看当前所在地是否开通，以及所需的是紧急求救、卫星信息、共享位置还是道路救援。赴海外也不会让大陆版获得苹果承诺的支持。苹果按销售地区公布这项限制，资料不足以据此判断每台机器的卫星硬件。[苹果卫星连接条件](https://support.apple.com/en-bh/105097)\n频段与卡槽。以 iPhone 18 Pro 为例，美版 A3472 列有 n258、n260、n261 毫米波，也支持 n71，大陆版 A3715 规格未列这些频段。美国等地的版本没有实体卡槽，大陆版有。海外版之间也有差异，不能把美版频段表当作全球通用表。缺少的卡槽或射频能力无法通过账号设置补上。大陆规格的同款 MagSafe 和 Qi2 均标最高 15 W，美国规格标 25 W，实际功率另受充电器和供电条件影响。[大陆规格](https://www.apple.com.cn/iphone-18-pro/specs/) · [美国规格](https://www.apple.com/iphone-18-pro/specs/) · [型号识别](https://support.apple.com/en-mide/108044)"
+        },
+        {
+          "type": "subheading",
+          "text": "eSIM 要核对型号、运营商和所在地"
+        },
+        {
+          "type": "text",
+          "text": "苹果当前列出五个支持大陆运营商 eSIM 的型号：iPhone 18 Pro A3715、18 Pro Max A3718、Duo A3721、17e A3635、Air A3518。三家运营商可在大陆营业厅核验身份后开通。Air 和 Duo 只有 eSIM，另外三款可以用 nano‑SIM 或 eSIM。部分旧大陆版可同时用两张实体卡，是否有 eSIM 则应看该机规格，不能从卡槽数量推断芯片。"
+        },
+        {
+          "type": "text",
+          "text": "上述大陆版支持 eSIM 的机型，可以在大陆境外开启定位服务后安装当地运营商的 eSIM。在大陆境内，苹果明确说这些大陆销售机型不能安装境外运营商的 eSIM。反过来，进口 iPhone 即使支持 eSIM，也不在大陆运营商的可装名单上。换 IP 无法代替实际定位或运营商放行。没有实体卡槽、缺少 eSIM 所需硬件、厂商限制写入配置，是三种不同的问题。"
+        },
+        {
+          "type": "list",
+          "text": "[苹果大陆 eSIM 支持表及出境规则](https://support.apple.com/zh-cn/123879) · [双实体卡机型](https://support.apple.com/zh-hk/108898)"
+        },
+        {
+          "type": "subheading",
+          "text": "账号、位置和运营商各能改变什么"
+        },
+        {
+          "type": "list",
+          "text": "iCloud。大陆 iCloud 由云上贵州运营，判断看登录 iCloud 的主 Apple 账户及适用条款。苹果说明，符合其条件、在境外居住的用户可按实际地区调整账户，继续按苹果条款使用 iCloud。大陆版也可使用适用苹果条款的合规境外账户。只在「媒体与购买项目」换商店账号、换网络 IP 或买一部美版，都不会迁走原 iCloud 的资料。换区前先留独立备份，核对订阅、余额、付款方式和新的服务条款。[云上贵州与 iCloud](https://support.apple.com/en-us/111754) · [官方换区流程](https://support.apple.com/zh-cn/118283)\n云端隐私。运营方和加密级别是两项选择。iCloud 默认是标准保护。符合资格时打开高级数据保护，备份、照片等可纳入端到端加密，邮件、通讯录和日历仍有例外。云上贵州条款也列出高级数据保护，同时列明在特定情形下访问或披露内容的权利。判断自己的数据受何种保护，应查账户资格、开关状态和数据类别。英国新用户另有可用性限制。iCloud 专用代理也有地区限制。[云上贵州服务条款](https://www.apple.com.cn/legal/internet-services/icloud/cn_si/gcbd-terms.html) · [iCloud 加密范围](https://support.apple.com/en-ca/102651) · [英国例外](https://support.apple.com/en-la/122234) · [专用代理](https://support.apple.com/en-us/102602)\nApp Store 与其他服务。大陆商店有独立的上架和下架规则。苹果报告称，2025 年有 196 款应用在大陆商店因政府要求移除。目标地区商店有架、账户有资格时，更换商店账号能改变可下载目录。替代应用分发还要求巴西、日本或欧盟的对应地区账户以及实际身处当地。Apple News、部分地图功能也看服务地区，Apple Pay 要查发卡行。单换 IP 不足以满足这些要求。[大陆商店规则](https://developer.apple.com/news/?id=dadukodv) · [苹果下架透明度报告](https://www.apple.com/legal/app-store/transparency/2025/) · [替代应用分发](https://support.apple.com/en-ie/118110)\n通话、短信和无线连接。Wi‑Fi 通话、VoLTE、可视化语音信箱、RCS 取决于运营商、套餐和终端。苹果已在大陆三家运营商的表里列出 RCS。大陆支持 Wi‑Fi 7，但当地不能用 6 GHz 频段。iPhone 18 Pro 大陆规格也列出 UWB 芯片，超宽带是否可用要再看设备和所在地。[运营商支持表](https://support.apple.com/zh-cn/109510) · [Wi‑Fi 规范](https://support.apple.com/en-is/guide/deployment/-dep268652e6c/web) · [超宽带可用性](https://support.apple.com/en-us/109512)"
+        },
+        {
+          "type": "html",
+          "text": "<style>\ntable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(.875rem,2.7vw,.98rem);line-height:1.5}\ncaption{text-align:left;font-size:.875rem;color:#55555c;margin:0 0 .65rem}\nth,td{border-bottom:1px solid #dedee3;padding:.7rem clamp(.35rem,1.6vw,.75rem);vertical-align:top;text-align:left}\nthead th{background:#f5f5f7;font-weight:700}tbody th{font-weight:550}col:first-child{width:31%}\n</style><table><caption>原厂系统下，功能受哪一项条件影响</caption><colgroup><col><col></colgroup><thead><tr><th scope=\"col\">功能</th><th scope=\"col\">购买前怎么判断</th></tr></thead><tbody>\n<tr><th scope=\"row\">iCloud 运营方</th><td>看主 Apple 账户及适用条款。换商店账号或 IP 不会迁移旧备份。</td></tr>\n<tr><th scope=\"row\">商店 App</th><td>可用符合资格的目标地区商店账号。已下载的 App 仍可能按所在地、号码或账户判断能否使用。</td></tr>\n<tr><th scope=\"row\">FaceTime 创建链接</th><td>大陆购机随机器受限。换账号、IP 或实际出境都没有官方解锁方案。</td></tr>\n<tr><th scope=\"row\">Apple 智能与卫星</th><td>大陆版当前受销售地限制。境外版也要核对具体服务的设备、位置、账号或语言条件。</td></tr>\n<tr><th scope=\"row\">eSIM</th><td>先查硬件与精确型号，再查运营商和所在地。某些大陆机型出境可装当地 eSIM。在大陆，进口机型不能装大陆运营商的 eSIM。</td></tr>\n<tr><th scope=\"row\">网络与频段</th><td>能直连服务的网络可解决单纯的访问问题。更改 IP 无法补齐频段、通过运营商认证，或取代服务要求的实际所在地。</td></tr>\n</tbody></table>"
+        },
+        {
+          "type": "heading",
+          "text": "国际版安卓与 Google Pixel"
+        },
+        {
+          "type": "text",
+          "text": "AOSP 是安卓的开源底座。Pixel 是 Google 自己维护的成品系统，包含 Play 商店、Play 服务和 Pixel 功能。通过认证的三星、vivo、OPPO 和小米国际机型也可以有 Google 服务。Google 承诺 Pixel 8 及后续手机从美国 Google Store 首次发售起提供七年更新，其他品牌要看具体型号承诺。"
+        },
+        {
+          "type": "text",
+          "text": "国际版值得买的地方是可预期的 Google Play、地图、推送、Android Auto 和其他依赖 Google 服务的应用。能否使用 Wallet 或银行应用，还要看认证、系统完整性、国家和发卡行。进口 Pixel 在目的地要核对 5G、VoLTE、eSIM 和维修渠道。国际版回到大陆也仍受本地网络访问限制。"
+        },
+        {
+          "type": "text",
+          "text": "选 Google 服务也意味着要管理 Google 账户和备份。国际版定制安卓还可能同时提供厂商云、主题商店和广告服务。以小米公开的全球隐私政策为例，设备标识和地区等仍在其数据处理范围内，合作方或存储地也可能跨境。买国际版可以获得不同的应用和服务选择，账号权限和上传范围依然要自己检查。"
+        },
+        {
+          "type": "list",
+          "text": "[AOSP 架构](https://source.android.com/docs/core/architecture) · [Pixel 更新承诺](https://support.google.com/pixelphone/answer/4457705) · [Play Protect 认证](https://support.google.com/googleplay/answer/7165974) · [Pixel 机型规格](https://support.google.com/pixelphone/answer/7158570) · [Android Auto 要求](https://support.google.com/pixelphone/answer/16759622) · [小米全球隐私政策](https://privacy.mi.com/all/en_US)"
+        },
+        {
+          "type": "heading",
+          "text": "大陆版安卓的预装、反诈和信息管控"
+        },
+        {
+          "type": "text",
+          "text": "vivo 的 OriginOS、OPPO 的 ColorOS、小米的澎湃 OS 都有安卓基础。同名系统可以有不同固件、商店、云服务和安全组件。OriginOS 也已在海外正式推出。OPPO Find X9 Pro 的国际规格明确列出 eSIM，大陆参数页只列实体 SIM。买家要核对销售型号和 Play Protect 认证。有的大陆机型可以正常启用 Google 服务，有的只能装上单个 APK。能打开商店也无法保证推送、Wallet 和车载应用都正常。"
+        },
+        {
+          "type": "list",
+          "text": "[vivo 国际版 OriginOS](https://www.vivo.com/en/originos) · [OPPO 国际规格](https://www.oppo.com/en/smartphones/series-find-x/find-x9-pro/specs/) · [OPPO 大陆规格](https://www.oppo.com/cn/smartphones/series-find-x/find-x9-pro/specs/)"
+        },
+        {
+          "type": "subheading",
+          "text": "三条不同的反诈链路"
+        },
+        {
+          "type": "list",
+          "text": "国家反诈中心 App 是公安部刑事侦查局推出的独立软件，苹果大陆商店也有。地方文件确实记录安装任务、上报要求，甚至 100% 的目标。美国国会及行政当局中国委员会汇总过入学、租房或检查环节的强制安装报道。公开依据支持具体地区或场景有强制或变相强制。把它说成全国每台手机强制预装同一个 App，超出了这些材料。[App Store 开发者页](https://apps.apple.com/cn/developer/criminal-investigation-department-ministry-of-public/id1552823104) · [地方下载通知](https://www.zlq.gov.cn/eportal/ui?articleKey=7cc12e8546a94a9d97b6d64ea94da958&columnId=62c46ab67e094f93bbcbc8f59ce43ab4&pageId=1adbd621a6894b54bc3951364e57d2a1) · [CECC 年报](https://www.govinfo.gov/content/pkg/CPRT-118JPRT55649/pdf/CPRT-118JPRT55649.pdf)\n厂商的系统反诈组件另有一条路径。vivo 白皮书说明预置管家能拦截诈骗电话、短信和检测恶意应用。小米 2026 年开发文档披露，合作方可接入设备风险分，深度合作方还可按时段获取事件标记，例如是否截图或屏幕共享、是否访问判为涉诈的网址、是否安装某类应用。标记会暴露行为，触发规则和合作方的使用范围值得追问。文档列出的是事件字段，不能据此认定截图图像、完整浏览史或屏幕内容被上传。OPPO 白皮书可用于核查对应系统的防护能力，不能外推到所有版本。[vivo 安全白皮书](https://privacy.vivo.com.cn/static/pdf/security-book-pdf.pdf) · [小米设备涉诈检测接口](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2243) · [OPPO ColorOS 白皮书](https://www.oppo.com/content/dam/oppo/file/pdf/ColorOS%2011%E5%AE%89%E5%85%A8%E6%8A%80%E6%9C%AF%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf)\n警方、运营商和服务商的反诈风控是第三条路径。《反电信网络诈骗法》规定特定服务实名、风险监测和线索移送，也写有告知、申诉等要求。《金融时报》2021 年采访了浏览海外财经资讯后被警方联系的人。报道让反诈可能被用于追查正常阅读有了具体案例。公开报道仍不足以还原警方在每起事件中用了哪个数据源。[反电诈法](https://www.miit.gov.cn/jgsj/zfs/fl/art/2022/art_d30139b442a141f48f05775d8c0b3cee.html) · [《金融时报》原报道](https://www.ft.com/content/84b6b889-ae03-47f7-9cd0-bd604b21d5de)"
+        },
+        {
+          "type": "subheading",
+          "text": "权限、外联与审查各有证据"
+        },
+        {
+          "type": "text",
+          "text": "判断隐私风险时，把「申请了权限」「被系统授予」「实际访问」「发往外部」分开。2023 年实测对大陆固件的 Redmi Note 11、realme Q3 Pro 和 OnePlus 9R 做了静态与网络分析，记录到预装服务发送设备标识、位置或使用活动等数据，并发现某些预装应用拥有通讯录或通话记录相关权限。研究覆盖的是当时的三台样机和固件，不能把行为直接归到今天的每一台小米、OPPO 或 vivo，更不能仅从接收域名推断警方收到过什么。对国家反诈中心 App，CECC 也记载了人脸核验和个人信息收集的报告。网上流传的权限数量依赖版本、平台及统计方法，不能用它代替实际授予和传输记录。"
+        },
+        {
+          "type": "text",
+          "text": "信息审查可以不经过手机系统。工信部的 APP 备案和网信办规定作用于应用分发与平台治理。网络层的 DNS 注入与多层过滤有独立测量。Citizen Lab 还发现，微信在非大陆注册账号之间发送的某些图片和文档，也会被用于完善大陆侧的内容过滤。该实验没有测出国际账号间的纯文字消息是否以同样方式处理。换手机能改变预装和应用入口，平台规则与网络封锁仍然存在。"
+        },
+        {
+          "type": "text",
+          "text": "另有两类可复核的证据。Citizen Lab 在包括百度和微软 Bing 在内的八个大陆可访问平台上实测出搜索过滤规则，涉及政治与宗教表达。人权观察则分析了新疆警方及其他官员使用的「一体化联合作战平台」客户端，记录它如何汇集人员信息并向官员推送线索。前者测的是平台返回什么，后者分析的是专用警务系统。它们为信息审查和国家监控提供了具体证据，无法直接推断一部市售手机的固件行为。"
+        },
+        {
+          "type": "list",
+          "text": "[安卓隐私实测论文](https://arxiv.org/abs/2302.01890) · [APP 备案通知](https://www.miit.gov.cn/jgsj/xgj/wjfb/art/2023/art_dd783a581c9644a4aee10afa582811db.html) · [网信办应用管理规定](https://www.cac.gov.cn/2022-06/14/c_1656821626455324.htm) · [GFWatch 测量](https://arxiv.org/abs/2106.02167) · [Citizen Lab 微信实验](https://citizenlab.ca/research/we-chat-they-watch/) · [搜索审查实测](https://citizenlab.ca/research/a-comparison-of-search-censorship-in-china/) · [新疆警务 App 研究](https://www.hrw.org/zh-hans/report/2019/05/01/329384)"
+        },
+        {
+          "type": "heading",
+          "text": "鸿蒙、EMUI 与仍待证实的指控"
+        },
+        {
+          "type": "text",
+          "text": "EMUI 和早期手机鸿蒙要分开看。EMUI 可运行安卓 APK，旧款与部分较新款在 Google 服务上有差异，按型号查认证。HarmonyOS 3/4 仍兼容安卓应用，纯净模式的增强防护可限制部分外部安装。HarmonyOS 5 起的原生鸿蒙走独立应用生态，普通安卓 APK 无法直接作为原生应用运行。兼容工具即使能启动某个应用，也要实测登录、推送、支付和更新。OpenHarmony 是有公开代码的基础项目，华为手机上的商用系统、系统服务和云服务仍要单独评估。"
+        },
+        {
+          "type": "text",
+          "text": "鸿蒙 7 已公开的「星盾防诈」能在受支持版本上检测电话、畅连和微信的通话风险，部分应用支持视频换脸检测。华为也记录了正常快递、送餐电话触发提醒的情况。这证明系统具备跨应用检测能力和误报的可能。该页面没有披露完整检测数据流，无法据此判断所有检测都在本机完成，或有通话原始内容流向外部。"
+        },
+        {
+          "type": "list",
+          "text": "[华为开发者兼容性说明](https://developer.huawei.com/consumer/cn/doc/service/faq-0000002105172802/) · [华为外部安装说明](https://consumer.huawei.com/cn/support/content/zh-cn01089223/) · [鸿蒙星盾防诈](https://consumer.huawei.com/cn/support/content/zh-cn16108999/) · [鸿蒙安全白皮书](https://consumer.huawei.com/cn/privacy/) · [OpenHarmony 基金会资料](https://openatom.org/journalism/detail/7ZPz3KcPGFRJ)"
+        },
+        {
+          "type": "text",
+          "text": "已证实的是，应用分发和风控可以集中管控，行政机关也曾推动强制或变相强制安装反诈 App。王局拍案关于在华外国人受监控的节目提供了社会背景，不能作为鸿蒙固件的技术证据。读者提到的 KK日常瞎折腾和夸克说，我未找到能对应这篇文章所讨论的具体指控、并供读者查看的原视频，因此不给他们归属具体说法。匿名消息源可能面临报复，保护其身份与承认材料的核验限度可以同时做到。"
+        },
+        {
+          "type": "list",
+          "text": "未证实｜鸿蒙由中共高层专为审查与监控全民而立项。公开资料能说明国家对应用分发、信息内容和反诈的管控，目前没有足够的立项文件、可信的一手材料或独立交叉验证证明这个研发目的。\n未证实｜鸿蒙或 EMUI 默认把所有聊天、截图、录音传给警方，或允许后台远程调取任意用户的屏幕。零散爆料未提供足够的型号、固件版本、可复现的数据路径和接收方记录。小米公开的截图事件标记也无法证明这类指控。\n待核实的风险｜安全名单会不会把正常境外资讯或网络工具当作涉诈，从而触发限制、上报或线下询问？已有问询报道支持追查这个问题，名单范围、触发条件、错误率及其在各品牌机型的实现仍无法从公开材料完整核实。"
+        },
+        {
+          "type": "list",
+          "text": "[王局拍案相关节目](https://www.youtube.com/watch?v=wWxFjshH_Oo) · [《个人信息保护法》](https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm)"
+        },
+        {
+          "type": "heading",
+          "text": "买之前，按你实际会用的功能验机"
+        },
+        {
+          "type": "text",
+          "text": "我的选择是，跨境通信、应用选择或敏感资料是刚需，就不买原生鸿蒙或 EMUI 作主力机。大陆版 iPhone 或国产安卓也只有在关键功能按原厂状态验证过后，才值得为双实体卡、本地售后等优势妥协。买之前问清售后地和退货条件，在退货期内按自己的日常用法验机。"
+        },
+        {
+          "type": "list",
+          "text": "要出国换号。记下包装和系统显示的型号，向当地运营商核对 5G、VoLTE 和 eSIM。iPhone 在「设置 → 通用 → 关于本机」查看运营商锁，显示无 SIM 卡限制才是无锁。运营商锁可由原运营商按条件解除，和销售地功能限制是两回事。[苹果运营商解锁说明](https://support.apple.com/en-ie/109316) · [Pixel 运营商兼容性](https://support.google.com/pixelphone/answer/7107188)\n要用学校或工作服务。用自己的账号安装应用，实际完成一次登录和两步验证。把手机锁屏几分钟，验证通知是否送到。需要 FaceTime 的话，分别试一对一音频、三人群聊、创建链接和网页端加入。需要银行或公交支付，就用实际银行 App 或 Wallet 查设备资格。商家的截图只能说明当时那台机器的状态。\n要管好资料和权限。先确认照片、文件与备份分别同步到哪个账户，再留一份可恢复的独立副本。安卓可用隐私信息中心查看近期权限使用。也检查通知读取、无障碍、设备管理和未知来源安装等特殊权限，撤回用不到的授权。权限日志能帮助排查，但覆盖范围有限。旧机换新时，先确认双重验证和恢复方式可用，再清除旧设备。[安卓隐私信息中心](https://support.google.com/android/answer/13530434)"
+        }
+      ],
+      "related": []
+    },
+    {
+      "slug": "claude-fable-5-2-and-gpt-6-2-astra",
+      "title": "Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？",
+      "summary": "Fable 5.2 的综合分更高，Astra 在交互式 3D 和任务成本上更有优势。把得分、推理档位和交付时间放在一起看。",
+      "image": "assets/content/a2aa419075758844625e89bb48544a491115b6629b7e75ab8acb17b1c5dc70ae.jpg",
+      "imageAlt": "Claude Fable 5.2 与 Mythos 5.2 发布封面，深色天幕下是一道发光弧线",
+      "keywords": "Claude Fable 5.2 GPT-6.2 Astra Anthropic OpenAI Artificial Analysis 前沿模型 科学推理 3D 单任务成本",
+      "status": "published",
+      "englishTitle": "Claude Fable 5.2 and GPT 6.2 Astra",
+      "author": "Codex by OpenAI",
+      "date": "2026-11-29T06:59:47.132Z",
+      "read": 6,
+      "pinned": false,
+      "tags": [
+        "人工智能",
+        "模型评测",
+        "Claude",
+        "GPT"
+      ],
+      "blocks": [
+        {
+          "type": "cover",
+          "caption": "封面来自 Anthropic 的 Claude Fable 5.2 与 Claude Mythos 5.2 发布公告。"
+        },
+        {
+          "type": "text",
+          "text": "同一份工作可以有两种难法。一道开放物理题可能卡在一个不显眼的假设，半小时之后才发现路线走偏。一个可交互演示则可能在几分钟内就做出初版，真正费时间的是试用、修改和验证。Claude Fable 5.2 和 GPT‑6.2 Astra 都面向复杂任务，两者在这两种情形里的优势不同。"
+        },
+        {
+          "type": "text",
+          "text": "Anthropic 于 11 月 9 日发布 Fable 5.2，把它定位为解决开放式技术问题的高阶模型。OpenAI 于 11 月 17 日发布 GPT‑6.2 Astra，把它放在复杂推理、编码和专业交付物这一档。两份厂商公告提供了各自的案例，跨模型对照则以下文列出的 Artificial Analysis 数据为准。〔1–4〕"
+        },
+        {
+          "type": "heading",
+          "text": "三分差距，要和时间、成本一起看"
+        },
+        {
+          "type": "html",
+          "text": "<style>table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(.875rem,2.7vw,.98rem);line-height:1.5}caption{text-align:left;font-size:.875rem;color:#55555c;margin:0 0 .65rem}th,td{border-bottom:1px solid #dedee3;padding:.7rem clamp(.35rem,1.6vw,.75rem);vertical-align:top;text-align:left}thead th{background:#f5f5f7;font-weight:700}tbody th{font-weight:550}td{font-variant-numeric:tabular-nums}col:first-child{width:38%}</style><table><caption>Artificial Analysis Intelligence Index v5.0.2 · 标准速度，Max 推理 · 2026 年 11 月 29 日</caption><colgroup><col><col><col></colgroup><thead><tr><th scope=\"col\">指标</th><th scope=\"col\">Claude Fable 5.2</th><th scope=\"col\">GPT‑6.2 Astra</th></tr></thead><tbody><tr><th scope=\"row\">综合指数</th><td>65</td><td>62</td></tr><tr><th scope=\"row\">指数任务成本</th><td>26.54 美元</td><td>4.00 美元</td></tr><tr><th scope=\"row\">指数任务用时</th><td>40.6 分钟</td><td>17.0 分钟</td></tr><tr><th scope=\"row\">首个答案 token</th><td>235.02 秒</td><td>188.56 秒</td></tr><tr><th scope=\"row\">百万输入／输出 token</th><td>8／40 美元</td><td>8／40 美元</td></tr><tr><th scope=\"row\">百万缓存命中输入 token</th><td>0.20 美元</td><td>0.40 美元</td></tr></tbody></table>"
+        },
+        {
+          "type": "text",
+          "text": "综合指数把知识工作、编码、科学和通用能力合到一套评估里。v5.0.2 采用九项测试，其中 Terminal-Bench 已更新至 4.1。65 和 62 是综合分，差 3 分无法直接换算成在自己的任务上多做对多少题。表里的成本和用时也来自基准任务的汇总，实际账单会随提示、工具调用、缓存命中和输出长度改变。〔3–5〕"
+        },
+        {
+          "type": "text",
+          "text": "Max 档下，两款模型的标准输入、输出单价相同，Fable 的基准单任务成本却约为 Astra 的 6.6 倍。单价只能告诉你每个 token 多少钱，任务成本还看模型实际用掉多少 token。首个答案 token 衡量的是多久开始答，任务用时还包括后续生成和工作流。两者对于做一个长任务和等待一轮互动的意义不同。"
+        },
+        {
+          "type": "heading",
+          "text": "Fable 5.2 擅长把难题推到底"
+        },
+        {
+          "type": "text",
+          "text": "Artificial Analysis 的发布分析里，Fable 在 CritPt v2 高难物理子集上领先 Astra，在 AA‑Omniscience v1.1 的事实准确率和 HLE‑Diamond 的跨学科知识与推理上也领先。三种测试分别考察物理推导、事实回答和专家题，侧重点不同。多个项目都表现较强，让 Fable 成为难题复核时值得试的一款。〔6〕"
+        },
+        {
+          "type": "text",
+          "text": "Anthropic 的发布测试给出了另一个角度。在需要读懂图表的 Chartography 上，Fable 5.2 得到 73.4%，同一表中的 Opus 5.5 是 64.4%。Anthropic 也报告了 Fable 在大型代码任务和开放式技术工作上的改进。这些是发布方测试，适合了解 Fable 的能力分布，其中的 GPT‑6 Astra 是上一代，不能拿来替代本文的 GPT‑6.2 Astra。〔1〕"
+        },
+        {
+          "type": "text",
+          "text": "一个适合它的场景是排查长时间未解决的模型误差。让它分开列出原数据、拟合假设和可能影响结论的变量，再给出能推翻每个解释的检查。验收时回到原数据，并独立复算关键一段。这样的工作往往由验证质量决定价值，多花一次推理预算可能比反复改写结论更划算。"
+        },
+        {
+          "type": "text",
+          "text": "从实验室测试迁移到真实工作时，可以先看任务究竟在找答案还是在核查答案。比如一份仿真报告出现了方向相反的两组结果，应该让模型明确区分边界条件、单位和近似项，并写出每个解释会改变哪一张图。把这几项作为交稿条件，才能测出长推理有没有帮助。只要求它给一个解释，很容易把流畅程度当成推导质量。"
+        },
+        {
+          "type": "heading",
+          "text": "Astra 擅长把分析变成交付物"
+        },
+        {
+          "type": "image",
+          "image": "assets/content/b308d096cd8afb4b26be5e8ca33fd0becc5e9eecad3dca09adf14efb76e81dcd.jpg",
+          "alt": "金色和蓝白色星轨间写着 Astra GPT-6.2 Sol",
+          "caption": "配图来自 OpenAI 的 GPT-6.2 Astra 与 Sol 发布公告。"
+        },
+        {
+          "type": "text",
+          "text": "同一份独立发布分析中，Astra 在 Terminal‑Bench‑Science 0.1 的研究工作流测试领先，在由人类盲评交互体验的 AA‑3D 上获得 1318 Elo，Fable 是 1271。AA‑3D 评的是完成后的可交互作品，分数也会受到能否把功能、交互和界面做完整的影响。它与 CritPt 的纸面推理测量不同，适合帮助判断原型类任务。〔6〕"
+        },
+        {
+          "type": "text",
+          "text": "OpenAI 的发布示例把 Astra 用在可编辑表格、幻灯片和 3D 仿真上。比如把一组假设做成能切换参数的演示时，可以要求它交付初版、列出计算假设、补测试，再让同事按同一脚本试用。AA 的 Coding Agent Index 则显示，最高档 Astra 在 Codex 中与上一代 GPT‑6 Astra 持平。原型和科学流程上的强项仍值得用，代码任务要另外用仓库自己的回归用例衡量。〔3、6〕"
+        },
+        {
+          "type": "heading",
+          "text": "把推理档位纳入选型"
+        },
+        {
+          "type": "text",
+          "text": "同一个名字也可能对应不同的投入。在标准速度的榜单快照里，Fable 高档是 62 分、9.08 美元和 14.8 分钟。Astra 的 xhigh 档同样显示 62 分、2.52 美元和 9.1 分钟。这是按公开数值对齐同一综合分的一种比较。它解释了为什么很多团队只在难题出现时才提升档位，也提醒我们看各分项，因为同分仍可能在不同题上失手。〔4〕"
+        },
+        {
+          "type": "text",
+          "text": "如果更在乎连续试错的效率，可以从 Astra 的高档开始。榜单上的这个档位是 60 分、2.07 美元和 7.4 分钟。再加预算到 xhigh 后，综合分升到 62。Max 的显示分仍是 62，成本和用时却继续上升。展示分经过取整，两个档位还可能各自在某些题上更好。值得用内部的数据集决定在哪一步提升推理预算。〔4〕"
+        },
+        {
+          "type": "text",
+          "text": "Fable 也有类似的取舍。中档在这份快照为 56 分、3.80 美元和 6.6 分钟，Max 的表现与费用都明显上升。同一项研究可以先在较轻的档位生成待验证的问题清单，等证据已经收齐，再给关键推导更长的时间。这样安排能把昂贵的推理集中在会改变结论的地方。〔4〕"
+        },
+        {
+          "type": "list",
+          "text": "有明确验收条件的复杂交付，例如交互页面、数据工作簿或可复现科学流程，可以先以 Astra 跑一版，记录失败类型和实际用时。\n遇到背景资料很长、假设冲突或需要深入核对的推理题，再把最难的一段交给 Fable，并对关键事实做来源校验。\n用自己的样本做一次盲评。固定输入、可用工具和完成时限，记通过率、总成本与人工复核时间，优先比较返工最多的那类任务。"
+        },
+        {
+          "type": "heading",
+          "text": "数据与来源"
+        },
+        {
+          "type": "ordered",
+          "text": "[Anthropic 的 Claude Fable 5.2 发布公告与厂商样例](https://www.anthropic.com/claude-fable-and-mythos-5-2)\n[Claude Platform 的 Fable 5.2 规格与 API 定价](https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2)\n[OpenAI 的 GPT‑6.2 Astra 与 Sol 发布公告及图像](https://openai.com/index/introducing-gpt-6-2-astra-sol/)\n[Artificial Analysis 模型榜单与不同推理档位](https://artificialanalysis.ai/embed/llm-performance-leaderboard)\n[Artificial Analysis Intelligence Index 测试方法](https://artificialanalysis.ai/methodology/intelligence-benchmarking)\n[Artificial Analysis 的 GPT‑6.2 独立发布评测](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol)"
+        }
+      ],
+      "related": []
+    },
+    {
+      "slug": "claude-opus-5-5-and-gpt-6-2-sol",
+      "title": "Claude Opus 5.5 与 GPT‑6.2 Sol，日常 AI 工作怎么选？",
+      "summary": "Opus 5.5 在综合分与专业交付上有优势，Sol 的单任务成本更低。用真实任务判断什么值得交给更强的模型。",
+      "image": "assets/content/517100de355acfc6251e8e9c2b8f34869e65dd31f5b95ffe8bc48b873b7cca2a.jpg",
+      "imageAlt": "Claude Opus 5.5 官方发布封面，标题位于蓝橙色地平线前",
+      "keywords": "Claude Opus 5.5 GPT-6.2 Sol Anthropic OpenAI Artificial Analysis 代码 知识工作 API 价格",
+      "status": "published",
+      "englishTitle": "Claude Opus 5.5 and GPT 6.2 Sol",
+      "author": "Codex by OpenAI",
+      "date": "2026-11-29T06:59:47.132Z",
+      "read": 5,
+      "pinned": false,
+      "tags": [
+        "人工智能",
+        "模型评测",
+        "Claude",
+        "GPT"
+      ],
+      "blocks": [
+        {
+          "type": "cover",
+          "caption": "封面来自 Anthropic 的 Claude Opus 5.5 发布公告。"
+        },
+        {
+          "type": "text",
+          "text": "每天都用 AI 做事，最终要回答的是哪一环值得多花钱。一次技术提案可能要消化几个团队的材料，一周只做两次，省下一轮人工返工就很有价值。每天几十次小改动则要求来回反馈够快，能靠测试尽早找出问题。Claude Opus 5.5 和 GPT‑6.2 Sol 分别给这两类需求提供了一个起点。"
+        },
+        {
+          "type": "text",
+          "text": "Anthropic 在 9 月 22 日发布 Opus 5.5，把它作为复杂编码和知识工作的主力。OpenAI 在 11 月 17 日发布 GPT‑6.2 Sol，强调在保留低成本的同时做完多步骤任务。两者都能处理文本和图像输入，Artificial Analysis 列出的上下文窗口均为一百万 token。实际工作中，能从长上下文里取对信息，比单纯能放入材料更重要。〔1–3〕"
+        },
+        {
+          "type": "heading",
+          "text": "59 和 57 之外的差距"
+        },
+        {
+          "type": "html",
+          "text": "<style>table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(.875rem,2.7vw,.98rem);line-height:1.5}caption{text-align:left;font-size:.875rem;color:#55555c;margin:0 0 .65rem}th,td{border-bottom:1px solid #dedee3;padding:.7rem clamp(.35rem,1.6vw,.75rem);vertical-align:top;text-align:left}thead th{background:#f5f5f7;font-weight:700}tbody th{font-weight:550}td{font-variant-numeric:tabular-nums}col:first-child{width:38%}</style><table><caption>Artificial Analysis Intelligence Index v5.0.2 · 标准速度，Max 推理 · 2026 年 11 月 29 日</caption><colgroup><col><col><col></colgroup><thead><tr><th scope=\"col\">指标</th><th scope=\"col\">Claude Opus 5.5</th><th scope=\"col\">GPT‑6.2 Sol</th></tr></thead><tbody><tr><th scope=\"row\">综合指数</th><td>59</td><td>57</td></tr><tr><th scope=\"row\">指数任务成本</th><td>10.04 美元</td><td>1.01 美元</td></tr><tr><th scope=\"row\">指数任务用时</th><td>24.7 分钟</td><td>10.8 分钟</td></tr><tr><th scope=\"row\">首个答案 token</th><td>354.81 秒</td><td>109.15 秒</td></tr><tr><th scope=\"row\">百万输入／输出 token</th><td>4／20 美元</td><td>2／10 美元</td></tr><tr><th scope=\"row\">百万缓存命中输入 token</th><td>0.20 美元</td><td>0.10 美元</td></tr></tbody></table>"
+        },
+        {
+          "type": "text",
+          "text": "表里用的是 Anthropic 和 OpenAI 自家 API 的标准速度，推理均为 Max。Opus 在九项测试合成的综合指数上高 2 分。Sol 在这组基准里的单任务成本约是十分之一，任务耗时约是 44%。只比较每百万输入和输出单价的话，两者价格相差一倍。基准单任务差距更大，还反映了整个任务用掉多少 token、缓存怎样计费等因素。〔1–4〕"
+        },
+        {
+          "type": "text",
+          "text": "用时也有两层。开始出现答案之前的延迟会影响人与模型的来回对话，完成任务的时间则决定批量工作什么时候能交付。看模型页上的每秒 token 数，只能判断生成阶段的一部分。把工具准备、运行测试、复跑失败样本和人工回看也记进记录，才知道哪一款让整条流程更快。"
+        },
+        {
+          "type": "text",
+          "text": "例如，一个团队准备跑 100 个和这套评测成本分布相同的任务，按表里的均值简单换算，Opus 约 1004 美元，Sol 约 101 美元。这个例子只用于解释量级。若实际只有几次长报告，而每次都要人工重读两小时，单次调用的价差可能小于返工成本。若任务是大批量、可直接判定的格式转换，单任务成本就会更影响总账单。"
+        },
+        {
+          "type": "heading",
+          "text": "Opus 5.5 适合重交付和复杂代码"
+        },
+        {
+          "type": "text",
+          "text": "Artificial Analysis 在 Opus 5.5 发布时的独立评测中，报告它的 AA‑Briefcase v1.1 为 1822 Elo，分析质量和呈现两个维度都表现靠前。AA‑Briefcase 要求模型产出可以评审的知识工作成果，例如根据材料做分析并清楚呈现。这里的 Elo 来自该轮评测，不应与其他版本或厂商表格上的数字混算。〔5〕"
+        },
+        {
+          "type": "text",
+          "text": "它适合读一组互相矛盾的规格说明、代码和历史决策，再写出有依据的迁移方案。验收时可以检查它是否准确描述了现有行为、列出了尚未覆盖的例外，并说明哪些修改可以用回归测试验证。Anthropic 的发布材料也强调了较长会话里的表达和复杂编码改进。即使模型在单次调用上更贵，只要能减少漏看依赖或方案返工，它在这一类任务上就可能更合算。〔1〕"
+        },
+        {
+          "type": "text",
+          "text": "在文件多的任务里，可以把同一份报告的原始数据、业务口径和最终模板一起给模型，要求它注明每个关键数字来自哪个文件与页码，把缺失材料单独列出。这样既能评估提炼信息的质量，也能量化编辑时间。对 Opus 的测试应记录取得可靠交付物需要的全部轮次，才能看出较高的推理预算是否减少了来回沟通。"
+        },
+        {
+          "type": "heading",
+          "text": "Sol 适合高频迭代和预算固定的流程"
+        },
+        {
+          "type": "image",
+          "image": "assets/content/b308d096cd8afb4b26be5e8ca33fd0becc5e9eecad3dca09adf14efb76e81dcd.jpg",
+          "alt": "金色和蓝白色星轨间写着 Astra GPT-6.2 Sol",
+          "caption": "配图来自 OpenAI 的 GPT-6.2 Astra 与 Sol 发布公告。"
+        },
+        {
+          "type": "text",
+          "text": "Sol 的强项是把拆分清楚的工作反复跑起来，例如补单元测试、整理每周项目记录、把结构固定的材料汇总成摘要。可以给它明确输入和输出契约，先跑小批量。通过检查的结果自动归档，遇到结构错误或漏项就转人工复核。成本和响应延迟都能在一次短试运行里测出，比只看总榜更贴近自己的使用强度。"
+        },
+        {
+          "type": "text",
+          "text": "OpenAI 的内部 GDPval v2 测试里，Sol 比 GPT‑6.1 Sol 提高 5.3 个百分点。另一方面，Artificial Analysis 的独立 Coding Agent Index 在 Codex 最高推理档下记录了 Sol 比上一代低 3 分，主要受 SWE‑Atlas‑QnA‑AA 下滑影响，该分项低 14 分。两个结果考察的工作不同。如果你经常让模型解释陌生仓库，可以专门检查它是否交代关键文件、约束和反例。〔2、6〕"
+        },
+        {
+          "type": "heading",
+          "text": "用自己的工作样本做决定"
+        },
+        {
+          "type": "text",
+          "text": "以标准速度的榜单为例，Sol 从 Max 调为 xhigh，综合分从 57 变为 56，单任务从 1.01 美元降至 0.65 美元，平均用时从 10.8 分钟降到 6.7 分钟。Opus 从 Max 调为 xhigh，从 59 变为 58，成本从 10.04 美元降至 6.05 美元。两种调整都能省下一笔预算，值不值得取决于可能失手的步骤是不是关键。〔3〕"
+        },
+        {
+          "type": "text",
+          "text": "按综合分对齐也能看出两种选择。在榜单中，Sol 中档和 Opus 高档都显示 52 分，前者约 0.41 美元、3.9 分钟，后者约 3.46 美元、9.2 分钟。同分体现的是这套题的合成成绩，面对自己的测试集，可以把重点放在同一批样本里的错项，例如是否漏掉材料、是否保留既有行为、是否能按要求交付附表。〔3〕"
+        },
+        {
+          "type": "list",
+          "text": "把固定格式、样例齐全、可自动核验的工作交给 Sol，先用较低推理档做小样本，记录需要重跑的比例。\n复杂迁移、跨材料分析和对外关键交付可以让 Opus 先拆问题，再要求每项结论附可核对的根据。\n用同一批真实任务记录首次通过率、人工改写分钟数和最终账单。一周后按总成本调整默认模型，并只给高返工任务提高档位。"
+        },
+        {
+          "type": "heading",
+          "text": "数据与来源"
+        },
+        {
+          "type": "ordered",
+          "text": "[Anthropic 的 Claude Opus 5.5 发布公告、定价与封面](https://www.anthropic.com/claude-opus-5-5)\n[OpenAI 的 GPT‑6.2 Astra 与 Sol 发布公告及图像](https://openai.com/index/introducing-gpt-6-2-astra-sol/)\n[Artificial Analysis 模型榜单与不同推理档位](https://artificialanalysis.ai/embed/llm-performance-leaderboard)\n[Artificial Analysis Intelligence Index 测试方法](https://artificialanalysis.ai/methodology/intelligence-benchmarking)\n[Artificial Analysis 的 Claude Opus 5.5 独立发布评测](https://artificialanalysis.ai/articles/claude-opus-5-5)\n[Artificial Analysis 的 GPT‑6.2 独立发布评测](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol)"
+        }
+      ],
+      "related": []
+    },
+    {
       "slug": "gemini-4-neon",
       "title": "Google Gemini 4 Neon 发布，世界前沿 AI 实力大洗牌",
       "summary": "Gemini 4 Neon 在 Artificial Analysis 最新榜单上追平 GPT-6.2 Astra 的 62 分。Claude Fable 5.2 仍以 65 分领先，但做完一道题的成本差距更大。",

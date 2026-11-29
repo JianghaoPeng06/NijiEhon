@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？ · NijiEhon</title>
+<!-- BEGIN ADMIN: seo -->
+<meta name="description" content="Fable 5.2 的综合分更高，Astra 在交互式 3D 和任务成本上更有优势。把得分、推理档位和交付时间放在一起看。">
+<link rel="canonical" href="https://nijiehon.com/guide-claude-fable-5-2-and-gpt-6-2-astra">
+<!-- END ADMIN: seo -->
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="auth-config.js"></script>
+<script defer src="assets/vendor/supabase-2.119.2.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="favorites.js"></script>
+<script defer src="media.js"></script>
+<script defer src="site.js">
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span>NijiEhon</a>
+<nav id="site-navigation" aria-label="主导航">
+<button class="nav-back" type="button" aria-label="返回主导航" hidden></button>
+<div class="nav-group"><details id="research-menu"><summary>研究</summary><div>
+<a href="research.html">探索研究</a>
+<a href="favorite-articles.html">收藏夹</a>
+</div></details></div>
+<div class="nav-group"><details id="products-menu"><summary>产品</summary><div>
+<a href="products.html">浏览产品</a>
+<a href="cart.html">购物车</a>
+<a href="favorite-products.html">商品收藏</a>
+</div></details></div>
+<div class="nav-group"><details><summary>关于</summary><div>
+<a href="terms.html">服务条款</a>
+<a href="privacy.html">隐私政策</a>
+<a href="statement.html">声明</a>
+</div></details></div>
+<div class="nav-group"><details id="contact-menu"><summary>联系</summary><div>
+<a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="https://t.me/NijiEhon" target="_blank" rel="noopener noreferrer" aria-label="Telegram（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9.78 18.65.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19l-9.48 5.99-4.1-1.28c-.88-.25-.89-.86.2-1.3L19.81 4.6c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.06-1.99 1.93c-.23.23-.42.42-.83.36Z"/></svg><span>Telegram</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="mailto:pengjasper@icloud.com" aria-label="邮箱（打开邮件应用）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a href="donate.html">捐赠</a>
+</div></details></div>
+<a class="nav-login" href="index.html#login">登录</a>
+</nav>
+<button class="nav-link search" type="button" aria-label="搜索" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false"><span class="search-symbol" aria-hidden="true"></span></button>
+<a class="login" href="index.html#login">登录</a>
+<a class="avatar" href="account.html" aria-label="个人中心（未登录）"><img data-user-avatar src="assets/default-avatar.png" width="32" height="32" alt=""></a>
+<button class="nav-toggle" type="button" aria-label="打开导航" aria-controls="site-navigation" aria-expanded="false"><span aria-hidden="true"></span></button>
+</header>
+<main>
+<article class="research-article">
+<div class="article-toolbar"><a href="research.html">探索研究</a><button class="favorite-button" type="button" data-favorite="guide-claude-fable-5-2-and-gpt-6-2-astra.html" aria-label="收藏文章：Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？" title="收藏文章：Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？" aria-pressed="false" hidden>
+<span data-favorite-text>收藏</span><span data-favorite-icon hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></svg></span>
+</button></div>
+<div class="article-header">
+<span class="article-meta"><time datetime="2026-11-29">2026 年 11 月 29 日</time> <span class="article-duration">· 约 6 分钟阅读</span></span>
+<h1>Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？</h1>
+<p class="article-intro">Fable 5.2 的综合分更高，Astra 在交互式 3D 和任务成本上更有优势。把得分、推理档位和交付时间放在一起看。</p>
+</div>
+<figure class="article-figure article-hero"><a class="image-zoom" href="assets/content/a2aa419075758844625e89bb48544a491115b6629b7e75ab8acb17b1c5dc70ae.jpg" data-image-zoom aria-label="查看大图：Claude Fable 5.2 与 Mythos 5.2 发布封面，深色天幕下是一道发光弧线"><img class="article-image" src="assets/content/a2aa419075758844625e89bb48544a491115b6629b7e75ab8acb17b1c5dc70ae.jpg" alt="Claude Fable 5.2 与 Mythos 5.2 发布封面，深色天幕下是一道发光弧线" loading="lazy" decoding="async"></a><figcaption>封面来自 Anthropic 的 Claude Fable 5.2 与 Claude Mythos 5.2 发布公告。</figcaption></figure>
+<div class="article-layout">
+<nav class="article-outline article-outline-desktop" aria-label="本文目录">
+<ul>
+<li><a href="#article-section-1">三分差距，要和时间、成本一起看</a></li>
+<li><a href="#article-section-2">Fable 5.2 擅长把难题推到底</a></li>
+<li><a href="#article-section-3">Astra 擅长把分析变成交付物</a></li>
+<li><a href="#article-section-4">把推理档位纳入选型</a></li>
+<li><a href="#article-section-5">数据与来源</a></li>
+</ul>
+</nav>
+<nav class="article-outline article-outline-mobile" aria-label="本文目录" inert>
+<div class="article-outline-panel">
+<button class="article-outline-toggle" type="button" aria-expanded="false" aria-controls="article-outline-sections"><span>三分差距，要和时间、成本一起看</span></button>
+<button class="article-outline-close" type="button" aria-label="收起目录" hidden></button>
+<div class="article-outline-sections" id="article-outline-sections" hidden><ul>
+<li><a href="#article-section-1">三分差距，要和时间、成本一起看</a></li>
+<li><a href="#article-section-2">Fable 5.2 擅长把难题推到底</a></li>
+<li><a href="#article-section-3">Astra 擅长把分析变成交付物</a></li>
+<li><a href="#article-section-4">把推理档位纳入选型</a></li>
+<li><a href="#article-section-5">数据与来源</a></li>
+</ul></div>
+</div>
+</nav>
+<div class="article-reading">
+<div class="content-body"><p>同一份工作可以有两种难法。一道开放物理题可能卡在一个不显眼的假设，半小时之后才发现路线走偏。一个可交互演示则可能在几分钟内就做出初版，真正费时间的是试用、修改和验证。Claude Fable 5.2 和 GPT‑6.2 Astra 都面向复杂任务，两者在这两种情形里的优势不同。</p>
+<p>Anthropic 于 11 月 9 日发布 Fable 5.2，把它定位为解决开放式技术问题的高阶模型。OpenAI 于 11 月 17 日发布 GPT‑6.2 Astra，把它放在复杂推理、编码和专业交付物这一档。两份厂商公告提供了各自的案例，跨模型对照则以下文列出的 Artificial Analysis 数据为准。〔1–4〕</p>
+<h2 id="article-section-1" tabindex="-1">三分差距，要和时间、成本一起看</h2>
+<iframe class="article-html" data-article-html title="文章 HTML 内容" sandbox="allow-same-origin" loading="lazy" srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;zh-CN&quot;&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; img-src &#39;self&#39; https: data:; base-uri &#39;none&#39;; form-action &#39;none&#39;&quot;&gt;&lt;style&gt;body{margin:0;display:flow-root;font:1rem/1.65 system-ui,sans-serif;color:#151516;overflow-wrap:anywhere}img{max-width:100%;height:auto}&lt;/style&gt;&lt;body&gt;&lt;style&gt;table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(.875rem,2.7vw,.98rem);line-height:1.5}caption{text-align:left;font-size:.875rem;color:#55555c;margin:0 0 .65rem}th,td{border-bottom:1px solid #dedee3;padding:.7rem clamp(.35rem,1.6vw,.75rem);vertical-align:top;text-align:left}thead th{background:#f5f5f7;font-weight:700}tbody th{font-weight:550}td{font-variant-numeric:tabular-nums}col:first-child{width:38%}&lt;/style&gt;&lt;table&gt;&lt;caption&gt;Artificial Analysis Intelligence Index v5.0.2 · 标准速度，Max 推理 · 2026 年 11 月 29 日&lt;/caption&gt;&lt;colgroup&gt;&lt;col&gt;&lt;col&gt;&lt;col&gt;&lt;/colgroup&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;指标&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Claude Fable 5.2&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;GPT‑6.2 Astra&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;综合指数&lt;/th&gt;&lt;td&gt;65&lt;/td&gt;&lt;td&gt;62&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;指数任务成本&lt;/th&gt;&lt;td&gt;26.54 美元&lt;/td&gt;&lt;td&gt;4.00 美元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;指数任务用时&lt;/th&gt;&lt;td&gt;40.6 分钟&lt;/td&gt;&lt;td&gt;17.0 分钟&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;首个答案 token&lt;/th&gt;&lt;td&gt;235.02 秒&lt;/td&gt;&lt;td&gt;188.56 秒&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;百万输入／输出 token&lt;/th&gt;&lt;td&gt;8／40 美元&lt;/td&gt;&lt;td&gt;8／40 美元&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;百万缓存命中输入 token&lt;/th&gt;&lt;td&gt;0.20 美元&lt;/td&gt;&lt;td&gt;0.40 美元&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p>综合指数把知识工作、编码、科学和通用能力合到一套评估里。v5.0.2 采用九项测试，其中 Terminal-Bench 已更新至 4.1。65 和 62 是综合分，差 3 分无法直接换算成在自己的任务上多做对多少题。表里的成本和用时也来自基准任务的汇总，实际账单会随提示、工具调用、缓存命中和输出长度改变。〔3–5〕</p>
+<p>Max 档下，两款模型的标准输入、输出单价相同，Fable 的基准单任务成本却约为 Astra 的 6.6 倍。单价只能告诉你每个 token 多少钱，任务成本还看模型实际用掉多少 token。首个答案 token 衡量的是多久开始答，任务用时还包括后续生成和工作流。两者对于做一个长任务和等待一轮互动的意义不同。</p>
+<h2 id="article-section-2" tabindex="-1">Fable 5.2 擅长把难题推到底</h2>
+<p>Artificial Analysis 的发布分析里，Fable 在 CritPt v2 高难物理子集上领先 Astra，在 AA‑Omniscience v1.1 的事实准确率和 HLE‑Diamond 的跨学科知识与推理上也领先。三种测试分别考察物理推导、事实回答和专家题，侧重点不同。多个项目都表现较强，让 Fable 成为难题复核时值得试的一款。〔6〕</p>
+<p>Anthropic 的发布测试给出了另一个角度。在需要读懂图表的 Chartography 上，Fable 5.2 得到 73.4%，同一表中的 Opus 5.5 是 64.4%。Anthropic 也报告了 Fable 在大型代码任务和开放式技术工作上的改进。这些是发布方测试，适合了解 Fable 的能力分布，其中的 GPT‑6 Astra 是上一代，不能拿来替代本文的 GPT‑6.2 Astra。〔1〕</p>
+<p>一个适合它的场景是排查长时间未解决的模型误差。让它分开列出原数据、拟合假设和可能影响结论的变量，再给出能推翻每个解释的检查。验收时回到原数据，并独立复算关键一段。这样的工作往往由验证质量决定价值，多花一次推理预算可能比反复改写结论更划算。</p>
+<p>从实验室测试迁移到真实工作时，可以先看任务究竟在找答案还是在核查答案。比如一份仿真报告出现了方向相反的两组结果，应该让模型明确区分边界条件、单位和近似项，并写出每个解释会改变哪一张图。把这几项作为交稿条件，才能测出长推理有没有帮助。只要求它给一个解释，很容易把流畅程度当成推导质量。</p>
+<h2 id="article-section-3" tabindex="-1">Astra 擅长把分析变成交付物</h2>
+<figure class="article-figure"><a class="image-zoom" href="assets/content/b308d096cd8afb4b26be5e8ca33fd0becc5e9eecad3dca09adf14efb76e81dcd.jpg" data-image-zoom aria-label="查看大图：金色和蓝白色星轨间写着 Astra GPT-6.2 Sol"><img class="article-image" src="assets/content/b308d096cd8afb4b26be5e8ca33fd0becc5e9eecad3dca09adf14efb76e81dcd.jpg" alt="金色和蓝白色星轨间写着 Astra GPT-6.2 Sol" loading="lazy" decoding="async"></a><figcaption>配图来自 OpenAI 的 GPT-6.2 Astra 与 Sol 发布公告。</figcaption></figure>
+<p>同一份独立发布分析中，Astra 在 Terminal‑Bench‑Science 0.1 的研究工作流测试领先，在由人类盲评交互体验的 AA‑3D 上获得 1318 Elo，Fable 是 1271。AA‑3D 评的是完成后的可交互作品，分数也会受到能否把功能、交互和界面做完整的影响。它与 CritPt 的纸面推理测量不同，适合帮助判断原型类任务。〔6〕</p>
+<p>OpenAI 的发布示例把 Astra 用在可编辑表格、幻灯片和 3D 仿真上。比如把一组假设做成能切换参数的演示时，可以要求它交付初版、列出计算假设、补测试，再让同事按同一脚本试用。AA 的 Coding Agent Index 则显示，最高档 Astra 在 Codex 中与上一代 GPT‑6 Astra 持平。原型和科学流程上的强项仍值得用，代码任务要另外用仓库自己的回归用例衡量。〔3、6〕</p>
+<h2 id="article-section-4" tabindex="-1">把推理档位纳入选型</h2>
+<p>同一个名字也可能对应不同的投入。在标准速度的榜单快照里，Fable 高档是 62 分、9.08 美元和 14.8 分钟。Astra 的 xhigh 档同样显示 62 分、2.52 美元和 9.1 分钟。这是按公开数值对齐同一综合分的一种比较。它解释了为什么很多团队只在难题出现时才提升档位，也提醒我们看各分项，因为同分仍可能在不同题上失手。〔4〕</p>
+<p>如果更在乎连续试错的效率，可以从 Astra 的高档开始。榜单上的这个档位是 60 分、2.07 美元和 7.4 分钟。再加预算到 xhigh 后，综合分升到 62。Max 的显示分仍是 62，成本和用时却继续上升。展示分经过取整，两个档位还可能各自在某些题上更好。值得用内部的数据集决定在哪一步提升推理预算。〔4〕</p>
+<p>Fable 也有类似的取舍。中档在这份快照为 56 分、3.80 美元和 6.6 分钟，Max 的表现与费用都明显上升。同一项研究可以先在较轻的档位生成待验证的问题清单，等证据已经收齐，再给关键推导更长的时间。这样安排能把昂贵的推理集中在会改变结论的地方。〔4〕</p>
+<ul><li>有明确验收条件的复杂交付，例如交互页面、数据工作簿或可复现科学流程，可以先以 Astra 跑一版，记录失败类型和实际用时。</li><li>遇到背景资料很长、假设冲突或需要深入核对的推理题，再把最难的一段交给 Fable，并对关键事实做来源校验。</li><li>用自己的样本做一次盲评。固定输入、可用工具和完成时限，记通过率、总成本与人工复核时间，优先比较返工最多的那类任务。</li></ul>
+<h2 id="article-section-5" tabindex="-1">数据与来源</h2>
+<ol><li><a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">Anthropic 的 Claude Fable 5.2 发布公告与厂商样例</a></li><li><a href="https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2">Claude Platform 的 Fable 5.2 规格与 API 定价</a></li><li><a href="https://openai.com/index/introducing-gpt-6-2-astra-sol/">OpenAI 的 GPT‑6.2 Astra 与 Sol 发布公告及图像</a></li><li><a href="https://artificialanalysis.ai/embed/llm-performance-leaderboard">Artificial Analysis 模型榜单与不同推理档位</a></li><li><a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">Artificial Analysis Intelligence Index 测试方法</a></li><li><a href="https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol">Artificial Analysis 的 GPT‑6.2 独立发布评测</a></li></ol></div>
+
+</div>
+</div>
+<div class="article-end">
+<div class="article-end-inner">
+<ul class="article-tags" aria-label="发布年份与标签"><li><time datetime="2026">2026</time></li><li>人工智能</li><li>模型评测</li><li>Claude</li><li>GPT</li></ul>
+<div class="article-author">
+<h2>作者</h2>
+<p>Codex by OpenAI</p>
+</div>
+</div>
+</div>
+</article>
+</main>
+<footer id="footer" aria-label="页脚">
+<nav class="footer-crumb" aria-label="当前位置"><a href="index.html">首页</a> / <a href="research.html">研究</a> / <span aria-current="page">Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？</span></nav>
+<div class="footer-links">
+<div>
+<b>研究</b>
+<a href="research.html">探索研究</a>
+<a href="favorite-articles.html">收藏夹</a>
+</div>
+<div>
+<b>产品</b>
+<a href="products.html">浏览产品</a>
+<a href="cart.html">购物车</a>
+<a href="favorite-products.html">商品收藏</a>
+</div>
+<div>
+<b>关于</b>
+<a href="terms.html">服务条款</a>
+<a href="privacy.html">隐私政策</a>
+<a href="statement.html">声明</a>
+</div>
+<div>
+<b>联系</b>
+<a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="https://t.me/NijiEhon" target="_blank" rel="noopener noreferrer" aria-label="Telegram（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9.78 18.65.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19l-9.48 5.99-4.1-1.28c-.88-.25-.89-.86.2-1.3L19.81 4.6c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.06-1.99 1.93c-.23.23-.42.42-.83.36Z"/></svg><span>Telegram</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="mailto:pengjasper@icloud.com" aria-label="邮箱（打开邮件应用）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a href="donate.html">捐赠</a>
+</div>
+<div>
+<b>账户</b>
+<a href="index.html#login">登录</a>
+<a href="account.html">个人中心</a>
+</div>
+</div>
+<div class="footer-bottom">
+<p class="footer-copyright">NijiEhon <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.0.0">v1.0.0</span> <span class="footer-beta">Beta</span></span></p>
+<details class="footer-language">
+<summary aria-label="选择语言，当前：简体中文 中国">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+<span>简体中文 中国</span><span class="language-chevron" aria-hidden="true"></span>
+</summary>
+<div class="language-options"><button type="button" lang="zh-CN" aria-current="true">简体中文 中国 <span aria-hidden="true">✓</span></button></div>
+</details>
+</div>
+</footer>
+</body>
+</html>

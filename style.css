@@ -510,6 +510,10 @@ button.favorite-badge::after {
   align-items: center;
   gap: var(--space-medium);
 }
+.home-article-list > a {
+  grid-template-columns: min(37.5%, 14rem) minmax(0, 1fr);
+  gap: var(--space-large);
+}
 .cover, .mini {
   display: block;
   width: 100%;
@@ -976,6 +980,10 @@ footer .contact-link { display: flex; align-items: center; gap: .375rem }
   :root { --reveal-distance: .75rem }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .article-list { grid-template-columns: minmax(0, 1fr) }
+  .home-article-list > a {
+    grid-template-columns: min(32%, 9rem) minmax(0, 1fr);
+    gap: var(--space-medium);
+  }
   .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
   .footer-bottom { gap: .375rem; font-size: .8125rem }
   .footer-version { margin-inline-start: .25em }
