@@ -17,7 +17,7 @@ const origin = `http://127.0.0.1:${port}`;
 const hash = content => createHash('sha256').update(content).digest('hex');
 const json = data => `${JSON.stringify(data, null, 2)}\n`;
 const readSite = file => readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/purchase-options.js', 'purchase-options.js']]);
 const publicPath = /^(?:[a-z0-9-]+\.(?:html|css|js)|assets\/(?:[a-z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|webp|woff2))$/;
 const retiredPath = /^(?:product|guide)-[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
@@ -93,8 +93,8 @@ function buildFiles(saved) {
   return files;
 }
 
-function generate(saved) {
-  const files = buildFiles(saved);
+function generate(saved, publishDraft = true) {
+  const files = publishDraft ? buildFiles(saved) : render(saved.data, readSite);
   const changed = [];
   try {
     for (const [name, contents] of files) {
@@ -106,7 +106,7 @@ function generate(saved) {
       changed.push({ name, file, previous });
     }
     execFileSync(process.execPath, ['scripts/check.cjs'], { cwd: root, stdio: 'pipe', timeout: 30000 });
-    if (existsSync(draftFile)) atomicWrite(draftFile, json({ ...saved, base: hash(files.get(publishedPath)) }));
+    if (publishDraft && existsSync(draftFile)) atomicWrite(draftFile, json({ ...saved, base: hash(files.get(publishedPath)) }));
     return changed.map(item => item.name);
   } catch (error) {
     for (const { file, previous } of changed.reverse()) {
@@ -147,9 +147,16 @@ function staticFile(response, file) {
   return send(response, 200, types[path.extname(file)], readFileSync(file));
 }
 
+function previewNotFound(response) {
+  return send(response, 404, types['.html'], readSite('404.html').replace('<base href="/">', '<base href="/preview/">'));
+}
+
 function preview(response, url, file) {
-  if (!publicPath.test(file)) return send(response, 404, 'text/plain; charset=utf-8', '找不到页面或文件。');
-  if (!file.endsWith('.html') && !['site.js', 'catalog.js'].includes(file)) return staticFile(response, imagePath.test(file) ? asset(file) : path.join(root, file));
+  if (file === 'robots.txt') return staticFile(response, path.join(root, file));
+  if (/^[a-z0-9-]+$/.test(file)) file += '.html';
+  const isSitemap = file === 'sitemap.xml';
+  if (file === '404.html' || (!isSitemap && !publicPath.test(file))) return previewNotFound(response);
+  if (!isSitemap && !file.endsWith('.html') && !['site.js', 'catalog.js'].includes(file)) return staticFile(response, imagePath.test(file) ? asset(file) : path.join(root, file));
   const saved = state();
   const data = snapshot(saved.data, published().data);
   if (url.searchParams.has('draft') && retiredPath.test(file)) {
@@ -159,8 +166,9 @@ function preview(response, url, file) {
   }
   const generated = render(data, readSite).get(file);
   if (generated !== undefined) return send(response, 200, types[path.extname(file)], generated);
-  if (retiredPath.test(file)) return send(response, 404, 'text/plain; charset=utf-8', '内容未发布。');
-  return staticFile(response, path.join(root, file));
+  const target = path.join(root, file);
+  if (retiredPath.test(file) || !existsSync(target)) return previewNotFound(response);
+  return staticFile(response, target);
 }
 
 async function handle(request, response) {
@@ -239,7 +247,9 @@ async function handle(request, response) {
   return sendJson(response, 200, { files: generate(saved) });
 }
 
-if (process.argv.includes('--generate')) {
+if (process.argv.includes('--generate-published')) {
+  console.log(JSON.stringify({ files: generate(published(), false) }));
+} else if (process.argv.includes('--generate')) {
   console.log(JSON.stringify({ files: generate(state()) }));
 } else {
   const server = createServer((request, response) => {

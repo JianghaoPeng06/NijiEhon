@@ -175,6 +175,32 @@ export function snapshot(data, previous, now) {
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, char => entities[char]);
 
+const siteOrigin = 'https://nijiehon.com';
+const publicDescriptions = {
+  'index.html': 'NijiEhon 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。',
+  'products.html': '按使用地区和类别浏览海外电话卡、账号和数字工具，了解服务特点、开通条件及官方办理渠道。',
+  'research.html': '阅读 NijiEhon 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
+  'terms.html': '了解 NijiEhon 的内容浏览、本站账号、收藏、购物车和结算演示的使用条款。',
+  'privacy.html': '了解 NijiEhon 如何处理邮箱账号、登录会话、头像及浏览器内的数据，以及如何联系本站处理个人信息请求。',
+  'statement.html': '了解 NijiEhon 指南的适用范围、第三方服务核对方式，以及本站商品和购物车的演示性质。'
+};
+const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
+
+const canonicalUrl = file => `${siteOrigin}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}`;
+
+function searchHead(html, file, description) {
+  const tags = description
+    ? `<meta name="description" content="${escape(description.replace(/\s+/g, ' ').trim())}">\n<link rel="canonical" href="${canonicalUrl(file)}">`
+    : '<meta name="robots" content="noindex">';
+  return html.replace(/<\/title>(?:\n<!-- BEGIN ADMIN: seo -->[\s\S]*?<!-- END ADMIN: seo -->)?/,
+    () => `</title>\n<!-- BEGIN ADMIN: seo -->\n${tags}\n<!-- END ADMIN: seo -->`);
+}
+
+function sitemap(files) {
+  const urls = files.map(file => `  <url><loc>${canonicalUrl(file)}</loc></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+}
+
 function articleMeta(item) {
   const parts = item.date ? formatter.formatToParts(new Date(item.date)) : [];
   const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
@@ -449,9 +475,9 @@ function filters(items, key, label) {
   return `<fieldset data-filter="${key}">\n<legend>${label}</legend>\n${options.map((option, index) => `<button type="button" aria-pressed="${index === 0}">${escape(option)}</button>`).join('\n')}\n</fieldset>`;
 }
 
-function pageShell(shell, title, content, scripts = '', parent = '', archived = false) {
+function pageShell(shell, title, content, scripts = '', parent = '') {
   return shell
-    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} · NijiEhon</title>${archived ? '\n<meta name="robots" content="noindex">' : ''}`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} · NijiEhon</title>`)
     .replace('</head>', scripts + '</head>')
     .replace(/<main>[\s\S]*?<\/main>/, () => `<main>\n${content}\n</main>`)
     .replace(/(<nav class="footer-crumb"[^>]*>.*?)<span aria-current="page">[^<]*<\/span>/, (_, opening) => `${opening}${parent}<span aria-current="page">${escape(title)}</span>`);
@@ -541,7 +567,12 @@ export function detail(shell, collection, item, products) {
   const available = item.status !== 'archived' || item.preview;
   const content = !available ? `<article><h1>${escape(item.title)}</h1><p>这项内容目前未公开。</p></article>` : article ? articleDetails(item, products) : productDetails(item, products);
   const extraScript = available && !article ? '<script type="module" src="product.js"></script>\n' : '';
-  return pageShell(shell, item.title, content, extraScript, `<a href="${list}">${section}</a> / `, item.status === 'archived');
+  const html = pageShell(shell, item.title, content, extraScript, `<a href="${list}">${section}</a> / `);
+  if (item.preview || item.status !== 'published') return searchHead(html);
+  const description = article
+    ? item.summary || item.blocks?.find(block => block.type === 'paragraph')?.text || `${item.title} · NijiEhon 研究`
+    : `了解${item.title}的使用说明与规格示例。本站的产品页面和购物车用于学习与演示。`;
+  return searchHead(html, route(collection, item.slug), description);
 }
 
 export function render(data, read) {
@@ -566,8 +597,13 @@ export function render(data, read) {
     grid(articles.slice(3), articleCard, 'article-list')
   ].filter(Boolean).join('\n');
   pages.set('research.html', slot(researchShell, 'research', researchCards));
+  const indexable = Object.keys(publicDescriptions);
   for (const collection of collections) {
-    for (const item of data[collection]) pages.set(route(collection, item.slug), detail(collection === 'products' ? productsShell : researchShell, collection, item, products));
+    for (const item of data[collection]) {
+      const file = route(collection, item.slug);
+      pages.set(file, detail(collection === 'products' ? productsShell : researchShell, collection, item, products));
+      if (item.status === 'published') indexable.push(file);
+    }
   }
   for (const name of data.retired) {
     const collection = name.startsWith('product-') ? 'products' : 'articles';
@@ -575,5 +611,12 @@ export function render(data, read) {
   }
   const search = collections.toReversed().flatMap(collection => data[collection].map(item => `  ${JSON.stringify([route(collection, item.slug), item.title, collection === 'products' ? '产品' : '指南', [item.keywords, item.summary, item.category, item.region, item.author, ...(item.tags || [])].filter(Boolean).join(' ')])},`));
   pages.set('site.js', slot(read('site.js'), 'search', search.join('\n'), true));
+  for (const [file, description] of Object.entries(publicDescriptions)) {
+    pages.set(file, searchHead(pages.get(file) ?? read(file), file, description));
+  }
+  for (const file of [...utilityPages, 'cart.html', 'favorite-products.html', 'favorite-articles.html']) {
+    pages.set(file, searchHead(pages.get(file) ?? read(file)));
+  }
+  pages.set('sitemap.xml', sitemap(indexable));
   return pages;
 }

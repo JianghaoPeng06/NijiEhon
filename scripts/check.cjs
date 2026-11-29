@@ -10,18 +10,46 @@ for (const file of ['site.js', 'favorites.js', 'media.js', 'product.js', 'shop.j
   execFileSync(process.execPath, ['--check', path.join(root, file)]);
 }
 const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
+const origin = 'https://nijiehon.com';
+const published = JSON.parse(fs.readFileSync(path.join(root, 'tools/admin/published.json'), 'utf8'));
+const indexable = new Set(['index.html', 'products.html', 'research.html', 'terms.html', 'privacy.html', 'statement.html']);
+for (const [items, prefix] of [[published.products, 'product'], [published.articles, 'guide']]) {
+  for (const item of items) {
+    if (item.status === 'published') indexable.add(`${prefix}-${item.slug}.html`);
+  }
+}
+const canonical = file => `${origin}/${file === 'index.html' ? '' : file.slice(0, -5)}`;
+const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+const sitemapUrls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);
+assert.deepEqual(sitemapUrls.sort(), Array.from(indexable, canonical).sort(), 'Sitemap must list each public canonical URL exactly once');
+const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
+assert(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap.xml`), 'robots.txt must link to the production sitemap');
+assert(pages.includes('404.html'), 'Cloudflare Pages requires a root 404.html for unmatched routes');
+for (const file of indexable) assert(pages.includes(file), `Missing published page: ${file}`);
 let fullPages = 0;
 function checkReference(file, reference) {
   if (!reference || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(reference)) return;
   const target = reference.split(/[?#]/)[0];
   if (!target) return;
-  const resolved = path.resolve(path.dirname(path.join(root, file)), decodeURIComponent(target));
-  assert(resolved.startsWith(root + path.sep), `Reference outside site: ${file} → ${target}`);
+  const decoded = decodeURIComponent(target);
+  const resolved = decoded.startsWith('/') ? path.resolve(root, '.' + decoded) : path.resolve(path.dirname(path.join(root, file)), decoded);
+  assert(resolved === root || resolved.startsWith(root + path.sep), `Reference outside site: ${file} → ${target}`);
   assert(fs.existsSync(resolved), `Missing resource: ${file} → ${target}`);
 }
 for (const file of pages) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   for (const match of html.matchAll(/\b(?:src|href)="([^"]*)"/g)) checkReference(file, match[1]);
+  const head = html.slice(0, html.indexOf('</head>'));
+  const canonicals = Array.from(head.matchAll(/<link rel="canonical" href="([^"]+)">/g), match => match[1]);
+  const noindex = Array.from(head.matchAll(/<meta name="robots" content="noindex">/g));
+  if (indexable.has(file)) {
+    assert.deepEqual(canonicals, [canonical(file)], `Wrong canonical URL: ${file}`);
+    assert.match(head, /<meta name="description" content="[^"]+">/, `Missing description: ${file}`);
+    assert.equal(noindex.length, 0, `Public page has noindex: ${file}`);
+  } else {
+    assert.equal(canonicals.length, 0, `Unexpected canonical URL: ${file}`);
+    assert.equal(noindex.length, 1, `Expected one noindex tag: ${file}`);
+  }
   if (!html.includes('src="site.js"')) continue;
   fullPages++;
   for (const script of ['auth-config.js', 'assets/vendor/supabase-2.119.2.js', 'auth.js']) assert(html.includes(`src="${script}"`), `Missing ${script}: ${file}`);
@@ -35,4 +63,4 @@ for (const file of ['style.css', 'assets/fonts.css']) {
   for (const match of css.matchAll(/url\(["']?([^\s"')]+)["']?\)/g)) checkReference(file, match[1]);
 }
 assert(!fs.readFileSync(path.join(root, 'site.js'), 'utf8').includes('demoEmail'), 'Demo authentication must not return');
-console.log(`PASS: v${version}; ${pages.length} HTML pages (${fullPages} shared layouts); JavaScript syntax and local assets.`);
+console.log(`PASS: v${version}; ${pages.length} HTML pages (${fullPages} shared layouts); ${sitemapUrls.length} canonical URLs; JavaScript syntax and local assets.`);

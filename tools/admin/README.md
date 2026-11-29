@@ -23,7 +23,7 @@
 ## 预览与部署
 
 1. 点击右上角「保存」或按 Ctrl+S 保存到本机。文章可边编辑边预览，商品预览显示保存后的当前记录。顶部「预览网站」展示当前可以发布的内容及首页海报。
-2. 点击「生成网站」，更新本地页面、搜索索引及发布快照。使用中的新图片会复制到 `assets/content/`，生成完成时会运行静态检查。
+2. 点击「生成网站」，更新本地页面、站内搜索索引、站点地图及发布快照。使用中的新图片会复制到 `assets/content/`，生成完成时会运行静态检查。
 3. 打开 GitHub Desktop 的 NijiEhon 仓库，在 Changes 查看页面和图片差异，填写 Summary，选择 Commit to main → Push origin。Cloudflare Pages 收到 `main` 的新提交后会自动构建网站。[Cloudflare Pages 部署记录](https://dash.cloudflare.com/1abaa82b108729621cc731ab27be8d88/pages/view/nijiehon)
 
 本机草稿、已撤下记录及待用图片保存在 Git 忽略的 `tools/admin/.local/`。需要在另一台电脑接着编辑时，把整个目录复制过去，包括 `draft.json` 和 `uploads/`，并让目标电脑使用同一份 `published.json` 作为基线。两台电脑都已有草稿时，先各自备份，再合并需要保留的记录。生成后的 `published.json` 记录当次公开的内容及已撤下的网址，旧网址显示通用提示页。
@@ -39,6 +39,6 @@
 | `start.ps1` 和两个 `.cmd` | Windows 启动和桌面快捷方式。 |
 | `../../assets/favicon.png` 和 `favicon.ico` | 𒀭 图标，分别用于网站及后台网页、Windows 桌面快捷方式。 |
 
-首页、产品列表、研究列表和 `site.js` 中的 `BEGIN ADMIN` / `END ADMIN` 区块由生成器维护。要改内容，先用后台编辑。要改生成结构或详情页版式，改 `content.mjs`，再运行 `node tools/admin/server.mjs --generate`，审查生成差异。详情页复用产品或研究列表的页面外框。Cloudflare Pages 构建只复制仓库根目录的 HTML、CSS、JavaScript 和 `assets/`，后台程序留在本机。
+页面及 `site.js` 中的 `BEGIN ADMIN` / `END ADMIN` 区块由生成器维护。要改内容，先用后台编辑。调整生成结构、SEO 或详情页版式后，可运行 `node tools/admin/server.mjs --generate-published`，从已有发布快照重新生成并审查差异。本机草稿和发布快照均会保留。需要同时发布后台内容时，使用「生成网站」。Cloudflare Pages 构建使用 `node scripts/build.cjs` 发布网站文件，后台程序留在本机。
 
 维护后从仓库根目录运行 `node scripts/check.cjs`，并用本地后台确认保存、对应页面预览和生成。需要试新建、下架或 Git 发布时，使用独立测试副本。涉及公开登录界面时，可对 `http://127.0.0.1:5621/preview` 运行 `tests/auth-browser.cjs`，将 `TEST_ORIGIN` 设为该地址。订单服务接入前保持购物车结算区的提交订单按钮禁用。

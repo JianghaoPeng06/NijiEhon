@@ -239,7 +239,7 @@ header.querySelectorAll(".nav-link").forEach(link => {
     if (desktopNavigation.matches) selectMenu(null);
   });
 });
-const pageName = location.pathname.split("/").pop() || "index.html";
+const pageName = `${(location.pathname.split("/").pop() || "index").replace(/\.html$/, "")}.html`;
 header.querySelectorAll("nav a").forEach(link => {
   if (link.getAttribute("href") === pageName) link.setAttribute("aria-current", "page");
 });

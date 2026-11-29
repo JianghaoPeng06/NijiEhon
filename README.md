@@ -139,11 +139,17 @@ node tests/auth-browser.cjs
 3. 填写 Summary → Commit to main → Push origin。
 4. Cloudflare Pages 对 `main` 已开启生产自动部署。去 Deployments 核对提交和结果，再访问正式域名。生产邮箱登录由提交 `950a54a` 推送后自动上线。[Pages 设置](https://dash.cloudflare.com/1abaa82b108729621cc731ab27be8d88/pages/view/nijiehon/settings) · [部署记录](https://dash.cloudflare.com/1abaa82b108729621cc731ab27be8d88/pages/view/nijiehon/d81815f3-d170-4545-9887-c3db3da52ccb)
 
-Pages 的 Framework preset 为 `None`，使用仓库根目录，Build output directory 为 `dist`。构建命令发布根目录的 HTML、CSS、JavaScript 和整个 `assets` 目录。
+Pages 的 Framework preset 为 `None`，使用仓库根目录，Build output directory 为 `dist`。在 Pages 项目设置中将 Build command 设为下列命令。构建会检查网站，并发布根目录页面、脚本、样式、`assets/`、`robots.txt` 和 `sitemap.xml`。
 
 ~~~sh
-mkdir -p dist && cp -- *.html *.css *.js dist/ && cp -R assets dist/
+node scripts/build.cjs
 ~~~
+
+### 搜索收录与域名入口
+
+- 发布后确认 `/robots.txt` 是纯文本、`/sitemap.xml` 是 XML、随机不存在的网址返回 HTTP 404。已公开的产品和研究文章由内容后台生成摘要、canonical 和站点地图。个人中心、购物车、收藏、兼容入口、撤下内容和仅预览金额的捐赠页使用 `noindex`，爬虫仍可读取这项指令。
+- 在 Cloudflare 账户的 **Bulk Redirects** 中，为 `www.nijiehon.com/` 和 `nijiehon.pages.dev/` 分别添加目标为 `https://nijiehon.com/` 的 301，启用 **Preserve query string**、**Subpath matching** 和 **Preserve path suffix**。仅匹配这两个生产主机名，以保留独立的 Pages 预览域名。上线后用带查询参数的内页地址验证。 [Cloudflare Pages 域名跳转指南](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/)
+- 在免费 Google Search Console 中验证 `nijiehon.com` 的网域资源，按控制台提供的值在 Cloudflare 添加 DNS TXT 验证记录。提交 `https://nijiehon.com/sitemap.xml`，然后用「网址检查」确认首页及代表性的产品、文章页面可抓取，并查看收录状态。 [Google Search Console 指南](https://developers.google.com/search/docs/monitor-debug/search-console-start)
 
 ### 缓存与排查
 
