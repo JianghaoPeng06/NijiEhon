@@ -18,21 +18,55 @@
       "category": "通信",
       "url": "https://www.ultramobile.com/paygo/",
       "currency": "USD",
-      "priceMode": "from",
-      "price": "50",
+      "priceMode": "priced",
       "unit": "张",
-      "variants": [
+      "dimensions": [
         {
-          "name": "包激活实体卡",
-          "price": "50",
-          "fulfillment": "physical",
-          "stock": "restock"
+          "name": "商品类型",
+          "values": [
+            "实体 SIM 卡",
+            "eSIM"
+          ]
         },
         {
-          "name": "包激活 eSIM",
+          "name": "规格",
+          "values": [
+            "包激活"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%E5%AE%9E%E4%BD%93%E5%8D%A1",
+          "selections": [
+            0,
+            0
+          ],
+          "channels": [
+            "physical"
+          ],
+          "price": "50",
+          "stock": "restock",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "包激活实体卡",
+          "legacyChannel": "physical"
+        },
+        {
+          "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%20eSIM",
+          "selections": [
+            1,
+            0
+          ],
+          "channels": [
+            "digital"
+          ],
           "price": "60",
-          "fulfillment": "esim",
-          "stock": "restock"
+          "stock": "restock",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "包激活 eSIM",
+          "legacyChannel": "digital"
         }
       ],
       "body": "## 选卡之前\n\n实体 SIM 需要兼容的卡槽。选择 eSIM 时，请核对完整机型、销售地区和运营商支持。两种规格都要确认设备已解锁。\n\n## 激活与后续使用\n\n两种规格均含激活。购买前可以先确认交付方式和激活流程。套餐续费、漫游资费及号码有效期以 Ultra Mobile 的说明为准。",
@@ -48,29 +82,77 @@
       "imageAlt": "",
       "keywords": "giffgaff SIM eSIM 英国 电话卡 手机卡 未激活 包激活",
       "status": "published",
-      "weight": 3,
+      "weight": 4,
       "region": "英国",
       "category": "通信",
       "url": "https://www.giffgaff.com/",
       "currency": "USD",
-      "priceMode": "from",
-      "price": "15",
+      "priceMode": "priced",
       "unit": "张",
+      "dimensions": [
+        {
+          "name": "商品类型",
+          "values": [
+            "实体 SIM 卡",
+            "eSIM"
+          ]
+        },
+        {
+          "name": "规格",
+          "values": [
+            "未激活",
+            "包激活"
+          ]
+        }
+      ],
       "variants": [
         {
-          "name": "未激活实体卡",
+          "id": "legacy-%E6%9C%AA%E6%BF%80%E6%B4%BB%E5%AE%9E%E4%BD%93%E5%8D%A1",
+          "selections": [
+            0,
+            0
+          ],
+          "channels": [
+            "physical"
+          ],
           "price": "15",
-          "fulfillment": "physical"
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "未激活实体卡",
+          "legacyChannel": "physical"
         },
         {
-          "name": "包激活实体卡",
+          "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%E5%AE%9E%E4%BD%93%E5%8D%A1",
+          "selections": [
+            0,
+            1
+          ],
+          "channels": [
+            "physical"
+          ],
           "price": "40",
-          "fulfillment": "physical"
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "包激活实体卡",
+          "legacyChannel": "physical"
         },
         {
-          "name": "包激活 eSIM",
+          "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%20eSIM",
+          "selections": [
+            1,
+            1
+          ],
+          "channels": [
+            "digital"
+          ],
           "price": "40",
-          "fulfillment": "esim"
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "包激活 eSIM",
+          "legacyChannel": "digital"
         }
       ],
       "body": "## 选择激活方式\n\n未激活实体卡适合希望自己开通的人。选择包激活规格，实体卡或 eSIM 均包含激活服务。自行激活前，请准备可收邮件的邮箱，并核对运营商的充值选项。\n\n## 在英国以外使用\n\n先确认设备已解锁。选择 eSIM 时，请核对机型和销售地区是否支持。在英国以外使用前，查看所在地区的漫游覆盖、资费与保号条件。",
@@ -100,22 +182,52 @@
           "alt": ""
         }
       ],
-      "weight": 2,
+      "weight": 5,
       "region": "多地区",
       "category": "账户",
       "url": "https://account.apple.com/",
       "currency": "USD",
-      "priceMode": "from",
-      "price": "3",
+      "priceMode": "priced",
       "unit": "",
+      "dimensions": [
+        {
+          "name": "规格",
+          "values": [
+            "注册教学",
+            "代注册"
+          ]
+        }
+      ],
       "variants": [
         {
-          "name": "注册教学",
-          "price": "3"
+          "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6",
+          "selections": [
+            0
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "3",
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "注册教学",
+          "legacyChannel": "digital"
         },
         {
-          "name": "代注册",
-          "price": "8"
+          "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C",
+          "selections": [
+            1
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "8",
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "代注册",
+          "legacyChannel": "digital"
         }
       ],
       "body": "## 注册教学\n\n按步骤自行创建 Apple 账号，先确认账号地区，并准备可用的邮箱和可信电话号码。\n\n## 代注册\n\n开始前先确认目标地区、使用需求和验证方式。账号交接后，请用自己的联系方式维护安全与恢复设置。",
@@ -131,22 +243,52 @@
       "imageAlt": "蓝天下的河流与两岸城市建筑",
       "keywords": "谷歌 Google 账户 Google 账号 注册教学 代注册",
       "status": "published",
-      "weight": 2,
+      "weight": 3,
       "region": "多地区",
       "category": "账户",
       "url": "",
       "currency": "USD",
-      "priceMode": "from",
-      "price": "3",
+      "priceMode": "priced",
       "unit": "",
+      "dimensions": [
+        {
+          "name": "规格",
+          "values": [
+            "注册教学",
+            "代注册"
+          ]
+        }
+      ],
       "variants": [
         {
-          "name": "注册教学",
-          "price": "3"
+          "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6",
+          "selections": [
+            0
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "3",
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "注册教学",
+          "legacyChannel": "digital"
         },
         {
-          "name": "代注册",
-          "price": "8"
+          "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C",
+          "selections": [
+            1
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "8",
+          "stock": "available",
+          "note": "",
+          "deliveryNote": "",
+          "legacyName": "代注册",
+          "legacyChannel": "digital"
         }
       ],
       "body": "## 注册教学\n\n按步骤自行创建 Google 账号，了解用户名选择、验证及恢复信息设置。\n\n## 代注册\n\n先确认账号用途和可用的验证方式。账号交接后，请设置自己的恢复邮箱或电话号码。",
@@ -162,35 +304,70 @@
       "imageAlt": "室内玻璃旋梯",
       "keywords": "人工智能 AI 账户 AI 账号 注册教学 代注册",
       "status": "published",
-      "weight": 5,
+      "weight": 4,
       "region": "多地区",
       "category": "账户",
       "url": "",
       "currency": "USD",
-      "priceMode": "from",
-      "price": "3",
+      "priceMode": "priced",
       "unit": "",
-      "variants": [
+      "dimensions": [
         {
-          "name": "注册教学",
-          "price": "3",
-          "note": "协助和教学使用AI"
-        },
-        {
-          "name": "代注册",
-          "price": "8",
-          "note": "须提供您的个人账号以便注册和您绑定的AI账号"
-        },
-        {
-          "name": "购买账号",
-          "price": "20",
-          "stock": "restock",
-          "note": "成品账号售卖"
+          "name": "规格",
+          "values": [
+            "注册教学",
+            "代注册",
+            "购买账号"
+          ]
         }
       ],
-      "methodNotes": {
-        "digital": "购买请联系客服"
-      },
+      "variants": [
+        {
+          "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6",
+          "selections": [
+            0
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "3",
+          "stock": "available",
+          "note": "协助和教学使用AI",
+          "deliveryNote": "购买请联系客服",
+          "legacyName": "注册教学",
+          "legacyChannel": "digital"
+        },
+        {
+          "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C",
+          "selections": [
+            1
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "8",
+          "stock": "available",
+          "note": "须提供您的个人账号以便注册和您绑定的AI账号",
+          "deliveryNote": "购买请联系客服",
+          "legacyName": "代注册",
+          "legacyChannel": "digital"
+        },
+        {
+          "id": "legacy-%E8%B4%AD%E4%B9%B0%E8%B4%A6%E5%8F%B7",
+          "selections": [
+            2
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "20",
+          "stock": "restock",
+          "note": "成品账号售卖",
+          "deliveryNote": "购买请联系客服",
+          "legacyName": "购买账号",
+          "legacyChannel": "digital"
+        }
+      ],
       "body": "## 注册教学\n\n根据目标平台了解账号创建步骤，提前准备邮箱及平台要求的验证资料。\n\n## 代注册\n\n先确认平台、目标地区与使用需求，再根据平台要求安排注册。",
       "delivery": "联系客服教学或直接线上交付",
       "notice": "平台开放范围及验证规则以官方页面为准。会员订阅和用量费用请在选购前另行核对。请在受支持的地区下单。",
@@ -204,24 +381,38 @@
       "imageAlt": "logo",
       "keywords": "测试",
       "status": "draft",
-      "weight": 5,
+      "weight": 1,
       "region": "多地区",
       "category": "工具",
       "url": "",
       "currency": "USD",
-      "priceMode": "fixed",
-      "price": "28",
+      "priceMode": "priced",
       "unit": "",
-      "variants": [
+      "dimensions": [
         {
-          "name": "2规格",
-          "price": "",
-          "note": "规格备注"
+          "name": "规格",
+          "values": [
+            "2规格"
+          ]
         }
       ],
-      "methodNotes": {
-        "digital": "连接方式备注"
-      },
+      "variants": [
+        {
+          "id": "legacy-2%E8%A7%84%E6%A0%BC",
+          "selections": [
+            0
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "28",
+          "stock": "available",
+          "note": "规格备注",
+          "deliveryNote": "连接方式备注",
+          "legacyName": "2规格",
+          "legacyChannel": "digital"
+        }
+      ],
       "body": "商品说明，一段话",
       "delivery": "交付方式",
       "notice": "购买须知",
