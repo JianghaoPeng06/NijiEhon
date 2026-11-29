@@ -335,6 +335,7 @@ const searchItems = [
   ["product-2.html","Apple 账号注册","产品","苹果 Apple ID Apple 账户 Apple 账号 注册教学 代注册 想为特定地区的 App 或 Apple 服务准备账号？可选注册教学或代注册。 账户 多地区"],
   ["product-google-account.html","Google 账号注册","产品","谷歌 Google 账户 Google 账号 注册教学 代注册 为日常邮件或 Google 服务准备账号，可按需选择注册教学或代注册。 账户 多地区"],
   ["product-ai-account.html","AI 账号注册","产品","人工智能 AI 账户 AI 账号 注册教学 代注册 提供ChatGPT，Claude，Gemini，Grok，Muse等主流AI的使用教程，请在受支持的地区使用。 账户 多地区"],
+  ["product-item-11y31ql.html","测试","产品","测试 测试商品 工具 多地区"],
   // END ADMIN: search
   ["favorite-products.html", "商品收藏", "产品", "我的收藏 收藏商品"],
   ["favorite-articles.html", "收藏夹", "研究", "我的收藏 收藏文章"],

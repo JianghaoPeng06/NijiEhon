@@ -195,6 +195,37 @@
       "delivery": "联系客服教学或直接线上交付",
       "notice": "平台开放范围及验证规则以官方页面为准。会员订阅和用量费用请在选购前另行核对。请在受支持的地区下单。",
       "sample": false
+    },
+    {
+      "slug": "item-11y31ql",
+      "title": "测试",
+      "summary": "测试商品",
+      "image": "assets/content/0b13fcda7218568d4b2a98e5a6339799853f2b50816722911265dd95713c2e95.png",
+      "imageAlt": "logo",
+      "keywords": "测试",
+      "status": "draft",
+      "weight": 5,
+      "region": "多地区",
+      "category": "工具",
+      "url": "",
+      "currency": "USD",
+      "priceMode": "fixed",
+      "price": "28",
+      "unit": "",
+      "variants": [
+        {
+          "name": "2规格",
+          "price": "",
+          "note": "规格备注"
+        }
+      ],
+      "methodNotes": {
+        "digital": "连接方式备注"
+      },
+      "body": "商品说明，一段话",
+      "delivery": "交付方式",
+      "notice": "购买须知",
+      "sample": true
     }
   ],
   "articles": [

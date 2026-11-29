@@ -119,5 +119,21 @@ export const catalog = [
         "note": "成品账号售卖"
       }
     ]
+  },
+  {
+    "slug": "item-11y31ql",
+    "title": "测试",
+    "image": "assets/content/0b13fcda7218568d4b2a98e5a6339799853f2b50816722911265dd95713c2e95.png",
+    "status": "draft",
+    "sample": true,
+    "options": [
+      {
+        "name": "2规格",
+        "cents": 2800,
+        "fulfillment": "digital",
+        "stock": "available",
+        "note": "规格备注"
+      }
+    ]
   }
 ];
