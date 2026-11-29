@@ -93,7 +93,7 @@ export const catalog = [
   {
     "slug": "ai-account",
     "title": "AI 账号注册",
-    "image": "assets/content/974299ed4d9e17f6ea8aa5a19fe6afafdde19fdccf2961fec9459cd3ef412ab5.png",
+    "image": "assets/content/f938e335a0416eac964eb4985d0ac17e35a9a5e581259c42c47b3afb830db01d.jpg",
     "status": "published",
     "sample": false,
     "options": [
