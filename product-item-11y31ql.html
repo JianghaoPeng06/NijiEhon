@@ -6,6 +6,14 @@
 <title>测试 · NijiEhon</title>
 <!-- BEGIN ADMIN: seo -->
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NijiEhon">
+<meta property="og:url" content="https://nijiehon.com/product-item-11y31ql">
+<meta property="og:title" content="测试">
+<meta property="og:description" content="测试商品">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://nijiehon.com/assets/content/0b13fcda7218568d4b2a98e5a6339799853f2b50816722911265dd95713c2e95.png">
+<meta property="og:image:alt" content="logo">
 <!-- END ADMIN: seo -->
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,29 +71,18 @@
 <h1>测试</h1>
 <div class="product-offer">
 <p class="product-price"><span>样例价格</span> USD 28.00</p>
+<div class="detail-actions">
+<button type="button" data-share="https://nijiehon.com/product-item-11y31ql" hidden>分享</button>
 <button class="favorite-button" type="button" data-favorite="product-item-11y31ql.html" aria-label="收藏商品：测试" title="收藏商品：测试" aria-pressed="false" hidden>
 <span data-favorite-text>收藏</span><span data-favorite-icon hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></svg></span>
 </button>
 </div>
+</div>
 <p class="product-intro">测试商品</p>
-<form class="purchase-form" method="post" data-purchase="item-11y31ql" data-view-only data-sample>
-<fieldset class="purchase-options">
-<legend>选择连接方式</legend>
-<label class="purchase-option">
-<input type="radio" name="fulfillment" value="digital" checked>
-<span class="purchase-option-copy">
-<span class="purchase-option-name">电子交付</span><small class="purchase-option-note">连接方式备注</small>
-</span></label>
-</fieldset>
-<fieldset class="purchase-options" data-option-group="digital">
-<legend>选择规格</legend>
-<label class="purchase-option">
-<input type="radio" name="variant" value="2规格" data-cents="2800" data-stock="available" checked required>
-<span class="purchase-option-copy">
-<span class="purchase-option-name">2规格</span><small class="purchase-option-note">规格备注</small>
-</span>
-<small class="purchase-option-price">USD 28.00</small></label>
-</fieldset>
+<form class="purchase-form" method="post" data-purchase="item-11y31ql" data-options="[{&quot;id&quot;:&quot;legacy-2%E8%A7%84%E6%A0%BC:digital&quot;,&quot;name&quot;:&quot;2规格&quot;,&quot;selections&quot;:[0],&quot;cents&quot;:2800,&quot;fulfillment&quot;:&quot;digital&quot;,&quot;channelLabel&quot;:&quot;线上交付&quot;,&quot;stock&quot;:&quot;available&quot;,&quot;note&quot;:&quot;规格备注&quot;,&quot;deliveryNote&quot;:&quot;连接方式备注&quot;,&quot;legacyName&quot;:&quot;2规格&quot;}]" data-view-only data-sample>
+<fieldset class="purchase-options" data-dimension="0"><legend>规格</legend><label class="purchase-option"><input type="radio" name="dimension-0" value="0" checked><span>2规格</span><small class="purchase-option-price" data-choice-info></small></label></fieldset>
+<p class="shop-hint" data-variant-note hidden></p>
+<p class="selected-price">组合单价 <strong data-unit-price>USD 28.00</strong></p>
 <div class="shop-quantity">
 <label for="purchase-quantity">数量</label>
 <div class="quantity-stepper">
@@ -94,12 +91,17 @@
 <button type="button" data-quantity-step="1" aria-label="增加数量">+</button>
 </div>
 </div>
+<fieldset class="purchase-options" data-delivery><legend>交付渠道</legend>
+<p data-single-channel hidden></p>
+<label class="purchase-option"><input type="radio" name="fulfillment" value="digital" checked><span>线上交付</span></label><label class="purchase-option"><input type="radio" name="fulfillment" value="physical"><span>货物运输</span></label>
+<p class="shop-hint" data-channel-note hidden></p>
+<p class="shop-hint">交付说明 · 交付方式</p>
+</fieldset>
 <div class="purchase-total"><span>样例小计</span><output aria-live="polite">USD 28.00</output></div>
 <div class="shop-actions"><button type="submit" class="shop-primary" disabled>仅供浏览</button><a class="pill" href="cart.html">查看购物车</a></div>
 <p class="shop-status" role="status"></p>
 </form>
 <section class="product-description"><h2>商品说明</h2><div class="content-body"><p>商品说明，一段话</p></div></section>
-<p class="product-delivery"><strong>交付方式</strong> 交付方式</p>
 <p class="product-notice"><strong>购买须知</strong> 购买须知</p>
 
 </div>

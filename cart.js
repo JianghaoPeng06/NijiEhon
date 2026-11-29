@@ -9,10 +9,24 @@ function purchasable(product, option) {
   return !!option && product.status === 'published' && !product.sample && option.stock === 'available' && option.cents !== null;
 }
 
+function matchesOption(line, option) {
+  return line.optionId ? line.optionId === option.id : line.variant === option.legacyName;
+}
+
+function sameLine(line, reference) {
+  if (line.slug !== reference.slug) return false;
+  if (line.optionId || reference.optionId) return line.optionId === reference.optionId;
+  return line.variant === reference.variant;
+}
+
+function optionLabel(option) {
+  return option.name + ' · ' + option.channelLabel;
+}
+
 function cartLines() {
   return readCart().map(line => {
     const product = products.get(line.slug);
-    const option = product?.options.find(option => option.name === line.variant);
+    const option = product?.options.find(option => matchesOption(line, option));
     const available = purchasable(product, option);
     return { line, product, option, available };
   });
@@ -47,13 +61,15 @@ if (page) {
     item.dataset.index = index;
     item.dataset.slug = line.slug;
     item.dataset.variant = line.variant;
+    item.dataset.optionId = line.optionId || '';
     const name = item.querySelector('.cart-item-title');
     name.textContent = product?.title || line.title;
     if (product) name.href = `product-${product.slug}.html`;
     const image = item.querySelector('img');
     if (product?.image) image.src = product.image;
     else image.hidden = true;
-    item.querySelector('.cart-variant').textContent = line.variant;
+    const description = option ? optionLabel(option) : line.variant;
+    item.querySelector('.cart-variant').textContent = description;
     const stock = item.querySelector('.shop-stock');
     stock.hidden = available;
     stock.textContent = product?.status === 'draft' ? '草稿 · 仅供浏览' : option?.stock === 'restock' ? '等补货' : '此规格暂不可购买';
@@ -61,15 +77,15 @@ if (page) {
     const checkbox = item.querySelector('[data-control="selected"]');
     checkbox.checked = available && line.selected;
     checkbox.disabled = !available;
-    checkbox.setAttribute('aria-label', `结算 ${name.textContent} · ${line.variant}`);
+    checkbox.setAttribute('aria-label', `结算 ${name.textContent} · ${description}`);
     const quantity = item.querySelector('[data-control="quantity"]');
     quantity.value = line.quantity;
     quantity.disabled = !available;
-    quantity.setAttribute('aria-label', `${name.textContent} · ${line.variant}的数量`);
+    quantity.setAttribute('aria-label', `${name.textContent} · ${description}的数量`);
     const editButton = item.querySelector('[data-control="edit"]');
     editButton.disabled = !product?.options.some(option => purchasable(product, option));
-    editButton.setAttribute('aria-label', `编辑 ${name.textContent} · ${line.variant}的选项`);
-    item.querySelector('[data-control="remove"]').setAttribute('aria-label', `移除 ${name.textContent} · ${line.variant}`);
+    editButton.setAttribute('aria-label', `编辑 ${name.textContent} · ${description}的选项`);
+    item.querySelector('[data-control="remove"]').setAttribute('aria-label', `移除 ${name.textContent} · ${description}`);
     return item;
   }
 
@@ -107,9 +123,9 @@ if (page) {
   }
 
   function edit(control) {
-    const { slug, variant } = control.closest('[data-index]').dataset;
+    const reference = control.closest('[data-index]').dataset;
     updateCart(items => {
-      const match = items.findIndex(item => item.slug === slug && item.variant === variant);
+      const match = items.findIndex(item => sameLine(item, reference));
       if (match < 0) return;
       switch (control.dataset.control) {
         case 'remove': items.splice(match, 1); break;
@@ -120,7 +136,7 @@ if (page) {
   }
 
   function currentEditOption() {
-    return editing?.product.options.find(option => option.name === variantSelect.value);
+    return editing?.product.options.find(option => option.id === variantSelect.value);
   }
 
   function updateEditTotal() {
@@ -130,16 +146,16 @@ if (page) {
   }
 
   function openEditor(control) {
-    const { slug, variant } = control.closest('[data-index]').dataset;
-    const entry = cartLines().find(({ line }) => line.slug === slug && line.variant === variant);
+    const reference = control.closest('[data-index]').dataset;
+    const entry = cartLines().find(({ line }) => sameLine(line, reference));
     if (!entry?.product) return;
     const { line, product } = entry;
     const options = product.options.filter(option => purchasable(product, option));
     if (!options.length) return;
-    editing = { slug, variant, product };
+    editing = { ...line, product };
     editForm.querySelector('[data-edit-product]').textContent = product.title;
-    variantSelect.replaceChildren(...options.map(option => new Option(`${option.name} · ${money(option.cents)}`, option.name)));
-    variantSelect.value = options.some(option => option.name === variant) ? variant : options[0].name;
+    variantSelect.replaceChildren(...options.map(option => new Option(`${optionLabel(option)} · ${money(option.cents)}`, option.id)));
+    variantSelect.value = (options.find(option => matchesOption(line, option)) || options[0]).id;
     editQuantity.value = line.quantity;
     updateEditTotal();
     dialog.showModal();
@@ -154,27 +170,31 @@ if (page) {
     let issue = '';
     try {
       updateCart(items => {
-        const index = items.findIndex(item => item.slug === editing.slug && item.variant === editing.variant);
+        const index = items.findIndex(item => sameLine(item, editing));
         if (index < 0) {
           issue = '这件商品已从购物车移除。';
           return false;
         }
         const line = items[index];
-        const duplicate = items.find(item => item !== line && item.slug === editing.slug && item.variant === option.name);
+        const duplicate = items.find(item => item !== line && item.slug === editing.slug && matchesOption(item, option));
         if (duplicate && duplicate.quantity + count > 99) {
           issue = '合并后此规格会超过 99 件，请减少数量。';
           return false;
         }
         if (duplicate) {
+          duplicate.optionId = option.id;
+          duplicate.variant = option.name;
           duplicate.quantity += count;
           duplicate.selected ||= line.selected;
           items.splice(index, 1);
         } else {
+          line.optionId = option.id;
           line.variant = option.name;
           line.quantity = count;
         }
       });
       if (issue) { editStatus.textContent = issue; return; }
+      editing.optionId = option.id;
       editing.variant = option.name;
       dialog.close();
       status.textContent = '商品选项已更新。';
@@ -183,7 +203,7 @@ if (page) {
   dialog.querySelector('[data-close-cart-edit]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
     if (!editing) return;
-    const row = [...list.children].find(item => item.dataset.slug === editing.slug && item.dataset.variant === editing.variant);
+    const row = [...list.children].find(item => sameLine(item.dataset, editing));
     (row?.querySelector('[data-control="edit"]') || list.querySelector('[data-control="edit"]:not(:disabled)') || empty.querySelector('a')).focus();
     editing = null;
   });

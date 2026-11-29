@@ -1,4 +1,4 @@
-import { fulfillmentLabels } from './purchase-options.js';
+import { editVariants } from './variant-editor.js';
 
 const get = selector => document.querySelector(selector);
 const main = get('#main');
@@ -114,15 +114,15 @@ const productMetadata = `
   <div class="pair"><label>地区<input name="region" maxlength="32" list="regions"></label><label>分类<input name="category" maxlength="32" list="categories"></label></div>
   <datalist id="regions"></datalist><datalist id="categories"></datalist>`;
 const productPurchase = `
-  <div class="pair"><label>价格类型<select name="priceMode"><option value="hidden">价格待公布</option><option value="fixed">固定价格</option><option value="from">起始价格</option></select></label>${weight}</div>
+  <div class="pair"><label>价格类型<select name="priceMode"><option value="hidden">价格待公布</option><option value="priced">按组合定价</option></select></label>${weight}</div>
   <div id="prices" class="fields" hidden>
-    <div class="pair"><label>基准金额（USD）<input name="price" inputmode="decimal" maxlength="13"></label><label>计价单位<input name="unit" maxlength="16" placeholder="例如 月、张，选填"></label></div>
+    <label>计价单位<input name="unit" maxlength="16" placeholder="例如 月、件，选填"></label>
   </div>
   <div id="variants"></div>
   <label class="check"><input name="sample" type="checkbox">标记为样例商品</label>`;
 const productDescription = `
   <label>商品说明<textarea name="body" rows="6" maxlength="40000"></textarea><span class="hint">用空行分开段落，可以用 #、- 或 &gt; 开头写小标题、列表和引用。</span></label>
-  <label>交付方式<input name="delivery" maxlength="150"></label>
+  <label>通用交付说明<input name="delivery" maxlength="150" placeholder="选填，例如发货时间；渠道在可售组合中勾选"></label>
   <label>购买须知<textarea name="notice" rows="3" maxlength="2000"></textarea></label>
   <label>官方网站<input name="url" type="url" placeholder="https://" maxlength="2000"></label>`;
 const articleInfo = `
@@ -261,104 +261,6 @@ function editProductImages(container, record, markDirty) {
   container.append(list, add);
   draw();
   return photos;
-}
-
-function editVariants(container, existing, existingNotes, priceMode, markDirty) {
-  const variants = (existing || []).map(option => ({ ...option }));
-  const methodNotes = { ...existingNotes };
-  const methodOf = option => option?.fulfillment || 'digital';
-  let method = methodOf(variants.find(option => option.stock !== 'restock') || variants[0]);
-  const methods = document.createElement('fieldset');
-  methods.innerHTML = '<legend>选择连接方式</legend><div class="variant-methods"></div><label class="method-note">连接方式备注<textarea rows="2" maxlength="160" placeholder="选填，例如寄送或交付说明"></textarea></label>';
-  const note = methods.querySelector('textarea');
-  note.oninput = () => { methodNotes[method] = note.value; };
-  const methodButtons = Object.entries(fulfillmentLabels).map(([value, label]) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.method = value;
-    button.textContent = label;
-    button.onclick = () => {
-      if (busy) return;
-      method = value;
-      drawVariants();
-    };
-    return button;
-  });
-  methods.querySelector('div').append(...methodButtons);
-  const list = document.createElement('div');
-  list.className = 'fields variant-list';
-  list.addEventListener('input', event => {
-    const row = event.target.closest('[data-variant]');
-    const key = event.target.dataset.key;
-    if (!row || !key) return;
-    variants[Number(row.dataset.variant)][key] = event.target.value;
-    if (key === 'fulfillment') {
-      method = event.target.value;
-      drawVariants();
-      list.querySelector(`[data-variant="${row.dataset.variant}"] [data-key="fulfillment"]`).focus();
-    }
-  });
-  const add = document.createElement('button');
-  add.className = 'secondary';
-  add.type = 'button';
-  add.textContent = '新增规格';
-  add.onclick = () => {
-    if (busy || variants.length >= 20) return;
-    variants.push({ name: '', price: '', fulfillment: method });
-    markDirty();
-    drawVariants();
-    list.lastElementChild.querySelector('input').focus();
-  };
-  const section = document.createElement('fieldset');
-  section.innerHTML = '<legend>选择规格</legend><p class="hint">添加到所选连接方式下。起始价格模式下，规格价格留空会沿用基准金额。</p><p class="hint variant-empty"></p>';
-  const empty = section.querySelector('.variant-empty');
-  section.append(list, add);
-  container.append(methods, section);
-  const methodOptions = Object.entries(fulfillmentLabels).map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
-  function drawVariants() {
-    methodButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.method === method)));
-    note.value = methodNotes[method] || '';
-    list.replaceChildren(...variants.flatMap((option, index) => {
-      if (methodOf(option) !== method) return [];
-      const row = document.createElement('div');
-      row.className = 'variant-row';
-      row.dataset.variant = index;
-      row.innerHTML = `<label>规格名称<input data-key="name" maxlength="80" required></label>
-<label>规格价格（USD）<input data-key="price" maxlength="13" inputmode="decimal" placeholder="基准金额"></label>
-<label>移至连接方式<select data-key="fulfillment">${methodOptions}</select></label>
-<label>库存<select data-key="stock"><option value="available">可加入购物车</option><option value="restock">等补货</option></select></label>
-<label class="variant-note">规格备注<textarea data-key="note" rows="2" maxlength="160" placeholder="选填"></textarea></label>
-<button type="button" class="secondary" aria-label="移除规格">移除</button>`;
-      row.querySelector('[data-key=name]').value = option.name;
-      row.querySelector('[data-key=fulfillment]').value = method;
-      row.querySelector('[data-key=stock]').value = option.stock || 'available';
-      row.querySelector('[data-key=note]').value = option.note || '';
-      const price = row.querySelector('[data-key=price]');
-      price.value = option.price;
-      price.parentElement.hidden = priceMode() !== 'from';
-      row.querySelector('button').onclick = () => {
-        if (busy) return;
-        variants.splice(index, 1);
-        markDirty();
-        drawVariants();
-      };
-      return [row];
-    }));
-    empty.hidden = list.childElementCount > 0;
-    empty.textContent = `${fulfillmentLabels[method]}下暂无规格。`;
-    add.disabled = variants.length >= 20;
-  }
-  function validate() {
-    const index = variants.findIndex(option => !option.name.trim());
-    if (index < 0) return true;
-    method = methodOf(variants[index]);
-    drawVariants();
-    list.querySelector(`[data-variant="${index}"] [data-key="name"]`).focus();
-    flash('请填写规格名称。', true);
-    return false;
-  }
-  drawVariants();
-  return { variants, methodNotes, drawVariants, validate };
 }
 
 const blockTypes = {
@@ -582,7 +484,7 @@ function draw() {
   const article = tab === 'articles';
   const record = poster ? state.data.poster : state.data[tab].find(item => item.slug === selected);
   const title = poster ? '首页海报' : `${record ? '编辑' : '新建'}${names[tab]}`;
-  const description = poster ? '更换首页展示的 16:9 图片。' : article ? '编辑文章，右侧同步预览。' : '保存后即可查看商品与购买选项。';
+  const description = poster ? '更换首页展示的 16:9 图片。' : article ? '编辑文章，右侧同步预览。' : '编辑规格和价格，右侧同步预览。';
   const preview = poster ? '/preview/index.html' : record ? `/preview/${article ? 'guide' : 'product'}-${record.slug}.html?draft` : '';
   const imageField = `<div id="image"${article ? ' class="card-image-field"' : ''}><input type="hidden" name="image"></div>`;
   main.innerHTML = `
@@ -598,7 +500,7 @@ function draw() {
       `}
     </form>`;
   main.scrollTop = 0;
-  showPreview(title, preview, article);
+  showPreview(title, preview, !poster);
   save.disabled = busy;
   const form = get('#editor');
   let blocks;
@@ -609,7 +511,7 @@ function draw() {
   const markDirty = () => {
     dirty = true;
     get('#editor-state').hidden = false;
-    if (article) schedulePreview();
+    if (!poster) schedulePreview();
   };
   const redrawImage = (poster || article) ? mountImage(get('#image'), poster ? '海报图片' : '卡片封面（发布必填）',
     () => form.elements.image.value, image => { form.elements.image.value = image; markDirty(); },
@@ -644,7 +546,7 @@ function draw() {
     } else {
       productPhotos = editProductImages(get('#product-images'), record, markDirty);
       if (!record) form.elements.weight.value = '3';
-      variantEditor = editVariants(get('#variants'), record?.variants, record?.methodNotes, () => form.elements.priceMode.value, markDirty);
+      variantEditor = editVariants(get('#variants'), record, () => form.elements.priceMode.value === 'priced', markDirty, flash);
       inputOptions('#regions', state.data.products.map(item => item.region));
       inputOptions('#categories', state.data.products.map(item => item.category));
     }
@@ -654,8 +556,7 @@ function draw() {
       if (article && published && !form.elements.date.value) form.elements.date.value = localDate(new Date());
       if (!article) {
         get('#prices').hidden = form.elements.priceMode.value === 'hidden';
-        form.elements.price.required = !get('#prices').hidden;
-        variantEditor.drawVariants();
+        variantEditor.drawRows();
       }
     }
     form.elements.status.onchange = refreshStatus;
@@ -676,7 +577,7 @@ function draw() {
       values.images = productPhotos;
       values.sample = fields.has('sample');
       values.variants = variantEditor.variants;
-      values.methodNotes = variantEditor.methodNotes;
+      values.dimensions = variantEditor.dimensions;
     }
     return values;
   }
@@ -687,26 +588,29 @@ function draw() {
     timer = setTimeout(async () => {
       if (!form.isConnected) return;
       try {
-        const { html } = await post('preview-article', { values: valuesFromForm() });
+        const { html } = await post(article ? 'preview-article' : 'preview-product', { values: valuesFromForm(), original: record?.slug });
         if (version !== previewVersion || !form.isConnected) return;
+        get('.preview-note').hidden = true;
         const frame = previewFrame;
         const scroll = frame.contentWindow?.scrollY || 0;
         frame.addEventListener('load', () => {
           if (form.isConnected && frame.srcdoc === html) frame.contentWindow.scrollTo(0, scroll);
         }, { once: true });
         frame.srcdoc = html;
-      } catch {
-        // Keep the last rendered version while an input is incomplete.
+      } catch (error) {
+        if (version !== previewVersion || !form.isConnected) return;
+        const note = get('.preview-note');
+        note.textContent = '预览尚未更新。' + error.message;
+        note.hidden = false;
       }
     }, 400);
   }
 
-  if (article && !record) schedulePreview();
+  if (!poster && !record) schedulePreview();
   form.oninput = markDirty;
   form.onsubmit = async event => {
     event.preventDefault();
     if (busy) return;
-    if (variantEditor && !variantEditor.validate()) return;
     if (article && form.elements.status.value === 'published' && !form.elements.image.value) {
       flash('请为文章添加卡片封面后再发布。', true);
       get('#image input[type=file]').focus();

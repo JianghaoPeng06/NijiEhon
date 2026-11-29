@@ -1,4 +1,4 @@
-import { fulfillmentLabels } from './public/purchase-options.js';
+import { channelLabels, normalizeOptions } from './public/purchase-options.js';
 
 export const collections = ['products', 'articles'];
 const currency = 'USD';
@@ -68,12 +68,6 @@ function articleBlocks(values) {
   return normalized;
 }
 
-function amount(value, label, required = false) {
-  const price = field(value, label, 13, required);
-  if (price && !/^\d{1,10}(?:\.\d{1,2})?$/.test(price)) throw new Error(`${label}须为非负美元金额，整数最多 10 位，小数最多两位。`);
-  return price;
-}
-
 export function normalizeRecord(collection, values) {
   const article = collection === 'articles';
   const status = choice(values.status, ['draft', 'published', 'archived'], '状态');
@@ -104,29 +98,12 @@ export function normalizeRecord(collection, values) {
     const parsed = URL.parse(url);
     if (parsed?.protocol !== 'https:' || parsed.username || parsed.password) throw new Error('官方网站需要使用有效的 HTTPS 链接。');
   }
-  const priceMode = choice(values.priceMode || 'hidden', ['hidden', 'fixed', 'from'], '价格类型');
-  if (priceMode !== 'hidden' && values.currency && values.currency !== currency) throw new Error('商品统一使用美元，请以 USD 填写价格。');
-  const price = priceMode === 'hidden' ? '' : amount(values.price, '价格', true);
-  const unit = price ? field(values.unit, '计价单位', 16) : '';
-  const options = values.variants ?? [];
-  if (!Array.isArray(options) || options.length > 20) throw new Error('一个商品最多可添加 20 个规格。');
-  const variants = options.map(option => {
-    const fulfillment = choice(option.fulfillment || 'digital', Object.keys(fulfillmentLabels), '规格交付方式');
-    const stock = choice(option.stock || 'available', ['available', 'restock'], '规格库存');
-    const note = field(option.note, '规格备注', 160);
-    return {
-      name: field(option.name, '规格名称', 80, true),
-      price: priceMode === 'from' ? amount(option.price, '规格价格') : '',
-      ...(fulfillment === 'digital' ? {} : { fulfillment }),
-      ...(stock === 'available' ? {} : { stock }),
-      ...(note ? { note } : {})
-    };
-  });
-  if (new Set(variants.map(option => option.name.toLowerCase())).size !== variants.length) throw new Error('规格名称不能重复。');
+  const priced = choice(values.priceMode || 'hidden', ['hidden', 'fixed', 'from', 'priced'], '价格类型') !== 'hidden';
+  if (priced && values.currency && values.currency !== currency) throw new Error('商品统一使用美元，请以 USD 填写价格。');
+  const { dimensions, variants } = normalizeOptions(values, priced);
+  const priceMode = priced ? 'priced' : 'hidden';
+  const unit = field(values.unit, '计价单位', 16);
   const weight = choice(Number(values.weight ?? 3), [1, 2, 3, 4, 5], '推荐权重');
-  const methodNotes = Object.fromEntries(Object.keys(fulfillmentLabels)
-    .map(method => [method, field(values.methodNotes?.[method], '连接方式备注', 160)])
-    .filter(([, note]) => note));
   const images = values.images ?? [{ image: record.image, alt: record.imageAlt }, ...(values.gallery || [])];
   if (!Array.isArray(images) || images.length > 30) throw new Error('每件商品最多可添加 30 张图片。');
   const [cover, ...gallery] = images.filter(photo => photo.image).map(photo => ({
@@ -134,7 +111,7 @@ export function normalizeRecord(collection, values) {
   }));
   record.image = cover?.image || '';
   record.imageAlt = cover?.alt || '';
-  return { ...record, ...(gallery.length ? { gallery } : {}), weight, region, category, url, currency, priceMode, price, unit, variants, ...(Object.keys(methodNotes).length ? { methodNotes } : {}), body: field(values.body, '商品说明', 40000), delivery: field(values.delivery, '交付方式', 150), notice: field(values.notice, '购买须知', 2000), sample: values.sample === true };
+  return { ...record, ...(gallery.length ? { gallery } : {}), weight, region, category, url, currency, priceMode, unit, dimensions, variants, body: field(values.body, '商品说明', 40000), delivery: field(values.delivery, '交付方式', 150), notice: field(values.notice, '购买须知', 2000), sample: values.sample === true };
 }
 
 export function verifyArticleCover(item) {
@@ -239,22 +216,22 @@ function zoomableImage(item, css, attributes = '') {
 }
 
 function purchaseOptions(item) {
-  const variants = item.variants.length ? item.variants : [{ name: '默认规格' }];
-  return variants.map(variant => ({
-    name: variant.name,
-    cents: item.priceMode === 'hidden' ? null : Math.round(Number(variant.price || item.price) * 100),
-    fulfillment: variant.fulfillment || 'digital',
-    stock: variant.stock || 'available',
-    ...(variant.note ? { note: variant.note } : {})
-  }));
+  return item.variants.flatMap(row => {
+    const name = row.selections.map((index, d) => item.dimensions[d].values[index]).filter(Boolean).join(' / ') || '默认规格';
+    return row.channels.map(fulfillment => ({
+      id: row.id + ':' + fulfillment, name, selections: row.selections,
+      cents: item.priceMode === 'hidden' ? null : Math.round(Number(row.price) * 100),
+      fulfillment, channelLabel: channelLabels[fulfillment], stock: row.stock,
+      ...(row.note ? { note: row.note } : {}), ...(row.deliveryNote ? { deliveryNote: row.deliveryNote } : {}),
+      ...(row.legacyChannel === fulfillment ? { legacyName: row.legacyName } : {})
+    }));
+  });
 }
 
 function displayPrice(item) {
   if (item.priceMode === 'hidden') return '价格待公布';
-  const prices = item.variants.map(option => Number(option.price || item.price));
-  const base = prices.length ? Math.min(...prices) : Number(item.price);
-  const amount = usd.format(base);
-  return `${amount}${item.priceMode === 'from' ? ' 起' : ''}${item.unit ? ` / ${escape(item.unit)}` : ''}`;
+  const prices = item.variants.map(option => Number(option.price));
+  return usd.format(Math.min(...prices)) + (Math.max(...prices) > Math.min(...prices) ? ' 起' : '') + (item.unit ? ' / ' + escape(item.unit) : '');
 }
 
 const bookmark = '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1Z"/></svg>';
@@ -271,7 +248,8 @@ function favoriteMarker(collection, item) {
 }
 
 function detailActions(collection, item) {
-  if (item.preview) return '';
+  if (item.preview && item.publicItem) return detailActions(collection, item.publicItem);
+  if (item.preview) return '<div class="detail-actions"><button type="button" data-preview-action>分享</button><button type="button" class="favorite-button" data-preview-action>收藏</button></div>';
   return `<div class="detail-actions">
 <button type="button" data-share="${canonicalUrl(route(collection, item.slug))}" hidden>分享</button>
 ${favoriteButton(collection, item)}
@@ -329,34 +307,23 @@ function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '
   }
 }
 
-function optionText(name, restock, note) {
-  return `<span class="purchase-option-copy">
-<span class="purchase-option-name">${escape(name)}</span>${restock ? '<small class="shop-stock">等补货</small>' : ''}${note ? `<small class="purchase-option-note">${escape(note)}</small>` : ''}
-</span>`;
-}
-
 function purchaseForm(item) {
   const options = purchaseOptions(item);
   const initial = options.find(option => option.stock === 'available') || options[0];
-  const groups = Object.groupBy(options, option => option.fulfillment);
-  const methods = Object.keys(fulfillmentLabels).filter(method => groups[method]).map(method => [method, groups[method]]);
-  const showMethods = methods.length > 1 || methods.some(([method]) => item.methodNotes?.[method]);
-  const methodField = showMethods ? `<fieldset class="purchase-options">
-<legend>选择连接方式</legend>
-${methods.map(([method, variants]) => `<label class="purchase-option">
-<input type="radio" name="fulfillment" value="${method}"${method === initial.fulfillment ? ' checked' : ''}>
-${optionText(fulfillmentLabels[method], variants.every(variant => variant.stock === 'restock'), item.methodNotes?.[method])}</label>`).join('\n')}
-</fieldset>` : '';
   const viewOnly = item.status === 'draft';
-  return `<form class="purchase-form" method="post" data-purchase="${escape(item.slug)}"${item.preview ? ' data-draft-preview' : ''}${viewOnly ? ' data-view-only' : ''}${item.sample ? ' data-sample' : ''}>
-${methodField}
-${methods.map(([method, variants]) => `<fieldset class="purchase-options" data-option-group="${method}"${method === initial.fulfillment ? '' : ' hidden disabled'}>
-<legend>选择规格</legend>
-${variants.map(option => `<label class="purchase-option">
-<input type="radio" name="variant" value="${escape(option.name)}" data-cents="${option.cents ?? ''}" data-stock="${option.stock}"${option === initial ? ' checked' : ''} required>
-${optionText(option.name, option.stock === 'restock', option.note)}
-<small class="purchase-option-price">${option.cents === null ? '待公布' : usd.format(option.cents / 100)}</small></label>`).join('\n')}
-</fieldset>`).join('\n')}
+  const radio = (name, value, title, checked) => `<label class="purchase-option"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${escape(title)}</span>${name.startsWith('dimension-') ? '<small class="purchase-option-price" data-choice-info></small>' : ''}</label>`;
+  const fields = item.dimensions.map((dimension, d) => {
+    const used = new Set(options.map(option => option.selections[d]));
+    const values = [...dimension.values, '不适用'].map((name, i) => {
+      const index = i === dimension.values.length ? -1 : i;
+      return used.has(index) ? radio('dimension-' + d, index, name, initial.selections[d] === index) : '';
+    }).join('');
+    return `<fieldset class="purchase-options" data-dimension="${d}"><legend>${escape(dimension.name)}</legend>${values}</fieldset>`;
+  }).join('\n');
+  return `<form class="purchase-form" method="post" data-purchase="${escape(item.slug)}" data-options="${escape(JSON.stringify(options))}"${item.preview ? ' data-draft-preview' : ''}${viewOnly ? ' data-view-only' : ''}${item.sample ? ' data-sample' : ''}>
+${fields}
+<p class="shop-hint" data-variant-note hidden></p>
+${item.priceMode !== 'hidden' ? `<p class="selected-price">组合单价 <strong data-unit-price>${usd.format(initial.cents / 100)}</strong></p>` : ''}
 <div class="shop-quantity">
 <label for="purchase-quantity">数量</label>
 <div class="quantity-stepper">
@@ -365,6 +332,12 @@ ${optionText(option.name, option.stock === 'restock', option.note)}
 <button type="button" data-quantity-step="1" aria-label="增加数量">+</button>
 </div>
 </div>
+<fieldset class="purchase-options" data-delivery><legend>交付渠道</legend>
+<p data-single-channel hidden></p>
+${Object.entries(channelLabels).map(([key, name]) => radio('fulfillment', key, name, key === initial.fulfillment)).join('')}
+<p class="shop-hint" data-channel-note hidden></p>
+${item.delivery && !Object.values(channelLabels).includes(item.delivery) ? `<p class="shop-hint">交付说明 · ${escape(item.delivery)}</p>` : ''}
+</fieldset>
 <div class="purchase-total"><span>${item.sample ? '样例小计' : '商品小计'}</span><output aria-live="polite">${initial.cents === null ? '价格待公布' : usd.format(initial.cents / 100)}</output></div>
 <div class="shop-actions"><button type="submit" class="shop-primary" disabled>${viewOnly ? '仅供浏览' : '加入购物车'}</button><a class="pill" href="cart.html">查看购物车</a></div>
 <p class="shop-status" role="status"></p>
@@ -413,7 +386,6 @@ ${detailActions('products', item)}
 ${item.summary ? `<p class="product-intro">${escape(item.summary)}</p>` : ''}
 ${purchaseForm(item)}
 ${item.body ? `<section class="product-description"><h2>商品说明</h2><div class="content-body">${legacyBlocks(item.body).map(block => bodyBlock(block, item, { headingTag: 'h3' })).join('\n')}</div></section>` : ''}
-${item.delivery ? `<p class="product-delivery"><strong>交付方式</strong> ${escape(item.delivery)}</p>` : ''}
 ${item.notice ? `<p class="product-notice"><strong>购买须知</strong> ${escape(item.notice).replace(/\r?\n/g, '<br>')}</p>` : ''}
 ${official ? `<div class="content-actions">${official}</div>` : ''}
 </div>
@@ -549,7 +521,7 @@ function cartPage(shell, products) {
 <div class="section-heading"><h3 id="checkout-address-title">收货地址</h3><a href="account.html#shipping-address">地址管理</a></div>
 <div data-address-editor></div>
 </section>
-<div class="checkout-delivery" hidden><h3>电子交付</h3><p>所选商品无需填写收货地址。</p></div>
+<div class="checkout-delivery" hidden><h3>线上交付</h3><p>所选商品无需填写收货地址。</p></div>
 <div class="checkout-summary">
 <dl>
 <div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
@@ -595,13 +567,15 @@ export function detail(shell, collection, item, products) {
   const content = !available ? `<article><h1>${escape(item.title)}</h1><p>这项内容目前未公开。</p></article>` : article ? articleDetails(item, products) : productDetails(item, products);
   const extraScript = available && !article ? '<script type="module" src="product.js"></script>\n' : '';
   const html = pageShell(shell, item.title, content, extraScript, `<a href="${list}">${section}</a> / `);
-  if (item.preview || !available) return searchHead(html);
+  if (!available || (item.preview && !item.publicItem)) return searchHead(html);
+  const indexable = !item.preview && item.status === 'published';
+  item = item.publicItem || item;
   const file = route(collection, item.slug);
   const firstParagraph = article ? item.blocks.find(block => block.type === 'text')?.text : item.body;
   const excerpt = Array.from((firstParagraph || '').replace(/\s+/g, ' ').trim());
   const summary = item.summary || (excerpt.length > 160 ? excerpt.slice(0, 159).join('') + '…' : excerpt.join('')) || item.title;
   const description = article ? summary : `了解${item.title}的使用说明与规格示例。本站的产品页面和购物车用于学习与演示。`;
-  return searchHead(html, file, item.status === 'published' ? description : '', shareMetadata(item, file, summary, article));
+  return searchHead(html, file, indexable ? description : '', shareMetadata(item, file, summary, article));
 }
 
 export function render(data, read) {

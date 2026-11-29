@@ -606,6 +606,9 @@ img:is(.article-image, .banner, .cart-image img)[src$=".png" i] { object-fit: co
 .product-delivery, .product-notice { margin-block: .75rem; font-size: .9375rem }
 .product-delivery strong, .product-notice strong { margin-inline-end: .25rem }
 .product-notice { border-inline-start: 2px solid var(--line); padding-inline-start: .75rem; color: var(--muted) }
+.purchase-form :is(.selected-price, [data-single-channel], .shop-hint) { margin: 0 }
+.selected-price strong { margin-inline-start: .4rem }
+.purchase-option > span { overflow-wrap: anywhere }
 .purchase-form { display: grid; gap: var(--space-medium); margin-block: var(--space-large) }
 fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; border: 0; min-width: 0 }
 .purchase-options legend { margin-bottom: .6rem; padding: 0; font-size: 1.15rem; font-weight: 650 }
@@ -628,7 +631,7 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .purchase-option-copy { display: grid; min-width: 0; gap: .2rem; line-height: 1.4 }
 .purchase-option-name, .purchase-option-note { overflow-wrap: anywhere }
 .purchase-option-note { color: var(--muted); white-space: pre-line; font-weight: 400 }
-.purchase-option-price { flex-shrink: 0; color: var(--muted); white-space: nowrap; font-weight: 550 }
+.purchase-option-price { max-width: 65%; text-align: end; color: var(--muted); overflow-wrap: anywhere; font-weight: 550 }
 .shop-stock { color: #a13926; font-size: .875rem; font-weight: 550 }
 .shop-quantity { display: flex; align-items: center; gap: .55rem; font-size: .9375rem; white-space: nowrap }
 .shop-quantity input { width: 5.25rem; min-height: var(--control-size); padding-inline: .625rem; text-align: center }

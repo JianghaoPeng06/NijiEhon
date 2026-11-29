@@ -3,7 +3,8 @@
   const page = document.querySelector('[data-favorites-list]');
   const buttons = [...document.querySelectorAll('button[data-favorite]')];
   const markers = [...document.querySelectorAll('[data-favorite-marker]')];
-  if (!page && !buttons.length && !markers.length) return;
+  const previewActions = document.querySelectorAll('[data-preview-action]');
+  if (!page && !buttons.length && !markers.length && !previewActions.length) return;
   const cards = [...(page?.querySelectorAll('[data-favorite-item]') || [])];
   const empty = page?.querySelector('[data-favorites-empty]');
   const feedback = document.createElement('p');
@@ -23,6 +24,9 @@
     timer = setTimeout(() => { feedback.textContent = ''; }, 4000);
   }
 
+  for (const action of previewActions) {
+    action.addEventListener('click', () => report('这是后台预览。请在网站详情页使用' + action.textContent + '。'));
+  }
   const shareButton = document.querySelector('button[data-share]');
   if (shareButton) {
     shareButton.hidden = false;

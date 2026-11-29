@@ -18,7 +18,7 @@ const hash = content => createHash('sha256').update(content).digest('hex');
 const json = data => `${JSON.stringify(data, null, 2)}\n`;
 const readSite = file => readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
-const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/purchase-options.js', 'purchase-options.js']]);
+const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/purchase-options.js', 'purchase-options.js'], ['/variant-editor.js', 'variant-editor.js']]);
 const publicPath = /^(?:[a-z0-9-]+\.(?:html|css|js)|assets\/(?:[a-z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|webp|woff2))$/;
 const retiredPath = /^(?:product|guide)-[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
 const deleteEndpoints = new Map([['/api/delete-product', 'products'], ['/api/delete-article', 'articles']]);
@@ -151,6 +151,11 @@ function previewNotFound(response) {
   return send(response, 404, types['.html'], readSite('404.html').replace('<base href="/">', '<base href="/preview/">'));
 }
 
+function asPreview(collection, item, slug) {
+  const publicItem = published().data[collection].find(record => record.slug === slug);
+  return { ...item, preview: true, publicItem };
+}
+
 function preview(response, url, file) {
   if (file === 'robots.txt') return staticFile(response, path.join(root, file));
   if (/^[a-z0-9-]+$/.test(file)) file += '.html';
@@ -162,7 +167,7 @@ function preview(response, url, file) {
   if (url.searchParams.has('draft') && retiredPath.test(file)) {
     const collection = file.startsWith('product-') ? 'products' : 'articles';
     const item = saved.data[collection].find(record => route(collection, record.slug) === file);
-    if (item) return send(response, 200, types['.html'], detail(readSite(collection === 'products' ? 'products.html' : 'research.html'), collection, { ...item, preview: true }, data.products));
+    if (item) return send(response, 200, types['.html'], detail(readSite(collection === 'products' ? 'products.html' : 'research.html'), collection, asPreview(collection, item, item.slug), data.products));
   }
   const generated = render(data, readSite).get(file);
   if (generated !== undefined) return send(response, 200, types[path.extname(file)], generated);
@@ -181,7 +186,7 @@ async function handle(request, response) {
     if (endpoint.startsWith('/preview/')) return preview(response, url, endpoint.slice(9) || 'index.html');
   }
   const deletion = deleteEndpoints.get(endpoint);
-  if (request.method !== 'POST' || (!deletion && !['/api/upload', '/api/save', '/api/generate', '/api/preview-article'].includes(endpoint))) return sendJson(response, 404, { error: '找不到此操作。' });
+  if (request.method !== 'POST' || (!deletion && !['/api/upload', '/api/save', '/api/generate', '/api/preview-article', '/api/preview-product'].includes(endpoint))) return sendJson(response, 404, { error: '找不到此操作。' });
   if (request.headers.origin !== origin) return sendJson(response, 403, { error: '请从后台页面操作。' });
   if (endpoint === '/api/upload') {
     const bytes = await readBody(request, 10 * 1024 * 1024);
@@ -189,7 +194,7 @@ async function handle(request, response) {
     atomicWrite(path.join(local, 'uploads', name), bytes);
     return sendJson(response, 201, { image: `assets/content/${name}` });
   }
-  const payload = JSON.parse((await readBody(request, 256 * 1024)).toString());
+  const payload = JSON.parse((await readBody(request, 1024 * 1024)).toString());
   const saved = state();
   if (payload.revision !== saved.revision) return sendJson(response, 409, { error: '内容已在其他窗口修改。请复制未保存的文字，刷新后继续。' });
   if (deletion) {
@@ -205,12 +210,14 @@ async function handle(request, response) {
     const selected = list[Math.min(index, list.length - 1)]?.slug;
     return sendJson(response, 200, { ...saved, selected });
   }
-  if (endpoint === '/api/preview-article') {
+  if (endpoint === '/api/preview-article' || endpoint === '/api/preview-product') {
+    const article = endpoint === '/api/preview-article';
+    const collection = article ? 'articles' : 'products';
     const values = payload.values;
     const blocks = (values.blocks || []).filter(block => block.type !== 'cover' || values.image);
-    const item = normalizeRecord('articles', { ...values, blocks, slug: 'preview', title: values.title?.trim() || '未命名文章', status: 'draft' });
-    const shell = readSite('research.html').replace('<head>', '<head>\n<base href="/preview/">').replace(/^<script defer src="(?:auth(?:-config)?\.js|assets\/vendor\/supabase-[^"]+\.js)"><\/script>\n/gm, '');
-    return sendJson(response, 200, { html: detail(shell, 'articles', { ...item, preview: true }, snapshot(saved.data, published().data).products) });
+    const item = normalizeRecord(collection, { ...values, blocks, slug: 'preview', title: values.title?.trim() || (article ? '未命名文章' : '未命名商品'), status: 'draft' });
+    const shell = readSite(article ? 'research.html' : 'products.html').replace('<head>', '<head>\n<base href="/preview/">').replace(/^<script defer src="(?:auth(?:-config)?\.js|assets\/vendor\/supabase-[^"]+\.js)"><\/script>\n/gm, '');
+    return sendJson(response, 200, { html: detail(shell, collection, asPreview(collection, item, payload.original), snapshot(saved.data, published().data).products) });
   }
   if (endpoint === '/api/save') {
     let selected;

@@ -8,16 +8,30 @@ export const catalog = [
     "sample": false,
     "options": [
       {
-        "name": "包激活实体卡",
+        "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%E5%AE%9E%E4%BD%93%E5%8D%A1:physical",
+        "name": "实体 SIM 卡 / 包激活",
+        "selections": [
+          0,
+          0
+        ],
         "cents": 5000,
         "fulfillment": "physical",
-        "stock": "restock"
+        "channelLabel": "货物运输",
+        "stock": "restock",
+        "legacyName": "包激活实体卡"
       },
       {
-        "name": "包激活 eSIM",
+        "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%20eSIM:digital",
+        "name": "eSIM / 包激活",
+        "selections": [
+          1,
+          0
+        ],
         "cents": 6000,
-        "fulfillment": "esim",
-        "stock": "restock"
+        "fulfillment": "digital",
+        "channelLabel": "线上交付",
+        "stock": "restock",
+        "legacyName": "包激活 eSIM"
       }
     ]
   },
@@ -29,22 +43,43 @@ export const catalog = [
     "sample": false,
     "options": [
       {
-        "name": "未激活实体卡",
+        "id": "legacy-%E6%9C%AA%E6%BF%80%E6%B4%BB%E5%AE%9E%E4%BD%93%E5%8D%A1:physical",
+        "name": "实体 SIM 卡 / 未激活",
+        "selections": [
+          0,
+          0
+        ],
         "cents": 1500,
         "fulfillment": "physical",
-        "stock": "available"
+        "channelLabel": "货物运输",
+        "stock": "available",
+        "legacyName": "未激活实体卡"
       },
       {
-        "name": "包激活实体卡",
+        "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%E5%AE%9E%E4%BD%93%E5%8D%A1:physical",
+        "name": "实体 SIM 卡 / 包激活",
+        "selections": [
+          0,
+          1
+        ],
         "cents": 4000,
         "fulfillment": "physical",
-        "stock": "available"
+        "channelLabel": "货物运输",
+        "stock": "available",
+        "legacyName": "包激活实体卡"
       },
       {
-        "name": "包激活 eSIM",
+        "id": "legacy-%E5%8C%85%E6%BF%80%E6%B4%BB%20eSIM:digital",
+        "name": "eSIM / 包激活",
+        "selections": [
+          1,
+          1
+        ],
         "cents": 4000,
-        "fulfillment": "esim",
-        "stock": "available"
+        "fulfillment": "digital",
+        "channelLabel": "线上交付",
+        "stock": "available",
+        "legacyName": "包激活 eSIM"
       }
     ]
   },
@@ -56,16 +91,28 @@ export const catalog = [
     "sample": false,
     "options": [
       {
+        "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6:digital",
         "name": "注册教学",
+        "selections": [
+          0
+        ],
         "cents": 300,
         "fulfillment": "digital",
-        "stock": "available"
+        "channelLabel": "线上交付",
+        "stock": "available",
+        "legacyName": "注册教学"
       },
       {
+        "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C:digital",
         "name": "代注册",
+        "selections": [
+          1
+        ],
         "cents": 800,
         "fulfillment": "digital",
-        "stock": "available"
+        "channelLabel": "线上交付",
+        "stock": "available",
+        "legacyName": "代注册"
       }
     ]
   },
@@ -77,16 +124,28 @@ export const catalog = [
     "sample": false,
     "options": [
       {
+        "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6:digital",
         "name": "注册教学",
+        "selections": [
+          0
+        ],
         "cents": 300,
         "fulfillment": "digital",
-        "stock": "available"
+        "channelLabel": "线上交付",
+        "stock": "available",
+        "legacyName": "注册教学"
       },
       {
+        "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C:digital",
         "name": "代注册",
+        "selections": [
+          1
+        ],
         "cents": 800,
         "fulfillment": "digital",
-        "stock": "available"
+        "channelLabel": "线上交付",
+        "stock": "available",
+        "legacyName": "代注册"
       }
     ]
   },
@@ -98,25 +157,46 @@ export const catalog = [
     "sample": false,
     "options": [
       {
+        "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6:digital",
         "name": "注册教学",
+        "selections": [
+          0
+        ],
         "cents": 300,
         "fulfillment": "digital",
+        "channelLabel": "线上交付",
         "stock": "available",
-        "note": "协助和教学使用AI"
+        "note": "协助和教学使用AI",
+        "deliveryNote": "购买请联系客服",
+        "legacyName": "注册教学"
       },
       {
+        "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C:digital",
         "name": "代注册",
+        "selections": [
+          1
+        ],
         "cents": 800,
         "fulfillment": "digital",
+        "channelLabel": "线上交付",
         "stock": "available",
-        "note": "须提供您的个人账号以便注册和您绑定的AI账号"
+        "note": "须提供您的个人账号以便注册和您绑定的AI账号",
+        "deliveryNote": "购买请联系客服",
+        "legacyName": "代注册"
       },
       {
+        "id": "legacy-%E8%B4%AD%E4%B9%B0%E8%B4%A6%E5%8F%B7:digital",
         "name": "购买账号",
+        "selections": [
+          2
+        ],
         "cents": 2000,
         "fulfillment": "digital",
+        "channelLabel": "线上交付",
         "stock": "restock",
-        "note": "成品账号售卖"
+        "note": "成品账号售卖",
+        "deliveryNote": "购买请联系客服",
+        "legacyName": "购买账号"
       }
     ]
   },
@@ -128,11 +208,18 @@ export const catalog = [
     "sample": true,
     "options": [
       {
+        "id": "legacy-2%E8%A7%84%E6%A0%BC:digital",
         "name": "2规格",
+        "selections": [
+          0
+        ],
         "cents": 2800,
         "fulfillment": "digital",
+        "channelLabel": "线上交付",
         "stock": "available",
-        "note": "规格备注"
+        "note": "规格备注",
+        "deliveryNote": "连接方式备注",
+        "legacyName": "2规格"
       }
     ]
   }

@@ -44,7 +44,7 @@ try {
     if (-not (Test-Admin)) {
         $node = Get-Command node.exe -ErrorAction SilentlyContinue
         if (-not $node) { throw 'Install Node.js 22 LTS or later to run NijiEhon Admin.' }
-        $server = Start-Process -FilePath $node.Source -ArgumentList 'server.mjs' -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru
+        $server = Start-Process -FilePath $node.Source -ArgumentList '--watch', 'server.mjs' -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru
         for ($i = 0; $i -lt 30; $i++) {
             if (Test-Admin) { break }
             if ($server.HasExited) { throw 'Could not start the admin server. Run node tools/admin/server.mjs for details.' }
