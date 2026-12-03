@@ -6,7 +6,7 @@ const page = document.querySelector('[data-support]');
 const previousOrder = new URLSearchParams(location.search).get('orderId');
 
 if (previousOrder !== null) {
-  const url = new URL('cart.html#checkout-title', document.baseURI);
+  const url = new URL('cart#checkout-title', document.baseURI);
   if (/^NJ-\d{8}-[0-9A-F]{16}$/.test(previousOrder)) url.searchParams.set('order', previousOrder);
   location.replace(url);
 } else if (paymentConfig.donationsEnabled) {

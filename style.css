@@ -42,6 +42,7 @@
 html { scrollbar-gutter: stable }
 body { margin: 0; color: var(--ink); background: var(--canvas); font: var(--text-body)/1.65 "Google Sans", "Noto Sans SC", sans-serif }
 main { max-width: var(--page-width); min-height: 68vh; margin-inline: auto; padding: var(--space-large) var(--page-gutter) var(--section-space) }
+#main-content { scroll-margin-block-start: var(--site-header-height) }
 main > section:not(.hero, .profile, .account-shop, .account-favorites, .favorites-page) { margin-block-start: var(--section-space) }
 h1, h2, p { margin: 0 }
 h1 { font-size: var(--text-title); font-weight: 720; line-height: 1.17; letter-spacing: -.035em }
@@ -52,6 +53,8 @@ small { display: block; font-size: .875rem }
 :where(a) { color: inherit; text-decoration: none }
 article a:not(.pill), .login-privacy a, .statement-link { color: var(--accent) }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px }
+.skip-link { position: fixed; z-index: 100; top: .5rem; left: .5rem; padding: .625rem 1rem; border-radius: var(--control-radius); background: var(--ink); color: #fff; transform: translateY(calc(-100% - 1rem)) }
+.skip-link:focus { transform: none; color: #fff }
 
 :where(button, input, select, textarea) { font: inherit; color: inherit }
 :where(button, .pill, .login, summary, header .avatar, header nav a, .search-results a) {
@@ -394,7 +397,7 @@ main > section[id] { scroll-margin-top: calc(var(--site-header-height) + var(--s
   box-shadow: 0 1px var(--field);
   transform: rotate(-45deg);
 }
-.banner { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--card-radius); object-fit: cover }
+.banner { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--card-radius); object-fit: cover }
 .section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .375rem 1rem }
 .section-heading > a { display: inline-flex; align-items: center; min-height: var(--control-size); color: var(--accent); font-size: .9375rem }
 .grid, .article-list { display: grid; gap: var(--card-gap); margin-block: var(--space-medium) 0 }
@@ -514,7 +517,7 @@ article p { max-width: none; line-height: 1.8 }
 .gallery-stage { position: relative; overflow: hidden; aspect-ratio: 1; isolation: isolate }
 .gallery-stage > :is(.image-zoom, .gallery-departing) { position: absolute; inset: 0 }
 .gallery-departing { pointer-events: none }
-.product-image { display: block; width: 100%; height: 100%; object-fit: cover }
+.product-image { display: block; width: 100%; height: 100%; object-fit: contain }
 .image-zoom { display: block; cursor: zoom-in }
 .gallery-stage .image-zoom:focus-visible { outline-offset: -3px; z-index: 1 }
 .gallery-controls, .lightbox-steps { display: flex; align-items: center; justify-content: center; gap: .625rem; padding: .5rem .75rem .875rem }
@@ -555,11 +558,15 @@ article p { max-width: none; line-height: 1.8 }
 .image-lightbox { max-width: calc(100% - 1.5rem); max-height: calc(100dvh - 1.5rem); padding: 0; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--field); color: var(--ink) }
 .image-lightbox::backdrop { background: rgb(20 20 30 / .62); backdrop-filter: blur(5px) }
 .lightbox-panel { position: relative; display: grid; justify-items: center; gap: .75rem; padding: clamp(.75rem, 3vw, 2rem) }
-.lightbox-panel img { display: block; max-width: min(84vw, 75rem); max-height: 76dvh; object-fit: contain }
-.lightbox-close { position: absolute; top: .55rem; right: .55rem; --rest-surface: #fff; font-size: 1.5rem }
+.lightbox-viewport { width: min(84vw, 75rem); height: min(68dvh, 58rem); overflow: auto; overscroll-behavior: contain; border-radius: var(--media-radius) }
+.lightbox-canvas { display: grid; place-items: center; width: max(100%, var(--photo-width, 0px)); height: max(100%, var(--photo-height, 0px)) }
+.lightbox-canvas img { display: block; width: var(--photo-width, 0px); height: var(--photo-height, 0px) }
+.lightbox-close { position: absolute; z-index: 1; top: .55rem; right: .55rem; --rest-surface: #fff; font-size: 1.5rem }
+.lightbox-zoom { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem }
+.lightbox-zoom [aria-disabled="true"] { color: var(--muted); opacity: .55 }
+.lightbox-zoom [role="status"] { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums }
 .lightbox-steps { padding: 0 }
 html:has(.image-lightbox[open]) { overflow: hidden }
-img:is(.article-image, .banner, .cart-image img)[src$=".png" i] { object-fit: contain }
 .product-information { min-width: 0; overflow-wrap: anywhere }
 .product-kicker { margin: 0; color: var(--muted); font-size: .875rem; font-weight: 600 }
 .product-information h1 { margin-block: .5rem .75rem; font-size: clamp(1.75rem, 1.15rem + 2.6vw, 3rem); text-wrap: pretty }
@@ -893,8 +900,6 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .article-header h1 { margin-block: var(--space-small) 0; font-size: clamp(2rem, 1.45rem + 2.85vw, 3.875rem); text-wrap: balance }
 .article-header .article-intro { max-width: var(--reading-width); margin: var(--space-medium) auto 0; text-wrap: balance }
 .article-hero { margin: 0 0 var(--space-large) }
-.article-hero img { display: block; width: 100%; aspect-ratio: 2; object-fit: cover; border-radius: var(--card-radius) }
-.article-hero img[src$=".png" i] { object-fit: contain }
 :is(.article-reading, .article-end-inner) { max-width: var(--reading-width); margin-inline: auto; overflow-wrap: anywhere }
 .article-reading .content-body { font-size: clamp(1.0625rem, .99rem + .25vw, 1.1875rem) }
 .article-reading .content-body :is(h2, h3):not(:first-child) { margin-block-start: var(--space-large) }

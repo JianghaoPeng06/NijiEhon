@@ -192,6 +192,20 @@ const publicDescriptions = {
 const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
 
 const canonicalUrl = file => `${siteOrigin}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}`;
+const pageHref = file => file === 'index.html' ? './' : file.replace(/\.html$/, '');
+
+function publicMarkup(html) {
+  return html.replace(/(<a\b[^>]*\bhref=")([a-z0-9-]+\.html)(?=["?#])/g, (_, prefix, file) => prefix + pageHref(file))
+    .replace(/<main(?: id="main-content" tabindex="-1")?>/, '<main id="main-content" tabindex="-1">')
+    .replace(/(<body[^>]*>)(?!\s*<a class="skip-link")(?=[\s\S]*<main id="main-content")/, '$1\n<a class="skip-link" href="#main-content">跳到主要内容</a>');
+}
+
+function preloadImage(html, image) {
+  if (!image) return html;
+  const preload = `<link rel="preload" as="image" href="${escape(image)}" fetchpriority="high" data-primary-image>`;
+  return html.replace(/^<link[^>]+ data-primary-image>\n/gm, '')
+    .replace(/<meta name="viewport"[^>]+>/, viewport => viewport + '\n' + preload);
+}
 
 function searchHead(html, file, description, shareTags = '') {
   const tags = description
@@ -234,13 +248,22 @@ function articleMeta(item) {
   return `<span class="article-meta">${display}<span class="article-duration">${display ? '· ' : ''}约 ${minutes} 分钟阅读</span></span>`;
 }
 
-function imageTag(item, css) {
+const cardSizes = {
+  cover: '(max-width: 767px) 46vw, (max-width: 1376px) 32vw, 430px',
+  mini: '(max-width: 767px) 36vw, 224px'
+};
+
+function imageTag(item, css, { images, priority = false, attributes = '' } = {}) {
   if (!item.image) return '';
-  return `<img class="${css}" src="${escape(item.image)}" alt="${escape(item.imageAlt)}" loading="lazy" decoding="async">`;
+  const sizes = cardSizes[css];
+  const variants = sizes ? images?.[item.image]?.card || [] : [];
+  const display = variants[0];
+  const intrinsic = display || images?.[item.image]?.original;
+  return `<img class="${css}" src="${escape(display?.path || item.image)}" alt="${escape(item.imageAlt)}"${intrinsic ? ` width="${intrinsic.width}" height="${intrinsic.height}"` : ''}${variants.length ? ` srcset="${variants.map(({ path, width }) => `${path} ${width}w`).join(', ')}" sizes="${sizes}"` : ''} ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${attributes}>`;
 }
 
-function zoomableImage(item, css, attributes = '') {
-  return `<a class="image-zoom" href="${escape(item.image)}" data-image-zoom aria-label="${escape(item.imageAlt ? `查看大图：${item.imageAlt}` : '查看大图')}"${attributes}>${imageTag(item, css)}</a>`;
+function zoomableImage(item, css, attributes = '', options) {
+  return `<a class="image-zoom" href="${escape(item.image)}" data-image-zoom aria-label="${escape(item.imageAlt ? `查看大图：${item.imageAlt}` : '查看大图')}"${attributes}>${imageTag(item, css, options)}</a>`;
 }
 
 function purchaseOptions(item) {
@@ -256,10 +279,10 @@ function purchaseOptions(item) {
   });
 }
 
-export function webCatalog(products) {
+export function webCatalog(products, images) {
   return products.map(item => ({
-    slug: item.slug, ...(item.pageSlug ? { href: pageRoute('products', item) } : {}),
-    title: item.title, image: item.image, status: item.status, sample: item.sample, options: purchaseOptions(item)
+    slug: item.slug, href: pageHref(pageRoute('products', item)),
+    title: item.title, image: images?.[item.image]?.card?.[0]?.path || item.image, status: item.status, sample: item.sample, options: purchaseOptions(item)
   }));
 }
 
@@ -292,26 +315,26 @@ ${favoriteButton(collection, item)}
 </div>`;
 }
 
-function productCard(item, saved = false) {
+function productCard(item, images, saved = false) {
   const href = route('products', item.slug);
   const price = item.priceMode === 'hidden' ? '' : `${item.sample ? '样例 · ' : ''}${displayPrice(item)}`;
   const metadata = [item.status === 'draft' ? '草稿 · 仅供浏览' : '', price].filter(Boolean).join(' · ');
   return `<div class="tile product-card" data-region="${escape(item.region)}" data-category="${escape(item.category)}"${saved ? ` data-favorite-item="${href}" hidden` : ''}>
-<a class="tile-link" href="${pageRoute('products', item)}"><span class="card-visual">${imageTag(item, 'cover') || '<span class="cover content-placeholder" aria-hidden="true"></span>'}${saved ? '' : favoriteMarker('products', item)}</span><span>${escape(item.title)}${metadata ? `<small class="article-meta">${metadata}</small>` : ''}</span></a>
+<a class="tile-link" href="${pageRoute('products', item)}"><span class="card-visual">${imageTag({ ...item, imageAlt: '' }, 'cover', { images }) || '<span class="cover content-placeholder" aria-hidden="true"></span>'}${saved ? '' : favoriteMarker('products', item)}</span><span>${escape(item.title)}${metadata ? `<small class="article-meta">${metadata}</small>` : ''}</span></a>
 ${saved ? favoriteButton('products', item, true) : ''}
 </div>`;
 }
 
-function articleCard(item, large = false, saved = false) {
+function articleCard(item, images, large = false, saved = false) {
   const size = large ? 'cover' : 'mini';
   const pin = item.pinned ? '<span class="article-pin">置顶</span>' : '';
   return `<a${large ? ' class="tile"' : ''} href="${pageRoute('articles', item)}">
-<span class="card-visual">${imageTag(item, size) || `<span class="${size} content-placeholder" aria-hidden="true"></span>`}${pin}${saved ? '' : favoriteMarker('articles', item)}</span>
+<span class="card-visual">${imageTag({ ...item, imageAlt: '' }, size, { images }) || `<span class="${size} content-placeholder" aria-hidden="true"></span>`}${pin}${saved ? '' : favoriteMarker('articles', item)}</span>
 <div><span class="article-title">${escape(item.title)}</span>${articleMeta(item)}</div>
 </a>`;
 }
 
-function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '' } = {}) {
+function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '', images } = {}) {
   switch (block.type) {
     case 'heading':
     case 'subheading': {
@@ -333,7 +356,7 @@ function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '
     case 'image':
     case 'cover': {
       const image = block.type === 'cover' ? item : { image: block.image, imageAlt: block.alt };
-      return `<figure class="article-figure${hero ? ' article-hero' : ''}">${zoomableImage(image, 'article-image')}${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ''}</figure>`;
+      return `<figure class="article-figure${hero ? ' article-hero' : ''}">${zoomableImage(image, 'article-image', '', { images, priority: hero })}${block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : ''}</figure>`;
     }
     case 'html': {
       const document = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https: data:; base-uri 'none'; form-action 'none'"><style>body{margin:0;display:flow-root;font:1rem/1.65 system-ui,sans-serif;color:#151516;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style><body>${block.text}</body></html>`;
@@ -398,22 +421,22 @@ ${item.delivery && !Object.values(channelLabels).includes(item.delivery) ? `<p c
 </form>`;
 }
 
-function recommendations(items) {
+function recommendations(items, images) {
   const recommended = recommendedProducts(items);
   return recommended.length ? `<section class="shop-recommendations">
 <div class="section-heading"><h2>你可能还喜欢</h2><a href="products.html">浏览产品</a></div>
-${grid(recommended, productCard, 'grid')}
+${grid(recommended, item => productCard(item, images), 'grid')}
 </section>` : '';
 }
 
-function productGallery(item) {
+function productGallery(item, images) {
   if (!item.image) return '';
   const photos = [{ image: item.image, alt: item.imageAlt }, ...(item.gallery || [])];
   const multi = photos.length > 1;
   return `<section class="product-visual product-gallery" data-gallery aria-label="商品图片">
 <div class="gallery-stage">${photos.map((photo, index) => zoomableImage({
     image: photo.image, imageAlt: photo.alt || `${item.title}${multi ? ` · 第 ${index + 1} 张` : ''}`
-  }, 'product-image', ` data-gallery-slide${index ? ' hidden' : ''}`)).join('\n')}</div>
+  }, 'product-image', ` data-gallery-slide${index ? ' hidden' : ''}`, { images, priority: index === 0 })).join('\n')}</div>
 ${multi ? `<div class="gallery-controls" hidden>
 <button class="icon-button gallery-arrow" type="button" data-gallery-step="-1" aria-label="上一张图片" disabled></button>
 <div class="gallery-dots" role="group" aria-label="选择商品图片">${photos.map((_, index) =>
@@ -424,10 +447,12 @@ ${multi ? `<div class="gallery-controls" hidden>
 </section>`;
 }
 
-function productDetails(item, products) {
-  const photo = productGallery(item);
+function productDetails(item, products, articles, images) {
+  const photo = productGallery(item, images);
   const info = [item.region, item.category].filter(Boolean).map(escape).join(' · ');
   const official = item.url ? `<a class="pill" href="${escape(item.url)}">前往官方网站 <svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>` : '';
+  const guides = articles.filter(article => article.related.includes(item.slug))
+    .map(article => `<li><a href="${pageRoute('articles', article)}">${escape(article.title)}</a></li>`);
   return `<article class="product-detail${photo ? '' : ' product-detail-text'}">
 ${photo || ''}
 <div class="product-information">
@@ -441,13 +466,14 @@ ${item.summary ? `<p class="product-intro">${escape(item.summary)}</p>` : ''}
 ${purchaseForm(item)}
 ${item.body ? `<section class="product-description"><h2>商品说明</h2><div class="content-body">${legacyBlocks(item.body).map(block => bodyBlock(block, item, { headingTag: 'h3' })).join('\n')}</div></section>` : ''}
 ${item.notice ? `<p class="product-notice"><strong>购买须知</strong> ${escape(item.notice).replace(/\r?\n/g, '<br>')}</p>` : ''}
+${guides.length ? `<section class="product-description"><h2>相关使用指南</h2><ul>${guides.join('')}</ul></section>` : ''}
 ${official ? `<div class="content-actions">${official}</div>` : ''}
 </div>
 </article>
-${recommendations(products.filter(product => product.slug !== item.slug))}`;
+${recommendations(products.filter(product => product.slug !== item.slug), images)}`;
 }
 
-function articleDetails(item, products) {
+function articleDetails(item, products, images) {
   const year = item.date ? formatter.formatToParts(new Date(item.date)).find(part => part.type === 'year')?.value : '';
   const labels = [
     year ? `<li><time datetime="${year}">${year}</time></li>` : '',
@@ -456,12 +482,12 @@ function articleDetails(item, products) {
   const related = item.related.map(id => products.find(product => product.slug === id)).filter(Boolean);
   const links = related.length ? `<nav class="content-actions" aria-label="相关产品">${related.map(product => `<a class="pill" href="${pageRoute('products', product)}">${escape(product.title)}</a>`).join('')}</nav>` : '';
   const first = item.blocks[0];
-  const hero = ['image', 'cover'].includes(first?.type) ? bodyBlock(first, item, { hero: true }) : '';
+  const hero = ['image', 'cover'].includes(first?.type) ? bodyBlock(first, item, { hero: true, images }) : '';
   const sections = [];
   let sectionNumber = 0;
   let parentSection;
   const body = item.blocks.slice(hero ? 1 : 0).map(block => {
-    if (block.type !== 'heading' && block.type !== 'subheading') return bodyBlock(block, item);
+    if (block.type !== 'heading' && block.type !== 'subheading') return bodyBlock(block, item, { images });
     const sectionId = `article-section-${++sectionNumber}`;
     const section = { id: sectionId, text: escape(block.text), children: [] };
     if (block.type === 'subheading' && parentSection) parentSection.children.push(section);
@@ -532,7 +558,7 @@ function pageShell(shell, title, content, scripts = '', parent = '') {
   return shell
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} · NIJIEHON</title>`)
     .replace('</head>', scripts + '</head>')
-    .replace(/<main>[\s\S]*?<\/main>/, () => `<main>\n${content}\n</main>`)
+    .replace(/<main\b[^>]*>[\s\S]*?<\/main>/, () => `<main>\n${content}\n</main>`)
     .replace(/(<nav class="footer-crumb"[^>]*>.*?)<span aria-current="page">[^<]*<\/span>/, (_, opening) => `${opening}${parent}<span aria-current="page">${escape(title)}</span>`);
 }
 
@@ -586,7 +612,7 @@ function checkoutStep(id, title, markup) {
 </li>`;
 }
 
-function cartPage(shell, products, fees) {
+function cartPage(shell, products, fees, images) {
   return pageShell(shell, '购物车', `<div class="cart-page" data-cart>
 <div data-cart-bag>
 <h1 id="cart-title" tabindex="-1">购物车</h1>
@@ -735,19 +761,19 @@ ${paymentPanel(true)}
 </div>
 </section>
 </div>
-${recommendations(products)}`,
+${recommendations(products, images)}`,
   '<script type="module" src="cart.js"></script>\n<script type="module" src="address.js"></script>\n',
   '<a href="products.html">产品</a> / ');
 }
 
-function favoritesPage(shell, collection, items) {
+function favoritesPage(shell, collection, items, images) {
   const product = collection === 'products';
   const title = product ? '商品收藏' : '收藏夹';
   const browse = product ? 'products.html' : 'research.html';
   const other = product ? 'favorite-articles.html' : 'favorite-products.html';
-  const cards = product ? item => productCard(item, true) : item =>
+  const cards = product ? item => productCard(item, images, true) : item =>
     `<div class="tile favorite-article-card" data-favorite-item="${route('articles', item.slug)}" hidden>
-${articleCard(item, true, true)}${favoriteButton('articles', item, true)}</div>`;
+${articleCard(item, images, true, true)}${favoriteButton('articles', item, true)}</div>`;
   return pageShell(shell, title, `<section class="favorites-page" data-favorites-list aria-labelledby="favorites-title">
 <div class="section-heading"><h1 id="favorites-title" tabindex="-1">${title}</h1><a href="${other}">${product ? '收藏文章' : '收藏商品'}</a></div>
 <div class="favorites-empty" data-favorites-empty>
@@ -758,14 +784,16 @@ ${grid(items, cards, 'grid')}
 </section>`, '', `<a href="${browse}">${product ? '产品' : '研究'}</a> / `);
 }
 
-export function detail(shell, collection, item, products) {
+export function detail(shell, collection, item, products, articles, images) {
   const article = collection === 'articles';
   const section = article ? '研究' : '产品';
   const list = article ? 'research.html' : 'products.html';
   const available = item.status !== 'archived' || item.preview;
-  const content = !available ? `<article><h1>${escape(item.title)}</h1><p>这项内容目前未公开。</p></article>` : article ? articleDetails(item, products) : productDetails(item, products);
+  const content = !available ? `<article><h1>${escape(item.title)}</h1><p>这项内容目前未公开。</p></article>` : article ? articleDetails(item, products, images) : productDetails(item, products, articles || [], images);
   const extraScript = available && !article ? '<script type="module" src="product.js"></script>\n' : '';
-  const html = pageShell(shell, item.title, content, extraScript, `<a href="${list}">${section}</a> / `);
+  const firstBlock = article ? item.blocks?.[0] : null;
+  const primaryImage = !article || firstBlock?.type === 'cover' ? item.image : firstBlock?.image;
+  const html = publicMarkup(preloadImage(pageShell(shell, item.title, content, extraScript, `<a href="${list}">${section}</a> / `), primaryImage));
   if (!available || (item.preview && !item.publicItem)) return searchHead(html);
   const indexable = !item.preview && item.status === 'published';
   item = item.publicItem || item;
@@ -778,46 +806,50 @@ export function detail(shell, collection, item, products) {
 }
 
 function redirectPage(file) {
+  const href = pageHref(file);
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0;url=${file}">
+<meta http-equiv="refresh" content="0;url=${href}">
 <title>网址已更新 · NIJIEHON</title>
 </head>
-<body><p><a href="${file}">打开页面</a></p></body>
+<body><p><a href="${href}">打开页面</a></p></body>
 </html>
 `;
 }
 
-export function render(data, read) {
+export function render(data, read, images) {
   const productsShell = read('products.html');
   const researchShell = read('research.html');
   const { products, articles, poster } = data;
   const researchArticles = articles.toSorted((a, b) => Number(b.pinned) - Number(a.pinned) || compareArticles(a, b));
   const pages = new Map();
-  const banner = `<img class="banner" src="${escape(poster.image)}" alt="${escape(poster.alt)}"${poster.position === 'center' ? '' : ` style="object-position:center ${poster.position}"`}>`;
-  let home = slot(read('index.html'), 'poster', banner);
-  home = slot(home, 'home-products', grid(recommendedProducts(products), productCard, 'grid', '<p>暂无上架产品。</p>'));
-  pages.set('index.html', slot(home, 'home-articles', grid(researchArticles.slice(0, 6), articleCard, 'article-list home-article-list', '<p>暂无已发布文章。</p>')));
-  pages.set('products.html', slot(productsShell, 'catalog', [filters(products, 'region', '使用地区'), filters(products, 'category', '产品分类'), grid(products, productCard, 'grid'), `<p id="empty"${products.length ? ' hidden' : ''}>当前组合暂无产品。</p>`].join('\n')));
-  pages.set('cart.html', cartPage(productsShell, products, normalizeCheckoutFees(data.checkoutFees)));
+  const banner = imageTag({ image: poster.image, imageAlt: poster.alt }, 'banner', {
+    images, priority: true, attributes: poster.position === 'center' ? '' : ` style="object-position:center ${poster.position}"`
+  });
+  const card = item => productCard(item, images);
+  let home = slot(preloadImage(read('index.html'), poster.image), 'poster', banner);
+  home = slot(home, 'home-products', grid(recommendedProducts(products), card, 'grid', '<p>暂无上架产品。</p>'));
+  pages.set('index.html', slot(home, 'home-articles', grid(researchArticles.slice(0, 6), item => articleCard(item, images), 'article-list home-article-list', '<p>暂无已发布文章。</p>')));
+  pages.set('products.html', slot(productsShell, 'catalog', [filters(products, 'region', '使用地区'), filters(products, 'category', '产品分类'), grid(products, card, 'grid'), `<p id="empty"${products.length ? ' hidden' : ''}>当前组合暂无产品。</p>`].join('\n')));
+  pages.set('cart.html', cartPage(productsShell, products, normalizeCheckoutFees(data.checkoutFees), images));
   pages.set('donate.html', slot(read('donate.html'), 'payment-methods', donationPayment()));
-  pages.set('favorite-products.html', favoritesPage(productsShell, 'products', products));
-  pages.set('favorite-articles.html', favoritesPage(researchShell, 'articles', articles));
-  pages.set('catalog.js', `// Generated by tools/admin/content.mjs.\nexport const catalog = ${JSON.stringify(webCatalog(products), null, 2)};\n`);
+  pages.set('favorite-products.html', favoritesPage(productsShell, 'products', products, images));
+  pages.set('favorite-articles.html', favoritesPage(researchShell, 'articles', articles, images));
+  pages.set('catalog.js', `// Generated by tools/admin/content.mjs.\nexport const catalog = ${JSON.stringify(webCatalog(products, images), null, 2)};\n`);
   pages.set('checkout-fees.js', `// Generated by tools/admin/content.mjs.\nexport const checkoutFees = ${JSON.stringify(normalizeCheckoutFees(data.checkoutFees))};\n`);
   const researchCards = [
-    grid(researchArticles.slice(0, 3), item => articleCard(item, true), 'grid', '<p>暂无已发布文章。</p>'),
-    grid(researchArticles.slice(3), articleCard, 'article-list')
+    grid(researchArticles.slice(0, 3), item => articleCard(item, images, true), 'grid', '<p>暂无已发布文章。</p>'),
+    grid(researchArticles.slice(3), item => articleCard(item, images), 'article-list')
   ].filter(Boolean).join('\n');
   pages.set('research.html', slot(researchShell, 'research', researchCards));
   const indexable = Object.keys(publicDescriptions);
   for (const collection of collections) {
     for (const item of data[collection]) {
       const file = pageRoute(collection, item);
-      pages.set(file, detail(collection === 'products' ? productsShell : researchShell, collection, item, products));
+      pages.set(file, detail(collection === 'products' ? productsShell : researchShell, collection, item, products, researchArticles, images));
       if (item.status === 'published') indexable.push(file);
     }
   }
@@ -832,7 +864,7 @@ export function render(data, read) {
     redirects.push(...[from, path, path + '/'].map(source => `/${source} /${to.slice(0, -5)} 301`));
   }
   pages.set('_redirects', redirects.join('\n') + '\n');
-  const search = collections.toReversed().flatMap(collection => data[collection].map(item => `  ${JSON.stringify([pageRoute(collection, item), item.title, collection === 'products' ? '产品' : '指南', [item.keywords, item.summary, item.category, item.region, item.author, ...(item.tags || [])].filter(Boolean).join(' ')])},`));
+  const search = collections.toReversed().flatMap(collection => data[collection].map(item => `  ${JSON.stringify([pageHref(pageRoute(collection, item)), item.title, collection === 'products' ? '产品' : '指南', [item.keywords, item.summary, item.category, item.region, item.author, ...(item.tags || [])].filter(Boolean).join(' ')])},`));
   pages.set('site.js', slot(read('site.js'), 'search', search.join('\n'), true));
   for (const [file, description] of Object.entries(publicDescriptions)) {
     pages.set(file, searchHead(pages.get(file) ?? read(file), file, description));
@@ -841,5 +873,6 @@ export function render(data, read) {
     pages.set(file, searchHead(pages.get(file) ?? read(file)));
   }
   pages.set('sitemap.xml', sitemap(indexable));
+  for (const [file, contents] of pages) if (file.endsWith('.html')) pages.set(file, publicMarkup(contents));
   return pages;
 }

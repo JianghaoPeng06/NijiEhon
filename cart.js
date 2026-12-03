@@ -68,7 +68,7 @@ if (page) {
     item.dataset.optionId = line.optionId || '';
     const name = item.querySelector('.cart-item-title');
     name.textContent = product?.title || line.title;
-    if (product) name.href = product.href ?? `product-${product.slug}.html`;
+    if (product) name.href = product.href ?? `product-${product.slug}`;
     const image = item.querySelector('img');
     if (product?.image) image.src = product.image;
     else image.hidden = true;

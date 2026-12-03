@@ -35,7 +35,7 @@ nijiehon.com 的国际数字生活网站，使用原生多页 HTML、CSS 和 Jav
 
 ## 本地查看
 
-从仓库根目录运行 `py -m http.server 8001`，访问 http://127.0.0.1:8001 。已有预览服务时直接复用。真实登录需要 HTTP/HTTPS，不能双击 HTML 使用 file://。localhost 与 127.0.0.1 是不同来源，请始终使用配置中的同一地址。
+从仓库根目录运行 `node tools/admin/server.mjs`，打开 [本地网站预览](http://127.0.0.1:5621/preview/)。本地后台和 Cloudflare Pages 都支持无后缀页面网址。预览及真实登录使用 HTTP/HTTPS，请保持同一来源。
 
 ## 本地内容后台
 
@@ -69,6 +69,8 @@ Windows 双击 [打开后台.cmd](tools/admin/打开后台.cmd) 或桌面上的 
 
 已有订单库升级至账号结账时，若 `orders` 仍缺少 `user_id`，先运行 [账号结账迁移](orders/migrations/0001-account-checkout.sql)。
 发布订单取消功能前，若 `orders` 仍缺少 `cancelled_at`，运行 [订单取消迁移](orders/migrations/0002-order-cancellation.sql)。取消时间与原订单一并保留，便于在后台查单。
+
+发布交易监控前，在正式站 D1 执行 [交易监控迁移](orders/migrations/0003-commerce-monitoring.sql)。本地预览会自动应用。部署后在本地后台「用户与订单」选择「正式站订单」查看七日统计及待核对队列。D1 无法写入时，订单接口 5xx 仍会在 Cloudflare 函数日志中留下操作类型和状态码。
 
 ## 维护
 
@@ -144,7 +146,7 @@ node --check site.js
 node tests/auth-browser.cjs
 ~~~
 
-测试默认访问 http://127.0.0.1:8001，可用 TEST_ORIGIN 环境变量调整；Chrome 路径可用 CHROME_PATH 指定。模拟接口测试不能替代自己项目上的邮件投递、令牌续期和 RLS 实际验收。
+测试默认访问 [本地网站预览](http://127.0.0.1:5621/preview/)。可用 `TEST_ORIGIN` 调整预览地址，用 `CHROME_PATH` 指定 Chrome 路径。邮件投递、令牌续期和 RLS 需要在实际项目中验收。
 
 ## GitHub Desktop 推送和版本发布
 

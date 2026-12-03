@@ -2,8 +2,9 @@
 export const catalog = [
   {
     "slug": "0",
+    "href": "product-0",
     "title": "美国 Ultra Mobile 电话卡",
-    "image": "assets/content/1190b53af63e5498e1394631e11a460d030043ba2dea7879c88a55085db448b7.jpg",
+    "image": "assets/responsive/051654048874c73e7859b269-card-160.webp",
     "status": "published",
     "sample": false,
     "options": [
@@ -37,8 +38,9 @@ export const catalog = [
   },
   {
     "slug": "1",
+    "href": "product-1",
     "title": "英国 giffgaff 电话卡",
-    "image": "assets/content/f7cd4fe992e50d0bacb740c681494711403362e61e2ef49d2f11c6fbde255ba5.png",
+    "image": "assets/responsive/d958d53412fc527d2facde0f-card-160.webp",
     "status": "published",
     "sample": false,
     "options": [
@@ -85,8 +87,9 @@ export const catalog = [
   },
   {
     "slug": "2",
+    "href": "product-2",
     "title": "Apple 账号设置指南",
-    "image": "assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png",
+    "image": "assets/responsive/55588afca4ccc3e1dd4806ae-card-160.webp",
     "status": "published",
     "sample": false,
     "options": [
@@ -118,8 +121,9 @@ export const catalog = [
   },
   {
     "slug": "google-account",
+    "href": "product-google-account",
     "title": "Google 账号设置指南",
-    "image": "assets/content/a239773e585d3c32b3818597ab0bc6e4067d77635cdcf9937544f6695e3faa52.jpg",
+    "image": "assets/responsive/ab205be434a852581db7ef3f-card-160.webp",
     "status": "published",
     "sample": false,
     "options": [
@@ -151,8 +155,9 @@ export const catalog = [
   },
   {
     "slug": "ai-account",
+    "href": "product-ai-account",
     "title": "AI 工具入门服务",
-    "image": "assets/content/f938e335a0416eac964eb4985d0ac17e35a9a5e581259c42c47b3afb830db01d.jpg",
+    "image": "assets/responsive/ce1215f0acd05f8143f4b151-card-160.webp",
     "status": "published",
     "sample": false,
     "options": [
@@ -197,8 +202,9 @@ export const catalog = [
   },
   {
     "slug": "item-11y31ql",
+    "href": "product-item-11y31ql",
     "title": "测试",
-    "image": "assets/content/0b13fcda7218568d4b2a98e5a6339799853f2b50816722911265dd95713c2e95.png",
+    "image": "assets/responsive/312503203d82680446578df0-card-160.webp",
     "status": "draft",
     "sample": true,
     "options": [

@@ -1,4 +1,5 @@
 import { canKeepCartOption, matchesCartOption, money, quantityWithinLimits, stockLabels, updateCart } from './shop.js';
+import { recordCommerceEvent } from './commerce.js';
 
 const form = document.querySelector('[data-purchase]');
 const quantity = form.elements.quantity;
@@ -13,6 +14,7 @@ const groups = [...form.querySelectorAll('[data-dimension]')];
 const delivery = form.querySelector('[data-delivery]');
 const singleChannel = delivery.querySelector('[data-single-channel]');
 const unitPrice = form.querySelector('[data-unit-price]');
+if (!form.matches('[data-draft-preview], [data-view-only]')) recordCommerceEvent('product_view');
 
 function setNote(selector, text) {
   const element = form.querySelector(selector);
@@ -112,6 +114,7 @@ form.addEventListener('submit', event => {
       }
     });
     status.textContent = limitReached ? '此规格在购物车中最多可放 99 件。' : `已将 ${count} 件「${variant}」加入购物车。`;
+    if (!limitReached) recordCommerceEvent('add_to_cart');
   } catch {
     status.textContent = '购物车暂时无法保存，请检查浏览器的站点存储设置。';
   }

@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const assert = require('node:assert/strict');
-const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:8001';
+const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:5621/preview';
 const corsOrigin = new URL(origin).origin;
 const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const port = 9341;
@@ -216,13 +216,13 @@ async function connect(id) {
   })()`);
   await main.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
-  assert(await main.run('document.activeElement.matches(".search-results a") && document.activeElement.getAttribute("href") === "product-1.html"'));
+  assert(await main.run('document.activeElement.matches(".search-results a") && document.activeElement.getAttribute("href") === "product-1"'));
   await main.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.until('!document.querySelector("#site-search").open && document.activeElement.matches("header .search")');
   const researchPage = await (await fetch(origin + '/research.html')).text();
   const researchCards = researchPage.match(/<!-- BEGIN ADMIN: research -->([\s\S]*?)<!-- END ADMIN: research -->/)?.[1] || '';
-  const researchArticles = Array.from(researchCards.matchAll(/<a\b[^>]*href="(guide-[a-z0-9-]+\.html)"[^>]*>([\s\S]*?)<\/a>/g),
+  const researchArticles = Array.from(researchCards.matchAll(/<a\b[^>]*href="(guide-[a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/g),
     ([, href, card]) => ({ href, pinned: card.includes('class="article-pin"'), date: card.match(/<time datetime="([^"]+)"/)?.[1] || '' }));
   assert(researchArticles.length, 'research has published articles');
   assert.deepEqual(researchArticles, researchArticles.toSorted((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.localeCompare(a.date)),
@@ -270,7 +270,7 @@ async function connect(id) {
     main.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...await point(main, selector) });
   const linkColor = selector => `getComputedStyle(document.querySelector(${JSON.stringify(selector)})).color`;
   const mutedColor = 'rgb(85, 85, 92)';
-  const submenuLink = '#contact-menu a[href="donate.html"]';
+  const submenuLink = '#contact-menu a[href="donate"]';
   await hover('#contact-menu summary');
   await main.until('document.querySelector("#contact-menu").open');
   await main.until('getComputedStyle(document.body, "::before").opacity === "1"');
@@ -290,7 +290,7 @@ async function connect(id) {
   await main.run('document.querySelector("#contact-menu summary").click()');
   assert(await main.run('!document.querySelector("#contact-menu").open'), 'desktop hover menu still accepts click');
   await main.until('getComputedStyle(document.body, "::before").visibility === "hidden"');
-  const footerLink = '.footer-links a[href="terms.html"]';
+  const footerLink = '.footer-links a[href="terms"]';
   await main.run(`document.querySelector(${JSON.stringify(footerLink)}).scrollIntoView({ block: "center" })`);
   const footerRest = await main.run(linkColor(footerLink));
   assert.notEqual(footerRest, mutedColor);
@@ -301,7 +301,7 @@ async function connect(id) {
   await main.run(`document.querySelector(${JSON.stringify(footerLink)}).focus()`);
   await main.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-  await main.until(`document.activeElement.matches('.footer-links a[href="privacy.html"]:focus-visible')
+  await main.until(`document.activeElement.matches('.footer-links a[href="privacy"]:focus-visible')
     && getComputedStyle(document.activeElement).outlineStyle === "solid"`);
   await main.run('document.activeElement.blur(); window.scrollTo(0, 0)');
   await main.send('Emulation.setDeviceMetricsOverride', { width: 895, height: 740, deviceScaleFactor: 1, mobile: false });
@@ -542,6 +542,20 @@ async function connect(id) {
     const button = document.querySelector(".product-offer .favorite-button").getBoundingClientRect();
     return price.right < button.left && Math.abs(price.top + price.bottom - button.top - button.bottom) < 1;
   })()`), 'product price and favorite action share a row');
+  assert(await main.run(`(() => {
+    const original = document.querySelector('.gallery-stage .image-zoom');
+    return original.querySelector('img').currentSrc === original.href;
+  })()`), 'the product gallery displays the original image');
+  await main.run('document.querySelector(".gallery-stage .image-zoom").focus(); document.activeElement.click()');
+  await main.until('document.querySelector(".image-lightbox").open && document.querySelector(".lightbox-canvas img").naturalWidth > 0');
+  await main.run(`document.querySelector('.lightbox-zoom [data-zoom="1"]').click()`);
+  await main.until(`(() => {
+    const viewport = document.querySelector('.lightbox-viewport');
+    return document.querySelector('.lightbox-zoom [role=status]').textContent === '150%' &&
+      (viewport.scrollWidth > viewport.clientWidth || viewport.scrollHeight > viewport.clientHeight);
+  })()`);
+  await main.run('document.querySelector(".lightbox-close").click()');
+  await main.until('document.activeElement.matches(".gallery-stage .image-zoom")');
   console.log('PASS: password sign-in without email; OTP fallback; password help, setup and visibility; nickname and avatar settings; signup, resend and recovery; session restoration and logout; responsive controls, hover navigation, touch and back to top. Mock API only.');
   await main.send('Browser.close');
 })().catch(error => { console.error(error); process.exitCode=1; }).finally(() => { sockets.forEach(socket=>socket.close()); browser.kill(); });

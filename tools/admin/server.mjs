@@ -2,12 +2,13 @@ import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collections, compareArticles, detail, imagePath, normalizeCheckoutFees, normalizePoster, normalizeRecord, pageRedirects, recordImages, render, snapshot, verifyArticleCover, webCatalog } from './content.mjs';
 import { ordersApi } from '../../orders/api.js';
 import { verifiedOrderUser } from '../../orders/session.js';
+import { buildImageVariants, imageManifest, prepareImage, uploadRoles } from './images.mjs';
 import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route } from './public/slug.js';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,7 @@ const readSite = file => readFileSync(path.join(root, file), 'utf8').replaceAll(
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/slug.js', 'slug.js'], ['/purchase-options.js', 'purchase-options.js'], ['/variant-editor.js', 'variant-editor.js']]);
 const publicPath = /^(?:[a-z0-9-]+\.(?:html|css|js)|assets\/(?:[a-z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|webp|woff2))$/;
+const variantPath = /^assets\/responsive\/[a-f0-9]{24}-card-\d+\.webp$/;
 const retiredPath = /^(?:product|guide)-[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
 const deleteEndpoints = new Map([['/api/delete-product', 'products'], ['/api/delete-article', 'articles']]);
 const adminTokenFile = path.join(local, 'order-admin-token');
@@ -40,6 +42,7 @@ function previewOrderDatabase() {
     sqlite.exec(readSite('orders/migrations/0002-order-cancellation.sql'));
   }
   sqlite.exec(readSite('orders/schema.sql'));
+  sqlite.exec(readSite('orders/migrations/0003-commerce-monitoring.sql'));
   previewOrders = {
     prepare(sql) {
       const statement = sqlite.prepare(sql);
@@ -113,24 +116,46 @@ function asset(image) {
   return image.startsWith('assets/content/') && existsSync(staged) ? staged : path.join(root, image);
 }
 
+const stagedVariant = file => path.join(local, 'responsive', path.basename(file));
+const stagedMetadata = image => path.join(local, 'uploads', path.basename(image) + '.json');
+
+function variantAsset(file) {
+  const deployed = path.join(root, file);
+  return existsSync(deployed) ? deployed : stagedVariant(file);
+}
+
+function imageVariants(data, item) {
+  const manifest = existsSync(path.join(root, imageManifest)) ? JSON.parse(readSite(imageManifest)) : {};
+  const images = new Set([data.poster.image, ...collections.flatMap(collection => data[collection].flatMap(recordImages)), ...recordImages(item || {})]);
+  for (const image of images) {
+    const metadata = stagedMetadata(image);
+    if (existsSync(metadata)) manifest[image] = { ...manifest[image], ...JSON.parse(readFileSync(metadata)) };
+  }
+  return manifest;
+}
+
 function verifyImage(image) {
   if (image && !existsSync(asset(image))) throw new Error('图片文件不存在，请重新选择。');
 }
 
-function buildFiles(saved) {
-  const data = snapshot(saved.data, published().data);
-  for (const article of data.articles) verifyArticleCover(article);
-  const files = render(data, readSite);
+async function generate(saved, publishDraft = true) {
+  const data = publishDraft ? snapshot(saved.data, published().data) : saved.data;
+  if (publishDraft) for (const article of data.articles) verifyArticleCover(article);
+  const { files, manifest } = await buildImageVariants(data, asset, file => existsSync(variantAsset(file)));
+  if (publishDraft && state().revision !== saved.revision) throw new Error('生成时内容已更新，请重新生成网站。');
+  for (const image of Object.values(manifest)) {
+    for (const variant of image.card || []) {
+      const file = variant.path;
+      if (!files.has(file) && !existsSync(path.join(root, file))) files.set(file, readFileSync(stagedVariant(file)));
+    }
+  }
   for (const image of new Set([data.poster.image, ...collections.flatMap(collection => data[collection].flatMap(recordImages))])) {
     verifyImage(image);
-    if (image.startsWith('assets/content/')) files.set(image, readFileSync(asset(image)));
+    if (publishDraft && image.startsWith('assets/content/')) files.set(image, readFileSync(asset(image)));
   }
-  files.set(publishedPath, json(data));
-  return files;
-}
-
-function generate(saved, publishDraft = true) {
-  const files = publishDraft ? buildFiles(saved) : render(saved.data, readSite);
+  files.set(imageManifest, json(manifest));
+  for (const [file, contents] of render(data, readSite, manifest)) files.set(file, contents);
+  if (publishDraft) files.set(publishedPath, json(data));
   const changed = [];
   try {
     for (const [name, contents] of files) {
@@ -199,13 +224,14 @@ function preview(response, url, file) {
   if (/^[a-z0-9-]+$/.test(file)) file += '.html';
   const isSitemap = file === 'sitemap.xml';
   if (file === '404.html' || (!isSitemap && !publicPath.test(file))) return previewNotFound(response);
+  if (variantPath.test(file)) return staticFile(response, variantAsset(file));
   if (!isSitemap && !file.endsWith('.html') && !['site.js', 'catalog.js', 'checkout-fees.js'].includes(file)) return staticFile(response, imagePath.test(file) ? asset(file) : path.join(root, file));
   const saved = state();
   const data = snapshot(saved.data, published().data);
   if (url.searchParams.has('draft') && retiredPath.test(file)) {
     const collection = file.startsWith('product-') ? 'products' : 'articles';
     const item = saved.data[collection].find(record => pageRoute(collection, record) === file);
-    if (item) return send(response, 200, types['.html'], detail(readSite(collection === 'products' ? 'products.html' : 'research.html'), collection, asPreview(collection, item, item.slug), data.products));
+    if (item) return send(response, 200, types['.html'], detail(readSite(collection === 'products' ? 'products.html' : 'research.html'), collection, asPreview(collection, item, item.slug), data.products, data.articles, imageVariants(data, item)));
   }
   const targetPage = pageRedirects(data).get(file);
   if (targetPage) {
@@ -213,7 +239,7 @@ function preview(response, url, file) {
     return response.end();
   }
   if (trailingSlash) return previewNotFound(response);
-  const generated = render(data, readSite).get(file);
+  const generated = render(data, readSite, imageVariants(data)).get(file);
   if (generated !== undefined) return send(response, 200, types[path.extname(file)], generated);
   const target = path.join(root, file);
   if (retiredPath.test(file) || !existsSync(target)) return previewNotFound(response);
@@ -224,8 +250,8 @@ async function handle(request, response) {
   if (request.headers.host !== `127.0.0.1:${port}`) return sendJson(response, 403, { error: '请使用后台打印的本机地址。' });
   const url = new URL(request.url, origin);
   const endpoint = url.pathname;
-  if (/^\/preview\/api\/orders(?:\/(?:proof|lookup|cancel|mine|shipping|donation))?$/.test(endpoint) ||
-    ['/api/orders/admin', '/api/orders/status'].includes(endpoint)) {
+  if (/^\/preview\/api\/orders(?:\/(?:proof|lookup|cancel|mine|shipping|donation|events))?$/.test(endpoint) ||
+    ['/api/orders/admin', '/api/orders/status', '/api/orders/monitor'].includes(endpoint)) {
     const localAdmin = !endpoint.startsWith('/preview/');
     if (request.method !== 'GET' && request.headers.origin !== origin) {
       return sendJson(response, 403, { error: '请从本站页面操作。' });
@@ -253,6 +279,7 @@ async function handle(request, response) {
         getCatalog: () => webCatalog(getSnapshot().products), getFees: () => getSnapshot().checkoutFees
       });
     }
+    if (result.status === 204) { response.writeHead(204, { 'Cache-Control': 'no-store' }); return response.end(); }
     return send(response, result.status, 'application/json; charset=utf-8', await result.text());
   }
   if (request.method === 'GET') {
@@ -267,8 +294,21 @@ async function handle(request, response) {
   if (endpoint === '/api/upload') {
     const bytes = await readBody(request, 10 * 1024 * 1024);
     const name = `${hash(bytes)}.${imageExtension(bytes)}`;
+    const image = `assets/content/${name}`;
+    const purpose = url.searchParams.get('role') ?? 'article';
+    if (!Object.hasOwn(uploadRoles, purpose)) throw new Error('无法识别图片用途。');
+    const { entry, files } = await prepareImage(bytes, uploadRoles[purpose], file => existsSync(variantAsset(file)));
+    for (const [file, contents] of files) atomicWrite(stagedVariant(file), contents);
     atomicWrite(path.join(local, 'uploads', name), bytes);
-    return sendJson(response, 201, { image: `assets/content/${name}` });
+    const metadata = stagedMetadata(image);
+    const earlier = existsSync(metadata) ? JSON.parse(readFileSync(metadata)) : {};
+    atomicWrite(metadata, json({ ...earlier, ...entry }));
+    const variants = entry.card || [];
+    const display = variants.find(variant => variant.width >= 320) || variants.at(-1);
+    return sendJson(response, 201, {
+      image, original: { ...entry.original, bytes: bytes.length },
+      ...(display ? { display: { ...display, bytes: statSync(variantAsset(display.path)).size } } : {})
+    });
   }
   const payload = JSON.parse((await readBody(request, 1024 * 1024)).toString());
   const saved = state();
@@ -294,7 +334,8 @@ async function handle(request, response) {
     const blocks = (values.blocks || []).filter(block => block.type !== 'cover' || values.image);
     const item = normalizeRecord(collection, { ...values, blocks, slug: 'preview', title: values.title?.trim() || (article ? '未命名文章' : '未命名商品'), status: 'draft' });
     const shell = readSite(article ? 'research.html' : 'products.html').replace('<head>', '<head>\n<base href="/preview/">').replace(/^<script defer src="(?:auth(?:-config)?\.js|assets\/vendor\/supabase-[^"]+\.js)"><\/script>\n/gm, '');
-    return sendJson(response, 200, { html: detail(shell, collection, asPreview(collection, item, payload.original), snapshot(saved.data, published().data).products) });
+    const data = snapshot(saved.data, published().data);
+    return sendJson(response, 200, { html: detail(shell, collection, asPreview(collection, item, payload.original), data.products, data.articles, imageVariants(data, item)) });
   }
   if (endpoint === '/api/save') {
     let selected;
@@ -329,13 +370,13 @@ async function handle(request, response) {
     saveDraft(saved);
     return sendJson(response, 200, { ...saved, selected });
   }
-  return sendJson(response, 200, { files: generate(saved) });
+  return sendJson(response, 200, { files: await generate(saved) });
 }
 
 if (process.argv.includes('--generate-published')) {
-  console.log(JSON.stringify({ files: generate(published(), false) }));
+  console.log(JSON.stringify({ files: await generate(published(), false) }));
 } else if (process.argv.includes('--generate')) {
-  console.log(JSON.stringify({ files: generate(state()) }));
+  console.log(JSON.stringify({ files: await generate(state()) }));
 } else {
   const server = createServer((request, response) => {
     handle(request, response).catch(error => {

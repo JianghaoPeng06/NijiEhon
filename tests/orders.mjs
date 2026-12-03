@@ -8,6 +8,7 @@ import { paymentConfig } from '../payment-config.js';
 test('verified checkout, order ownership, saved delivery details and payment matching', async () => {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(readFileSync(new URL('../orders/schema.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../orders/migrations/0003-commerce-monitoring.sql', import.meta.url), 'utf8'));
   const db = {
     prepare(sql) {
       const statement = sqlite.prepare(sql);
@@ -24,6 +25,7 @@ test('verified checkout, order ownership, saved delivery details and payment mat
     { id: 'free', name: '免费', channelLabel: '线上', fulfillment: 'digital', cents: 0, stock: 'available' }
   ];
   const email = 'test@example.com';
+  let catalogUnavailable = false;
   const api = async (route = '', body, admin = false, origin = 'https://shop.test', identity = 'alice') => {
     const request = new Request('https://shop.test/api/orders' + route, {
       method: body ? 'POST' : 'GET',
@@ -31,12 +33,15 @@ test('verified checkout, order ownership, saved delivery details and payment mat
       body: body ? JSON.stringify(body) : undefined
     });
     const result = await ordersApi(request, {
-      db, adminToken: paidToken,
+      db, adminToken: paidToken, preview: catalogUnavailable,
       getUser: () => identity ? { id: identity, email: identity === 'alice' ? email : 'other@example.com' } : null,
-      getCatalog: () => [{ slug: 'product', title: '测试商品', status: 'published', options }],
+      getCatalog: () => {
+        if (catalogUnavailable) throw new Error('Catalog unavailable');
+        return [{ slug: 'product', title: '测试商品', status: 'published', options }];
+      },
       getFees: () => ({ taxRate: 8.25, shippingUsd: 1.25 })
     });
-    return { status: result.status, body: await result.json() };
+    return { status: result.status, body: result.status === 204 ? null : await result.json() };
   };
   const request = {
     key: 'a'.repeat(64), method: 'usdt', network: 'erc20', email: 'unverified@example.com',
@@ -125,5 +130,24 @@ test('verified checkout, order ownership, saved delivery details and payment mat
   const operations = await Promise.all([api('/cancel', raceOrder), api('/proof', { ...raceOrder, txid })]);
   assert.deepEqual(operations.map(result => result.status).sort(), [200, 409]);
   assert.equal((await api('/lookup', raceOrder)).body.status, operations[0].status === 200 ? 'cancelled' : 'pending_review');
+  assert.equal((await api('/monitor')).status, 401);
+  assert.equal((await api('/events', { event: 'product_view' }, false, 'https://other.test')).status, 403);
+  assert.equal((await api('/events', { event: 'product_view', email })).status, 400);
+  for (const event of ['product_view', 'product_view', 'add_to_cart', 'checkout_start']) {
+    assert.equal((await api('/events', { event }, false, 'https://shop.test', null)).status, 204);
+  }
+  catalogUnavailable = true;
+  assert.equal((await api('', { ...request, key: '0'.repeat(64) })).status, 503);
+  catalogUnavailable = false;
+  sqlite.prepare('UPDATE orders SET updated_at = ? WHERE order_id = ?')
+    .run(new Date(Date.now() - 25 * 3600000).toISOString(), second.body.orderId);
+  const { body: { counts, queue } } = await api('/monitor', undefined, true);
+  assert.deepEqual(counts, {
+    product_view: 2, add_to_cart: 1, checkout_start: 1, order_created: 5,
+    payment_verified: 1, order_fulfilled: 1, order_api_error: 1
+  });
+  assert.equal(queue.pending, 1 + Number(operations[1].status === 200));
+  assert.equal(queue.overdue, 1);
+  assert.deepEqual(sqlite.prepare('PRAGMA table_info(commerce_counts)').all().map(column => column.name), ['day', 'event', 'count']);
   sqlite.close();
 });

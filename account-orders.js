@@ -20,7 +20,7 @@ function orderItem(order) {
   details.className = 'shop-hint';
   details.textContent = [date.format(new Date(order.createdAt)), money(order.cents), orderStatusLabels[order.status]].join(' · ');
   goods.textContent = order.items.map(item => `${item.name} × ${item.quantity}`).join('、');
-  link.href = 'cart.html?' + new URLSearchParams({ order: order.orderId }) + '#checkout-title';
+  link.href = 'cart?' + new URLSearchParams({ order: order.orderId }) + '#checkout-title';
   link.className = 'pill';
   link.textContent = order.status === 'awaiting_payment' || (order.status === 'paid' && order.cents === 0)
     ? '管理订单' : '查看订单';

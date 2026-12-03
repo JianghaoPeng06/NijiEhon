@@ -124,7 +124,7 @@ const menus = [...navigation.querySelectorAll("details")];
 const navToggle = header.querySelector(".nav-toggle");
 const navBack = navigation.querySelector(".nav-back");
 const desktopNavigation = window.matchMedia("(min-width: 56rem)");
-const pageRegions = document.querySelectorAll("main, footer");
+const pageRegions = document.querySelectorAll(".skip-link, main, footer");
 let activeMenu = null;
 let hoverTimer;
 
@@ -239,7 +239,7 @@ header.querySelectorAll(".nav-link").forEach(link => {
     if (desktopNavigation.matches) selectMenu(null);
   });
 });
-const pageName = `${(location.pathname.split("/").pop() || "index").replace(/\.html$/, "")}.html`;
+const pageName = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "");
 header.querySelectorAll("nav a").forEach(link => {
   if (link.getAttribute("href") === pageName) link.setAttribute("aria-current", "page");
 });
@@ -249,7 +249,7 @@ header.querySelector('nav a[aria-current="page"]')?.closest("details")?.querySel
 document.querySelectorAll(".footer-links a").forEach(link => {
   if (link.getAttribute("href") === pageName) link.setAttribute("aria-current", "page");
 });
-if (pageName === "donate.html") header.querySelector("#contact-menu summary").setAttribute("aria-current", "location");
+if (pageName === "donate") header.querySelector("#contact-menu summary").setAttribute("aria-current", "location");
 function openContact() {
   const menu = header.querySelector("#contact-menu");
   if (!desktopNavigation.matches) showNavigation(true);
@@ -318,26 +318,26 @@ if ("IntersectionObserver" in window) {
 const searchTrigger = header.querySelector(".search");
 const searchItems = [
   // BEGIN ADMIN: search
-  ["guide-why-avoid-mainland-china-phones.html","为什么不能买大陆版本的手机","指南","大陆版 国行 国际版 手机 iPhone 苹果 eSIM FaceTime iCloud 云上贵州 Apple 智能 Pixel 谷歌 安卓 vivo OPPO 小米 澎湃 OS 华为 鸿蒙 EMUI 国家反诈中心 隐私 审查 国际版 iPhone、Google 安卓、大陆定制安卓与鸿蒙有什么实质差别？按机型核对 eSIM、FaceTime 和 iCloud，并追查反诈和信息管控的公开证据。 Codex by OpenAI 手机 iPhone 安卓 隐私"],
-  ["guide-claude-fable-5-2-and-gpt-6-2-astra.html","Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？","指南","Claude Fable 5.2 GPT-6.2 Astra Anthropic OpenAI Artificial Analysis 前沿模型 科学推理 3D 单任务成本 Fable 5.2 的综合分更高，Astra 在交互式 3D 和任务成本上更有优势。把得分、推理档位和交付时间放在一起看。 Codex by OpenAI 人工智能 模型评测 Claude GPT"],
-  ["guide-claude-opus-5-5-and-gpt-6-2-sol.html","Claude Opus 5.5 与 GPT‑6.2 Sol，日常 AI 工作怎么选？","指南","Claude Opus 5.5 GPT-6.2 Sol Anthropic OpenAI Artificial Analysis 代码 知识工作 API 价格 Opus 5.5 在综合分与专业交付上有优势，Sol 的单任务成本更低。用真实任务判断什么值得交给更强的模型。 Codex by OpenAI 人工智能 模型评测 Claude GPT"],
-  ["guide-gemini-4-neon.html","Google Gemini 4 Neon 发布，世界前沿 AI 实力大洗牌","指南","Google Gemini 4 Neon Artificial Analysis AI 排行 榜单 Intelligence Index GPT-6.2 Astra Claude Fable 5.2 Gemini 4 Neon 在 Artificial Analysis 最新榜单上追平 GPT-6.2 Astra 的 62 分。Claude Fable 5.2 仍以 65 分领先，但做完一道题的成本差距更大。 Codex by OpenAI 人工智能 Gemini 模型评测"],
-  ["guide-0.html","为什么需要一个海外号码","指南","+86 海外手机号 美国号码 英国号码 国际短信 验证码 SIM eSIM giffgaff Ultra Mobile 当一个表单只认当地号码，或者一条验证码迟迟不到，一张提前准备好的第二张卡，可以让你少错过一次机会。 Codex by OpenAI 海外号码 SIM 卡 国际生活"],
-  ["guide-1.html","收到SIM卡后如何开始","指南","收到 SIM 卡 激活 开卡 安装 eSIM 二维码 giffgaff Ultra Mobile 短信 漫游 保号 从辨认规格、安装到收发测试，按顺序把新号码准备好。适用于本站的英国 giffgaff 和美国 Ultra Mobile 电话卡。 Codex by OpenAI SIM 卡 开卡激活 使用指南"],
-  ["guide-why-email-matters-more-than-a-phone-number.html","为什么邮箱比手机号重要","指南","电子邮件 手机号 国际邮箱 Gmail 登录 找回账户 保号 Wi-Fi Calling 两步验证 换手机、换运营商、换一个国家生活，常用邮箱都可以继续用。把它当成长期的账户入口，再让手机号负责当地联系。 Codex by OpenAI 电子邮箱 账号安全 国际生活"],
-  ["guide-ai-that-reaches-out-first.html","能主动找你的AI，不需要你先下达指令","指南","主动 AI 个人智能体 Grokbot Grok Bot Meta Muse OpenAI Dots Dot Claude Duet Anthropic 小豆 DouOS 从定时汇报到主动跟进，了解 Grok Bot、Muse、ChatGPT 的 dot、Claude Duet 和小豆分别擅长什么。 Codex by OpenAI 人工智能 个人智能体 主动式 AI"],
-  ["product-0.html","美国 Ultra Mobile 电话卡","产品","Ultra Mobile SIM eSIM 美国 电话卡 手机卡 包激活 待补货 需要一个美国号码用于日常联系或低频收发短信？实体 SIM 和 eSIM 两种规格均包含激活服务。 通信 美国"],
-  ["product-1.html","英国 giffgaff 电话卡","产品","giffgaff SIM eSIM 英国 电话卡 手机卡 未激活 包激活 需要英国号码，可以选择自行激活的实体卡，或选含激活服务的实体卡和 eSIM。 通信 英国"],
-  ["product-2.html","Apple 账号设置指南","产品","苹果 Apple ID Apple 账户 注册教学 注册协助 安全设置 了解 Apple 账号的创建和安全设置。可查看自主注册教程，也可了解注册流程答疑。 账户 多地区"],
-  ["product-google-account.html","Google 账号设置指南","产品","谷歌 Google 账户 注册教学 注册协助 恢复邮箱 了解 Google 账号的创建、验证和恢复设置。可查看自主注册教程，也可了解注册流程答疑。 账户 多地区"],
-  ["product-ai-account.html","AI 工具入门服务","产品","ChatGPT Claude Gemini Grok Muse AI 入门 自主注册 环境自检 订阅 留学生 提供 ChatGPT、Claude、Gemini、Grok、Muse 等工具的入门与自助配置指引。请在平台支持的地区通过官方渠道使用。 数字服务 多地区"],
-  ["product-item-11y31ql.html","测试","产品","测试 测试商品 工具 多地区"],
+  ["guide-why-avoid-mainland-china-phones","为什么不能买大陆版本的手机","指南","大陆版 国行 国际版 手机 iPhone 苹果 eSIM FaceTime iCloud 云上贵州 Apple 智能 Pixel 谷歌 安卓 vivo OPPO 小米 澎湃 OS 华为 鸿蒙 EMUI 国家反诈中心 隐私 审查 国际版 iPhone、Google 安卓、大陆定制安卓与鸿蒙有什么实质差别？按机型核对 eSIM、FaceTime 和 iCloud，并追查反诈和信息管控的公开证据。 Codex by OpenAI 手机 iPhone 安卓 隐私"],
+  ["guide-claude-fable-5-2-and-gpt-6-2-astra","Claude Fable 5.2 与 GPT‑6.2 Astra，复杂任务怎么选？","指南","Claude Fable 5.2 GPT-6.2 Astra Anthropic OpenAI Artificial Analysis 前沿模型 科学推理 3D 单任务成本 Fable 5.2 的综合分更高，Astra 在交互式 3D 和任务成本上更有优势。把得分、推理档位和交付时间放在一起看。 Codex by OpenAI 人工智能 模型评测 Claude GPT"],
+  ["guide-claude-opus-5-5-and-gpt-6-2-sol","Claude Opus 5.5 与 GPT‑6.2 Sol，日常 AI 工作怎么选？","指南","Claude Opus 5.5 GPT-6.2 Sol Anthropic OpenAI Artificial Analysis 代码 知识工作 API 价格 Opus 5.5 在综合分与专业交付上有优势，Sol 的单任务成本更低。用真实任务判断什么值得交给更强的模型。 Codex by OpenAI 人工智能 模型评测 Claude GPT"],
+  ["guide-gemini-4-neon","Google Gemini 4 Neon 发布，世界前沿 AI 实力大洗牌","指南","Google Gemini 4 Neon Artificial Analysis AI 排行 榜单 Intelligence Index GPT-6.2 Astra Claude Fable 5.2 Gemini 4 Neon 在 Artificial Analysis 最新榜单上追平 GPT-6.2 Astra 的 62 分。Claude Fable 5.2 仍以 65 分领先，但做完一道题的成本差距更大。 Codex by OpenAI 人工智能 Gemini 模型评测"],
+  ["guide-0","为什么需要一个海外号码","指南","+86 海外手机号 美国号码 英国号码 国际短信 验证码 SIM eSIM giffgaff Ultra Mobile 当一个表单只认当地号码，或者一条验证码迟迟不到，一张提前准备好的第二张卡，可以让你少错过一次机会。 Codex by OpenAI 海外号码 SIM 卡 国际生活"],
+  ["guide-1","收到SIM卡后如何开始","指南","收到 SIM 卡 激活 开卡 安装 eSIM 二维码 giffgaff Ultra Mobile 短信 漫游 保号 从辨认规格、安装到收发测试，按顺序把新号码准备好。适用于本站的英国 giffgaff 和美国 Ultra Mobile 电话卡。 Codex by OpenAI SIM 卡 开卡激活 使用指南"],
+  ["guide-why-email-matters-more-than-a-phone-number","为什么邮箱比手机号重要","指南","电子邮件 手机号 国际邮箱 Gmail 登录 找回账户 保号 Wi-Fi Calling 两步验证 换手机、换运营商、换一个国家生活，常用邮箱都可以继续用。把它当成长期的账户入口，再让手机号负责当地联系。 Codex by OpenAI 电子邮箱 账号安全 国际生活"],
+  ["guide-ai-that-reaches-out-first","能主动找你的AI，不需要你先下达指令","指南","主动 AI 个人智能体 Grokbot Grok Bot Meta Muse OpenAI Dots Dot Claude Duet Anthropic 小豆 DouOS 从定时汇报到主动跟进，了解 Grok Bot、Muse、ChatGPT 的 dot、Claude Duet 和小豆分别擅长什么。 Codex by OpenAI 人工智能 个人智能体 主动式 AI"],
+  ["product-0","美国 Ultra Mobile 电话卡","产品","Ultra Mobile SIM eSIM 美国 电话卡 手机卡 包激活 待补货 需要一个美国号码用于日常联系或低频收发短信？实体 SIM 和 eSIM 两种规格均包含激活服务。 通信 美国"],
+  ["product-1","英国 giffgaff 电话卡","产品","giffgaff SIM eSIM 英国 电话卡 手机卡 未激活 包激活 需要英国号码，可以选择自行激活的实体卡，或选含激活服务的实体卡和 eSIM。 通信 英国"],
+  ["product-2","Apple 账号设置指南","产品","苹果 Apple ID Apple 账户 注册教学 注册协助 安全设置 了解 Apple 账号的创建和安全设置。可查看自主注册教程，也可了解注册流程答疑。 账户 多地区"],
+  ["product-google-account","Google 账号设置指南","产品","谷歌 Google 账户 注册教学 注册协助 恢复邮箱 了解 Google 账号的创建、验证和恢复设置。可查看自主注册教程，也可了解注册流程答疑。 账户 多地区"],
+  ["product-ai-account","AI 工具入门服务","产品","ChatGPT Claude Gemini Grok Muse AI 入门 自主注册 环境自检 订阅 留学生 提供 ChatGPT、Claude、Gemini、Grok、Muse 等工具的入门与自助配置指引。请在平台支持的地区通过官方渠道使用。 数字服务 多地区"],
+  ["product-item-11y31ql","测试","产品","测试 测试商品 工具 多地区"],
   // END ADMIN: search
-  ["favorite-products.html", "商品收藏", "产品", "我的收藏 收藏商品"],
-  ["favorite-articles.html", "收藏夹", "研究", "我的收藏 收藏文章"],
-  ["terms.html", "服务条款", "关于", "购买 开通 售后"],
-  ["privacy.html", "隐私政策", "关于", "邮箱 会话存储 搜索"],
-  ["statement.html", "声明", "关于", "地区 价格 官方"]
+  ["favorite-products", "商品收藏", "产品", "我的收藏 收藏商品"],
+  ["favorite-articles", "收藏夹", "研究", "我的收藏 收藏文章"],
+  ["terms", "服务条款", "关于", "购买 开通 售后"],
+  ["privacy", "隐私政策", "关于", "邮箱 会话存储 搜索"],
+  ["statement", "声明", "关于", "地区 价格 官方"]
 ];
 const searchDialog = document.createElement("dialog");
 searchDialog.id = "site-search";
@@ -358,7 +358,7 @@ searchDialog.innerHTML = `
     <div class="search-tags">
       <button type="button" data-search-term="SIM">SIM 卡</button>
       <button type="button" data-search-term="Apple">Apple 账户</button>
-      <button type="button" data-search-term="云服务器">云服务器</button>
+      <button type="button" data-search-term="eSIM">eSIM</button>
     </div>
   </div>
   <div class="search-results"></div>
@@ -459,7 +459,7 @@ if (loginDialog) {
     (input?.getClientRects().length ? input : closeLogin).focus();
   }
   document.addEventListener("click", event => {
-    const trigger = event.target.closest('a[href="index.html#login"]');
+    const trigger = event.target.closest('a[href="./#login"]');
     if (!trigger || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     openLogin(trigger);

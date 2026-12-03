@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
 assert(/^\d+\.\d+\.\d+$/.test(version), 'VERSION must be semantic x.y.z');
 if (process.env.GITHUB_REF_TYPE === 'tag') assert.equal(process.env.GITHUB_REF_NAME, 'v' + version, 'Tag must match VERSION');
-for (const file of ['site.js', 'favorites.js', 'media.js', 'product.js', 'shop.js', 'cart.js', 'checkout.js', 'checkout-fees.js', 'address.js', 'account-orders.js', 'catalog.js', 'auth.js', 'auth-config.js', 'clock.js', 'donate.js', 'order.js', 'order-client.js', 'payment.js', 'payment-config.js', 'orders/api.js', 'orders/session.js', 'functions/api/orders/[[route]].js', 'tools/admin/public/app.js', 'tests/auth-browser.cjs']) {
+for (const file of ['site.js', 'favorites.js', 'media.js', 'product.js', 'shop.js', 'cart.js', 'checkout.js', 'checkout-fees.js', 'commerce.js', 'address.js', 'account-orders.js', 'catalog.js', 'auth.js', 'auth-config.js', 'clock.js', 'donate.js', 'order.js', 'order-client.js', 'payment.js', 'payment-config.js', 'orders/api.js', 'orders/session.js', 'functions/api/orders/[[route]].js', 'tools/admin/images.mjs', 'tools/admin/public/app.js', 'tests/auth-browser.cjs']) {
   execFileSync(process.execPath, ['--check', path.join(root, file)]);
 }
 const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
@@ -44,13 +44,17 @@ function checkReference(file, reference) {
   const target = reference.split(/[?#]/)[0];
   if (!target) return;
   const decoded = decodeURIComponent(target);
-  const resolved = decoded.startsWith('/') ? path.resolve(root, '.' + decoded) : path.resolve(path.dirname(path.join(root, file)), decoded);
+  let resolved = decoded.startsWith('/') ? path.resolve(root, '.' + decoded) : path.resolve(path.dirname(path.join(root, file)), decoded);
   assert(resolved === root || resolved.startsWith(root + path.sep), `Reference outside site: ${file} → ${target}`);
+  if (!path.extname(resolved) && !fs.existsSync(resolved)) resolved += '.html';
   assert(fs.existsSync(resolved), `Missing resource: ${file} → ${target}`);
 }
 for (const file of pages) {
   const html = fs.readFileSync(path.join(root, file), 'utf8');
   for (const match of html.matchAll(/\b(?:src|href)="([^"]*)"/g)) checkReference(file, match[1]);
+  for (const [, srcset] of html.matchAll(/\bsrcset="([^"]*)"/g)) {
+    for (const candidate of srcset.split(',')) checkReference(file, candidate.trim().split(/\s+/)[0]);
+  }
   const head = html.slice(0, html.indexOf('</head>'));
   const canonicals = Array.from(head.matchAll(/<link rel="canonical" href="([^"]+)">/g), match => match[1]);
   const noindex = Array.from(head.matchAll(/<meta name="robots" content="noindex">/g));
@@ -64,7 +68,7 @@ for (const file of pages) {
   }
   if (html.includes('src="site.js"') || file === '404.html') {
     assert(html.includes('href="assets/brand.css"'), `Missing shared branding stylesheet: ${file}`);
-    assert(html.includes(`<a class="brand" href="index.html">${brandParts}</a>`), `Wrong header branding: ${file}`);
+    assert(html.includes(`<a class="brand" href="./">${brandParts}</a>`), `Wrong header branding: ${file}`);
   }
   if (!html.includes('src="site.js"')) continue;
   fullPages++;

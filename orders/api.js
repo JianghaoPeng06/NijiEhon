@@ -5,6 +5,13 @@ const hex64 = /^[a-f0-9]{64}$/i;
 const orderNumber = /^NJ-\d{8}-[0-9A-F]{16}$/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const addressFields = { recipient: 100, phone: 40, country: 80, region: 80, city: 80, postal: 24, street: 200 };
+const browserEvents = new Set(['product_view', 'add_to_cart', 'checkout_start']);
+const orderRoutes = new Set(['', 'proof', 'lookup', 'cancel', 'mine', 'shipping', 'status', 'admin']);
+
+function incrementCommerceCount(db, event) {
+  return db.prepare(`INSERT INTO commerce_counts (day, event, count) VALUES (date('now', '+8 hours'), ?, 1)
+    ON CONFLICT(day, event) DO UPDATE SET count = count + 1`).bind(event).run();
+}
 
 function response(payload, status = 200) {
   return Response.json(payload, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -69,7 +76,7 @@ function customerOrder(row) {
   return { ...publicOrder(row), email: row.email, shipping: row.shipping };
 }
 
-async function readBody(request) {
+async function readBody(request, limit = 32000) {
   const reader = request.body?.getReader();
   requireValue(reader, '请求缺少数据。');
   const decoder = new TextDecoder();
@@ -78,7 +85,7 @@ async function readBody(request) {
     const { done, value } = await reader.read();
     if (done) break;
     body += decoder.decode(value, { stream: true });
-    if (body.length > 32000) {
+    if (body.length > limit) {
       await reader.cancel();
       throw new OrderError(413, '提交的数据太大。');
     }
@@ -106,13 +113,43 @@ function formatShipping(address) {
     address.street, address.phone].join('\n');
 }
 
-export async function ordersApi(request, { db, getCatalog, getFees, getUser, adminToken, localAdmin = false, preview = false }) {
+export async function ordersApi(request, options) {
+  const url = new URL(request.url);
+  const route = url.pathname.replace(/^\/(?:preview\/)?api\/orders\/?/, '');
+  const result = await handleOrders(request, url, route, options);
+  if (result.status >= 500 && orderRoutes.has(route)) {
+    const { db, preview } = options;
+    if (!preview) console.error(JSON.stringify({ event: 'order_api_error', route: route || 'create', status: result.status }));
+    try { if (db) await incrementCommerceCount(db, 'order_api_error'); }
+    catch { /* The application log still records failures when D1 is unavailable. */ }
+  }
+  return result;
+}
+
+async function handleOrders(request, url, route, { db, getCatalog, getFees, getUser, adminToken, localAdmin = false, preview = false }) {
   try {
-    const url = new URL(request.url);
-    const route = url.pathname.replace(/^\/(?:preview\/)?api\/orders\/?/, '');
-    const admin = route === 'admin' || route === 'status';
+    const admin = route === 'admin' || route === 'status' || route === 'monitor';
     if (admin) requireValue(localAdmin || await authorized(request, adminToken), '请使用已授权的订单后台。', 401);
     if (!db) return response({ error: '订单服务暂未启用，请联系本站。' }, 503);
+
+    if (route === 'events' && request.method === 'POST') {
+      requireValue(request.headers.get('Origin') === url.origin, '请从本站页面操作。', 403);
+      const event = await readBody(request, 128);
+      requireValue(browserEvents.has(event?.event) && Object.keys(event).length === 1, '无法识别此统计事件。');
+      await incrementCommerceCount(db, event.event);
+      return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+    }
+
+    if (route === 'monitor' && request.method === 'GET') {
+      const cutoff = new Date(Date.now() - 86400000).toISOString();
+      const [counters, queue] = await Promise.all([
+        db.prepare(`SELECT event, sum(count) AS count FROM commerce_counts WHERE day >= date('now', '+8 hours', '-6 days')
+          GROUP BY event`).all(),
+        db.prepare(`SELECT count(*) AS pending, count(CASE WHEN updated_at <= ? THEN 1 END) AS overdue,
+          min(updated_at) AS oldest FROM orders WHERE status = 'pending_review' AND cancelled_at IS NULL`).bind(cutoff).first()
+      ]);
+      return response({ counts: Object.fromEntries(counters.results.map(row => [row.event, row.count])), queue });
+    }
     const findByKey = key => db.prepare('SELECT * FROM orders WHERE checkout_key = ?').bind(key).first();
 
     if (route === 'admin' && request.method === 'GET') {

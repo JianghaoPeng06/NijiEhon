@@ -19,7 +19,7 @@
   const settingsButton = $('#account-settings');
   const profileForm = $('#profile-settings-form');
   const nickname = $('#account-nickname');
-  const footerLogin = $('footer a[href="index.html#login"]');
+  const footerLogin = $('footer a[href="./#login"]');
   const defaultAvatar = 'assets/default-avatar.png';
   const loginViews = {
     password: { title: '登录 NIJIEHON', hint: '使用邮箱和密码登录', submit: '登录' },
@@ -33,11 +33,11 @@
   let authRevision = 0;
   const loginParams = new URLSearchParams(location.search);
   const afterLogin = form && loginParams.get('next') === 'checkout'
-    ? new URL('cart.html#checkout-title', document.baseURI)
+    ? new URL('cart#checkout-title', document.baseURI)
     : form && loginParams.get('next') === 'orders'
-      ? new URL('account.html#account-orders', document.baseURI)
-      : form && loginParams.get('next') === 'donate' ? new URL('donate.html', document.baseURI) : null;
-  if (afterLogin && /^NJ-\d{8}-[0-9A-F]{16}$/.test(loginParams.get('order') || '') && afterLogin.pathname.endsWith('/cart.html')) {
+      ? new URL('account#account-orders', document.baseURI)
+      : form && loginParams.get('next') === 'donate' ? new URL('donate', document.baseURI) : null;
+  if (afterLogin && /^NJ-\d{8}-[0-9A-F]{16}$/.test(loginParams.get('order') || '') && afterLogin.pathname.endsWith('/cart')) {
     afterLogin.searchParams.set('order', loginParams.get('order'));
   }
 
@@ -162,7 +162,7 @@
     }
     const name = user ? (user.user_metadata?.nickname || user.user_metadata?.full_name || user.email?.split('@')[0] || '我的账户') : '访客';
     const member = !!user && !resetting;
-    const href = member ? 'account.html' : 'index.html#login';
+    const href = member ? 'account' : './#login';
     for (const link of [...document.querySelectorAll('header .login, header .nav-login'), footerLogin]) {
       if (!link) continue;
       link.textContent = member ? '个人中心' : '登录';
@@ -369,7 +369,7 @@
     const triggers = document.querySelectorAll(`[aria-controls="${dialog.id}"]`);
     triggers.forEach(trigger => trigger.addEventListener('click', () => {
       if (dialog.open) return;
-      if (dialog === settings && !user) { location.href = 'index.html#login'; return; }
+      if (dialog === settings && !user) { location.href = './#login'; return; }
       if (dialog === settings) openSettings();
       else dialog.showModal();
       trigger.setAttribute('aria-expanded', 'true');

@@ -141,7 +141,7 @@ const articleDetails = `
 const posterFields = `
   <label>图片描述<input name="alt" maxlength="180" required></label>
   <label>垂直裁切位置<select name="position"><option value="top">靠上</option><option value="center">居中</option><option value="bottom">靠下</option></select></label>
-  <p class="hint">首页统一以 16:9 显示。用裁切位置保留照片的主体。</p>`;
+  <p class="hint">首页使用原图，按 16:9 裁切显示。可调节垂直位置保留照片主体。</p>`;
 
 function inputOptions(id, values) {
   get(id).replaceChildren(...[...new Set(values.filter(Boolean))].map(value => {
@@ -156,20 +156,33 @@ function localDate(date) {
   return new Date(instant.getTime() - instant.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
-function useImage(field, imageSource, setImage, objectPosition) {
+function useImage(field, imageSource, setImage, { role, position }) {
   const input = field.querySelector('.upload input');
   const image = field.querySelector('.image-shot img');
   const placeholder = image.nextElementSibling;
   const remove = field.querySelector('.remove-image');
   const info = field.querySelector('.upload-status');
-  remove.hidden = Boolean(objectPosition);
+  const fullSize = document.createElement('a');
+  fullSize.className = 'button secondary';
+  fullSize.textContent = '查看原图';
+  fullSize.target = '_blank';
+  fullSize.rel = 'noopener';
+  remove.before(fullSize);
+  info.setAttribute('role', 'status');
+  remove.hidden = Boolean(position);
+  let upload;
+  const size = bytes => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
   function redrawImage() {
     const source = imageSource();
     image.hidden = !source;
     placeholder.hidden = Boolean(source);
-    if (source) image.src = `/preview/${source}`;
+    fullSize.hidden = !source;
+    if (source) fullSize.href = `/preview/${source}`;
+    else fullSize.removeAttribute('href');
+    const card = role === 'cover' && upload?.image === source ? upload.display : null;
+    if (source) image.src = `/preview/${card?.path || source}`;
     else image.removeAttribute('src');
-    if (objectPosition) image.style.objectPosition = `center ${objectPosition()}`;
+    if (position) image.style.objectPosition = `center ${position()}`;
     remove.disabled = !source;
   }
   input.onchange = async () => {
@@ -178,13 +191,17 @@ function useImage(field, imageSource, setImage, objectPosition) {
     setBusy(true);
     try {
       if (file.size > 10 * 1024 * 1024) throw new Error('图片须小于或等于 10 MB。');
+      info.textContent = '正在处理图片…';
       const bitmap = await createImageBitmap(file);
-      info.textContent = `${bitmap.width} × ${bitmap.height} 像素`;
       bitmap.close();
-      const { image } = await api('upload', { method: 'POST', body: file });
-      setImage(image);
+      upload = await api('upload?' + new URLSearchParams({ role }), { method: 'POST', body: file });
+      const { original, display } = upload;
+      const dimensions = `${original.width} × ${original.height} 像素`;
+      info.textContent = `原图 ${dimensions} · ${size(original.bytes)}${display ? ` ｜ 卡片 ${display.width} px · ${size(display.bytes)}` : ' · 已保留'}`;
+      setImage(upload.image);
       redrawImage();
     } catch (error) {
+      info.textContent = '';
       flash(error.message, true);
     } finally {
       input.value = '';
@@ -194,17 +211,18 @@ function useImage(field, imageSource, setImage, objectPosition) {
   remove.onclick = () => {
     if (busy) return;
     setImage('');
+    info.textContent = '';
     redrawImage();
   };
   return redrawImage;
 }
 
-function mountImage(container, label, getImage, setImage, position) {
+function mountImage(container, label, getImage, setImage, options) {
   const field = get('#image-field').content.firstElementChild.cloneNode(true);
   field.querySelector('legend').textContent = label;
   field.querySelector('[name=image]').remove();
   container.append(field);
-  return useImage(field, getImage, setImage, position);
+  return useImage(field, getImage, setImage, options);
 }
 
 function editProductImages(container, record, markDirty) {
@@ -236,7 +254,7 @@ function editProductImages(container, record, markDirty) {
           } else photo.image = source;
           refreshAdd();
           markDirty();
-        });
+        }, { role: 'product' });
       redraw();
       row.insertAdjacentHTML('beforeend', '<label>图片描述<input maxlength="180" placeholder="简要描述图片，供读屏使用"></label><div class="image-reorder"><button type="button" class="secondary">上移</button><button type="button" class="secondary">下移</button></div>');
       const description = row.querySelector('input[maxlength]');
@@ -337,7 +355,7 @@ function editBlocks(container, existing, markDirty) {
       const content = row.querySelector('.block-content');
       if (block.type === 'image' || block.type === 'cover') {
         if (block.type === 'image') {
-          const reveal = mountImage(content, '正文图片', () => block.image, image => { block.image = image; markDirty(); });
+          const reveal = mountImage(content, '正文图片', () => block.image, image => { block.image = image; markDirty(); }, { role: 'article' });
           reveal();
           content.insertAdjacentHTML('beforeend', '<label>图片描述<input data-key="alt" maxlength="180"></label>');
         }
@@ -466,6 +484,10 @@ function editorCard(title, contents) {
 }
 
 const orderStatuses = { awaiting_payment: '待付款', pending_review: '待核对', paid: '已付款 / 待交付', fulfilled: '已交付', cancelled: '已取消' };
+const commerceLabels = {
+  product_view: '商品浏览', add_to_cart: '加购', checkout_start: '开始结账',
+  order_created: '下单', payment_verified: '核账', order_fulfilled: '交付', order_api_error: '订单接口 5xx'
+};
 const orderMoney = cents => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'USD', currencyDisplay: 'code' }).format(cents / 100);
 
 function drawOrders() {
@@ -478,6 +500,11 @@ function drawOrders() {
       <label>搜索<input type="search" name="q" maxlength="254" placeholder="完整订单号、邮箱或 TxID"></label>
       <button class="secondary" type="submit">查询</button>
     </form>
+    <section class="panel order-monitor" aria-labelledby="order-monitor-title">
+      <h2 id="order-monitor-title">交易监控</h2>
+      <p class="hint" data-monitor-status role="status"></p>
+      <dl data-monitor-counts hidden></dl>
+    </section>
     <p class="hint" role="status" data-order-message></p>
     <div class="order-results"></div>
   </section>`;
@@ -485,6 +512,8 @@ function drawOrders() {
   const form = view.querySelector('form');
   const message = view.querySelector('[data-order-message]');
   const results = view.querySelector('.order-results');
+  const monitorStatus = view.querySelector('[data-monitor-status]');
+  const monitorCounts = view.querySelector('[data-monitor-counts]');
   let query = 0;
   let submitting = false;
   main.scrollTop = 0;
@@ -550,6 +579,7 @@ function drawOrders() {
     const params = new URLSearchParams({ mode, q: form.elements.q.value.trim() });
     message.textContent = '正在读取订单…';
     results.replaceChildren();
+    loadMonitor(mode, current);
     try {
       const { orders } = await api('orders/admin?' + params);
       if (!view.isConnected || current !== query) return;
@@ -561,6 +591,32 @@ function drawOrders() {
       message.textContent = orders.length ? `显示 ${orders.length} 笔订单` : '没有符合条件的订单。';
     } catch (error) {
       if (view.isConnected && current === query) message.textContent = error.message;
+    }
+  }
+
+  async function loadMonitor(mode, current) {
+    monitorStatus.textContent = '正在读取统计…';
+    monitorStatus.classList.remove('monitor-attention');
+    monitorCounts.hidden = true;
+    try {
+      const { counts, queue } = await api('orders/monitor?' + new URLSearchParams({ mode }));
+      if (!view.isConnected || current !== query) return;
+      const oldest = queue.oldest ? '，最早待核对凭证更新于 ' +
+        new Date(queue.oldest).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '（北京时间）' : '';
+      monitorStatus.textContent = `待核对 ${queue.pending} 笔，超过 24 小时 ${queue.overdue} 笔${oldest}。事件为最近 7 个北京时间自然日的次数。`;
+      monitorStatus.classList.toggle('monitor-attention', queue.overdue > 0 || counts.order_api_error > 0);
+      monitorCounts.replaceChildren(...Object.entries(commerceLabels).map(([event, label]) => {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const count = document.createElement('dd');
+        term.textContent = label;
+        count.textContent = String(counts[event] ?? 0);
+        row.append(term, count);
+        return row;
+      }));
+      monitorCounts.hidden = false;
+    } catch (error) {
+      if (view.isConnected && current === query) monitorStatus.textContent = error.message;
     }
   }
   form.onsubmit = event => { event.preventDefault(); load(); };
@@ -667,7 +723,7 @@ function draw() {
   };
   const redrawImage = (poster || article) ? mountImage(get('#image'), poster ? '海报图片' : '卡片封面（发布必填）',
     () => form.elements.image.value, image => { form.elements.image.value = image; markDirty(); },
-    poster ? () => form.elements.position.value : undefined) : null;
+    poster ? { role: 'poster', position: () => form.elements.position.value } : { role: 'cover' }) : null;
   if (poster) form.elements.position.onchange = redrawImage;
   if (record) {
     for (const [key, value] of Object.entries(record)) {

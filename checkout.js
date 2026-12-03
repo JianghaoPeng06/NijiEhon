@@ -3,6 +3,7 @@ import { paymentConfig } from './payment-config.js';
 import { observeOrderSession, orderRequest, orderStatusLabels } from './order-client.js';
 import { orderItemLabel } from './order.js';
 import { money } from './shop.js';
+import { recordCommerceEvent } from './commerce.js';
 
 const cacheKey = 'nijiehon.checkout-order.v3';
 const attemptKey = 'nijiehon.checkout-attempt';
@@ -38,7 +39,7 @@ export const requestedOrderId = () => {
 };
 
 function orderLink(id) {
-  return 'cart.html?' + new URLSearchParams({ order: id }) + '#checkout-title';
+  return 'cart?' + new URLSearchParams({ order: id }) + '#checkout-title';
 }
 
 export function mountCheckout(checkout, requestedId) {
@@ -74,7 +75,7 @@ export function mountCheckout(checkout, requestedId) {
   let pending = readStorage(attemptKey);
   let stored = readStorage(cacheKey);
   if (requestedId) {
-    loginLink.href = 'index.html?' + new URLSearchParams({ next: 'checkout', order: requestedId }) + '#login';
+    loginLink.href = './?' + new URLSearchParams({ next: 'checkout', order: requestedId }) + '#login';
     setText('#checkout-title', '订单详情');
   }
 
@@ -186,6 +187,11 @@ export function mountCheckout(checkout, requestedId) {
   }
 
   checkout.addEventListener('click', event => {
+    const start = event.target.closest('[data-checkout-start] a');
+    if (start && quote && !checkoutStarted && !requestedId && !event.defaultPrevented &&
+        !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+      recordCommerceEvent('checkout_start');
+    }
     const { stepNext, stepEdit } = event.target.dataset;
     if (stepNext || stepEdit) openStep(stepNext || stepEdit);
   });

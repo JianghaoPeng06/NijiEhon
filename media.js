@@ -46,7 +46,6 @@
       steps[0].disabled = index === 0;
       steps[1].disabled = index === slides.length - 1;
       status.textContent = `第 ${index + 1} 张，共 ${slides.length} 张图片`;
-      for (const image of images.slice(Math.max(0, index - 1), index + 2)) image.loading = 'eager';
       if (restoreFocus) slides[index].focus({ preventScroll: true });
       const dot = dots[index];
       const track = dot.parentElement;
@@ -92,7 +91,15 @@
   dialog.innerHTML = `
 <div class="lightbox-panel">
   <button class="icon-button lightbox-close" type="button" aria-label="关闭大图" autofocus>×</button>
-  <img alt="">
+  <div class="lightbox-viewport" role="region" aria-label="图片查看区域" aria-description="放大后可用方向键移动图片" tabindex="0">
+    <div class="lightbox-canvas"><img alt=""></div>
+  </div>
+  <div class="lightbox-zoom" role="group" aria-label="图片缩放">
+    <button class="icon-button" type="button" data-zoom="-1" aria-label="缩小">−</button>
+    <button class="pill" type="button" data-zoom="0">适应窗口</button>
+    <button class="icon-button" type="button" data-zoom="1" aria-label="放大">+</button>
+    <span role="status"></span>
+  </div>
   <div class="lightbox-steps">
     <button class="icon-button gallery-arrow" type="button" data-step="-1" aria-label="上一张图片"></button>
     <span aria-live="polite"></span>
@@ -101,16 +108,45 @@
 </div>`;
   document.body.append(dialog);
   const photo = dialog.querySelector('img');
+  const viewport = dialog.querySelector('.lightbox-viewport');
+  const zoomControls = dialog.querySelector('.lightbox-zoom');
+  const magnifications = [1, 1.5, 2, 3, 4];
   const steps = dialog.querySelector('.lightbox-steps');
   const previous = steps.querySelector('[data-step="-1"]');
   const next = steps.querySelector('[data-step="1"]');
-  let slides, index, gallery;
+  let slides, index, gallery, opener;
+  let zoom = 0;
+
+  function sizePhoto(center = { x: .5, y: .5 }) {
+    if (!photo.naturalWidth || !viewport.clientWidth || !viewport.clientHeight) return;
+    const fit = Math.min(1, viewport.clientWidth / photo.naturalWidth, viewport.clientHeight / photo.naturalHeight);
+    const scale = fit * magnifications[zoom];
+    viewport.style.setProperty('--photo-width', Math.floor(photo.naturalWidth * scale) + 'px');
+    viewport.style.setProperty('--photo-height', Math.floor(photo.naturalHeight * scale) + 'px');
+    viewport.scrollTo(center.x * viewport.scrollWidth - viewport.clientWidth / 2,
+      center.y * viewport.scrollHeight - viewport.clientHeight / 2);
+  }
+
+  function setZoom(level, keepCenter) {
+    const center = keepCenter ? {
+      x: (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth,
+      y: (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight
+    } : undefined;
+    zoom = Math.min(magnifications.length - 1, Math.max(0, level));
+    zoomControls.querySelector('[data-zoom="-1"]').setAttribute('aria-disabled', String(zoom === 0));
+    zoomControls.querySelector('[data-zoom="1"]').setAttribute('aria-disabled', String(zoom === magnifications.length - 1));
+    zoomControls.querySelector('[role="status"]').textContent = Math.round(magnifications[zoom] * 100) + '%';
+    sizePhoto(center);
+  }
+  photo.addEventListener('load', () => sizePhoto());
+  new ResizeObserver(() => sizePhoto()).observe(viewport);
 
   function show(position) {
     index = Math.min(slides.length - 1, Math.max(0, position));
     const link = slides[index];
     photo.src = link.href;
     photo.alt = link.querySelector('img')?.alt || '';
+    setZoom(0);
     previous.disabled = index === 0;
     next.disabled = index === slides.length - 1;
     steps.querySelector('span').textContent = `${index + 1} / ${slides.length}`;
@@ -121,6 +157,7 @@
     const link = event.target.closest('[data-image-zoom]');
     if (!link || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || dialog.open) return;
     event.preventDefault();
+    opener = link;
     gallery = galleries.get(link.closest('[data-gallery]'));
     slides = gallery?.slides || [link];
     steps.hidden = slides.length < 2;
@@ -152,15 +189,28 @@
     if (event.target === dialog) dialog.close();
     const step = event.target.closest('[data-step]');
     if (step) show(index + Number(step.dataset.step));
+    const control = event.target.closest('[data-zoom]');
+    if (control) {
+      const direction = Number(control.dataset.zoom);
+      setZoom(direction ? zoom + direction : 0, Boolean(direction));
+    }
   });
   dialog.addEventListener('keydown', event => {
+    if (event.key === '+' || event.key === '-' || event.key === '0') {
+      event.preventDefault();
+      setZoom(event.key === '0' ? 0 : zoom + (event.key === '+' ? 1 : -1), event.key !== '0');
+      return;
+    }
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (zoom && event.target === viewport) return;
+    if (slides.length < 2) return;
     event.preventDefault();
     show(index + (event.key === 'ArrowLeft' ? -1 : 1));
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     photo.removeAttribute('src');
-    slides[index].focus();
+    const visibleSlide = slides[index];
+    (visibleSlide.hidden ? opener : visibleSlide).focus({ preventScroll: true });
   });
 })();

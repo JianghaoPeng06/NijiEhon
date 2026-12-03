@@ -3,7 +3,7 @@ import { observeOrderSession, orderRequest } from './order-client.js';
 const editor = document.querySelector('[data-address-editor]');
 const prefix = 'nijiehon.shipping-address.v1.';
 editor.innerHTML = `
-<p data-address-guest class="shop-hint" hidden>登录后即可管理收货地址。<a class="shop-link" href="index.html#login">前往登录</a></p>
+<p data-address-guest class="shop-hint" hidden>登录后即可管理收货地址。<a class="shop-link" href="./#login">前往登录</a></p>
 <div data-address-member hidden>
 <p class="shop-hint" data-address-contact>订单联系邮箱 <strong data-address-email></strong></p>
 <div data-address-saved hidden>
