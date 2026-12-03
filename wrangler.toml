@@ -1,0 +1,8 @@
+name = "nijiehon"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-27"
+
+[[env.production.d1_databases]]
+binding = "ORDERS_DB"
+database_name = "nijiehon-orders"
+database_id = "4682eac8-88bf-43cd-b8e1-db39e87ad1f2"

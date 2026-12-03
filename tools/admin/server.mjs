@@ -1,10 +1,12 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collections, compareArticles, detail, imagePath, normalizePoster, normalizeRecord, pageRedirects, recordImages, render, snapshot, verifyArticleCover } from './content.mjs';
+import { collections, compareArticles, detail, imagePath, normalizeCheckoutFees, normalizePoster, normalizeRecord, pageRedirects, recordImages, render, snapshot, verifyArticleCover, webCatalog } from './content.mjs';
+import { ordersApi } from '../../orders/api.js';
 import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route } from './public/slug.js';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
@@ -22,9 +24,31 @@ const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin
 const publicPath = /^(?:[a-z0-9-]+\.(?:html|css|js)|assets\/(?:[a-z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|webp|woff2))$/;
 const retiredPath = /^(?:product|guide)-[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
 const deleteEndpoints = new Map([['/api/delete-product', 'products'], ['/api/delete-article', 'articles']]);
+const adminTokenFile = path.join(local, 'order-admin-token');
+let previewOrders;
+
+function previewOrderDatabase() {
+  if (previewOrders) return previewOrders;
+  mkdirSync(local, { recursive: true });
+  const sqlite = new DatabaseSync(path.join(local, 'preview-orders.sqlite'));
+  sqlite.exec(readSite('orders/schema.sql'));
+  previewOrders = {
+    prepare(sql) {
+      const statement = sqlite.prepare(sql);
+      const bind = (...values) => ({
+        first: () => statement.get(...values),
+        all: () => ({ results: statement.all(...values) }),
+        run: () => ({ meta: { changes: statement.run(...values).changes } })
+      });
+      return { ...bind(), bind };
+    }
+  };
+  return previewOrders;
+}
 
 function normalizeData(data) {
   data.poster = normalizePoster(data.poster);
+  data.checkoutFees = normalizeCheckoutFees(data.checkoutFees);
   data.products = data.products.map(item => normalizeRecord('products', item));
   data.articles = data.articles.map(item => {
     const article = normalizeRecord('articles', item);
@@ -167,7 +191,7 @@ function preview(response, url, file) {
   if (/^[a-z0-9-]+$/.test(file)) file += '.html';
   const isSitemap = file === 'sitemap.xml';
   if (file === '404.html' || (!isSitemap && !publicPath.test(file))) return previewNotFound(response);
-  if (!isSitemap && !file.endsWith('.html') && !['site.js', 'catalog.js'].includes(file)) return staticFile(response, imagePath.test(file) ? asset(file) : path.join(root, file));
+  if (!isSitemap && !file.endsWith('.html') && !['site.js', 'catalog.js', 'checkout-fees.js'].includes(file)) return staticFile(response, imagePath.test(file) ? asset(file) : path.join(root, file));
   const saved = state();
   const data = snapshot(saved.data, published().data);
   if (url.searchParams.has('draft') && retiredPath.test(file)) {
@@ -192,6 +216,36 @@ async function handle(request, response) {
   if (request.headers.host !== `127.0.0.1:${port}`) return sendJson(response, 403, { error: '请使用后台打印的本机地址。' });
   const url = new URL(request.url, origin);
   const endpoint = url.pathname;
+  if (['/preview/api/orders', '/preview/api/orders/proof', '/preview/api/orders/lookup', '/api/orders/admin', '/api/orders/status'].includes(endpoint)) {
+    const localAdmin = !endpoint.startsWith('/preview/');
+    if (request.method !== 'GET' && request.headers.origin !== origin) {
+      return sendJson(response, 403, { error: '请从本站页面操作。' });
+    }
+    const body = request.method === 'POST' ? await readBody(request, 32000) : undefined;
+    let result;
+    if (localAdmin && url.searchParams.get('mode') === 'production') {
+      const token = process.env.NIJIEHON_ORDER_ADMIN_TOKEN || (existsSync(adminTokenFile) ? readFileSync(adminTokenFile, 'utf8').trim() : '');
+      if (!token) return sendJson(response, 503, { error: '正式站管理密钥尚未配置。请先完成订单服务部署。' });
+      const target = new URL(endpoint, 'https://nijiehon.com');
+      if (url.searchParams.has('q')) target.searchParams.set('q', url.searchParams.get('q'));
+      try {
+        result = await fetch(target, { method: request.method, body, redirect: 'error',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000) });
+      } catch {
+        return sendJson(response, 502, { error: '无法连接正式站订单服务。' });
+      }
+      if (!result.headers.get('Content-Type')?.includes('application/json')) {
+        return sendJson(response, 502, { error: '正式站订单服务尚未部署。' });
+      }
+    } else {
+      const getSnapshot = () => snapshot(state().data, published().data);
+      result = await ordersApi(new Request(url, { method: request.method, body, headers: request.headers }), {
+        db: previewOrderDatabase(), localAdmin, preview: true,
+        getCatalog: () => webCatalog(getSnapshot().products), getFees: () => getSnapshot().checkoutFees
+      });
+    }
+    return send(response, result.status, 'application/json; charset=utf-8', await result.text());
+  }
   if (request.method === 'GET') {
     if (adminFiles.has(endpoint)) return staticFile(response, path.join(admin, 'public', adminFiles.get(endpoint)));
     if (endpoint === '/api/health') return sendJson(response, 200, { service: 'nijiehon-admin', workspace: root });
@@ -238,6 +292,8 @@ async function handle(request, response) {
     if (payload.collection === 'poster') {
       saved.data.poster = normalizePoster(payload.values);
       verifyImage(saved.data.poster.image);
+    } else if (payload.collection === 'checkoutFees') {
+      saved.data.checkoutFees = normalizeCheckoutFees(payload.values);
     } else {
       if (!collections.includes(payload.collection)) throw new Error('无法识别内容类型。');
       const collection = payload.collection;

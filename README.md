@@ -45,12 +45,26 @@ Windows 双击 [打开后台.cmd](tools/admin/打开后台.cmd) 或桌面上的 
 
 - index.html 按画稿展示访客首页、邮箱卡片、大阪站横幅、产品、研究和声明。访客显示登录卡片，登录后切换成欢迎卡片和个人中心入口，退出后恢复。
 - research.html 展示精选与文章列表，guide-*.html 是正文。
-- products.html 支持地区和类别组合筛选。product-*.html 提供规格与数量选择、商品小计和加入购物车。cart.html 支持勾选商品、编辑规格与数量、移除、核对收货信息和参考合计。下单及付款暂未开放。
+- products.html 支持地区和类别组合筛选。product-*.html 提供规格与数量选择、商品小计和加入购物车。cart.html 汇总订单，计算税费、运费与应付总额，并提供同页付款及邮件登记。
 - 购物车保存在当前浏览器。登录后可在个人中心或实体商品结算区保存一份收货地址，地址按账号保存在当前浏览器。
 - terms.html、privacy.html、statement.html 分别为服务条款、隐私政策、声明的独立文章页。about.html 的旧锚点跳转到相应文章。
-- 顶栏和页脚联系区统一提供带图标及外链箭头的 X（https://x.com/JianghaoPeng）、Telegram（https://t.me/NijiEhon）、邮箱（mailto:pengjasper@icloud.com）；捐赠仍进入站内页面。contact.html 兼容旧链接，打开首页联系菜单。
+- 顶栏和页脚联系区提供 X、Telegram、邮箱和站内「赞赏支持」入口。contact.html 兼容旧链接，打开首页联系菜单。
 - 顶栏搜索在当前页打开横向居中的圆角浮层，支持即时筛选、方向键选择、Esc 关闭和 Ctrl/Cmd+K。search.html 兼容旧链接并转到首页搜索浮层。account.html 根据真实会话展示名称、邮箱、头像与退出按钮，访客显示登录提示。
-- donate.html 提供预设及自定义金额。实际收款和订单服务尚未接入；不会把占位订单当成真实业务数据。
+- donate.html（线上 /donate）用于独立的自愿赞赏。购物车先保存订单，再按所选 USDT 网络显示付款信息，顾客可在同页提交 TxID。订单由站点维护者人工核账和交付。
+
+## 订单与赞赏收款配置
+
+- 在 [payment-config.js](payment-config.js) 中管理 USDT 收款网络、对应地址和二维码路径。当前收款网络是 TRON（TRC20）与 Ethereum（ERC20），QR 图片放在 `assets/pay/`，已与配置地址逐一核对。微信与支付宝显示「敬请期待」。
+- 在后台「税费与运费」设置统一税率及实体订单的固定运费。默认显示「0% · 限时免费」与「Free」，纯线上交付不计运费。保存后可本地预览，生成网站时写入购物车。
+- 核账以订单保存的应付总额与 Bybit 实际入账记录为准。后台可按订单号、交付邮箱或 TxID 查单。
+
+### 开通正式站订单
+
+1. 在 Cloudflare D1 创建订单库，在该库运行 [订单表结构](orders/schema.sql)，并在 Pages 项目的 Production 环境绑定为 `ORDERS_DB`。
+2. 在同一环境添加加密变量 `ORDER_ADMIN_TOKEN`，使用随机生成的至少 32 个字符。给本地后台提供相同值，可设置环境变量 `NIJIEHON_ORDER_ADMIN_TOKEN`，也可将值单独存到 Git 忽略的 `tools/admin/.local/order-admin-token`。顾客页面与公开仓库均无需该密钥。
+3. 按 GitHub Desktop 发布流程生成、提交并推送。Cloudflare Pages 会同时构建静态页面与根目录 `functions/` 下的订单接口。发布后，在本地后台「用户与订单」切换到「正式站订单」进行核对。
+
+本地预览使用 `tools/admin/.local/preview-orders.sqlite`。预览订单只用于测试，付款区可显示网络和金额、提交模拟 TxID，其数据源与正式站独立。
 
 ## 维护
 
@@ -66,7 +80,7 @@ style.css 控制全站布局、响应式和减弱动画模式。site.js 处理�
 
 顶栏与个人中心使用真实头像图片，访客使用 `assets/default-avatar.png`（透明背景）。个人中心标题右侧的齿轮提供修改昵称、修改头像、设置或修改密码和退出登录。访客点击齿轮会进入邮箱登录入口。点击圆形头像可打开修改头像窗口，访客可预览默认头像。窗口支持 Esc、关闭按钮或点击遮罩关闭。登录后可更换头像，支持不超过 5 MB 的 PNG、JPEG、WebP，最长边缩放到 256px 后以保留透明通道的 PNG 上传至 Supabase 私有 avatars 桶。每个账号只有自己的 `<user-id>/avatar.png`；退出后清除页面显示，服务器头像保留，支持再次登录及跨设备读取。未上传自定义头像时使用默认图。
 
-页眉和页脚的「研究」包含「探索研究」和「收藏夹」，「产品」包含「浏览产品」「购物车」和「商品收藏」。首页和个人中心均可打开两类收藏，收藏保存在当前浏览器。「关于」列出三篇独立文章，「联系」列出联系渠道和捐赠页。个人中心是 account.html，登录入口连接首页邮箱登录卡片。首页保留研究文章内容，搜索使用悬浮窗口。内页面包屑标明层级，研究文章直接连接对应产品。首屏和弹窗使用轻量入场，按钮按下时改变背景色。系统启用减少动态效果时使用静态布局。
+页眉和页脚的「研究」包含「探索研究」和「收藏夹」，「产品」包含「浏览产品」「购物车」和「商品收藏」。首页和个人中心均可打开两类收藏，收藏保存在当前浏览器。「关于」列出三篇独立文章，「联系」列出联系渠道和「赞赏支持」。个人中心是 account.html，登录入口连接首页邮箱登录卡片。首页保留研究文章内容，搜索使用悬浮窗口。内页面包屑标明层级，研究文章直接连接对应产品。首屏和弹窗使用轻量入场，按钮按下时改变背景色。系统启用减少动态效果时使用静态布局。
 
 ## 邮箱登录与头像
 
@@ -147,7 +161,7 @@ node scripts/build.cjs
 
 ### 搜索收录与域名入口
 
-- 发布后确认 `/robots.txt` 是纯文本、`/sitemap.xml` 是 XML、随机不存在的网址返回 HTTP 404。已公开的产品和研究文章由内容后台生成摘要、canonical 和站点地图。个人中心、购物车、收藏、兼容入口、撤下内容和仅预览金额的捐赠页使用 `noindex`，爬虫仍可读取这项指令。
+- 发布后确认 `/robots.txt` 是纯文本、`/sitemap.xml` 是 XML、随机不存在的网址返回 HTTP 404。已公开的产品和研究文章由内容后台生成摘要、canonical 和站点地图。个人中心、购物车、收藏、兼容入口、撤下内容和赞赏页使用 `noindex`，爬虫仍可读取这项指令。
 - 在 Cloudflare 账户的 **Bulk Redirects** 中，为 `www.nijiehon.com/` 和 `nijiehon.pages.dev/` 分别添加目标为 `https://nijiehon.com/` 的 301，启用 **Preserve query string**、**Subpath matching** 和 **Preserve path suffix**。仅匹配这两个生产主机名，以保留独立的 Pages 预览域名。上线后用带查询参数的内页地址验证。 [Cloudflare Pages 域名跳转指南](https://developers.cloudflare.com/pages/how-to/redirect-to-custom-domain/)
 - 在免费 Google Search Console 中验证 `nijiehon.com` 的网域资源，按控制台提供的值在 Cloudflare 添加 DNS TXT 验证记录。提交 `https://nijiehon.com/sitemap.xml`，然后用「网址检查」确认首页及代表性的产品、文章页面可抓取，并查看收录状态。 [Google Search Console 指南](https://developers.google.com/search/docs/monitor-debug/search-console-start)
 

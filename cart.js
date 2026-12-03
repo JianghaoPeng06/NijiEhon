@@ -1,5 +1,7 @@
 import { catalog } from './catalog.js';
 import { canKeepCartOption, matchesCartOption, money, observeCart, quantityWithinLimits, readCart, stockLabels, updateCart } from './shop.js';
+import { orderItemLabel } from './order.js';
+import { mountCheckout } from './checkout.js';
 
 const products = new Map(catalog.map(item => [item.slug, item]));
 const cartCount = document.querySelector('[data-cart-count]');
@@ -44,6 +46,11 @@ if (page) {
   const template = page.querySelector('[data-cart-item]');
   const empty = page.querySelector('.cart-empty');
   const checkout = page.querySelector('.checkout');
+  const orderSummary = checkout.querySelector('[data-checkout-order]');
+  const taxRate = Number(checkout.dataset.taxRate);
+  const taxPromo = checkout.dataset.taxPromo === 'true';
+  const shippingCents = Math.round(Number(checkout.dataset.shippingUsd) * 100);
+  const setCheckout = mountCheckout(checkout);
   const status = page.querySelector('[data-cart-status]');
   const dialog = page.querySelector('#cart-edit');
   const editForm = dialog.querySelector('form');
@@ -51,6 +58,8 @@ if (page) {
   const variantSelect = editForm.elements.variant;
   const editQuantity = editForm.elements.quantity;
   let editing;
+  let quote = null;
+  let selection = '';
 
   function renderItem({ line, product, option, retained, available }, index) {
     const item = template.content.firstElementChild.cloneNode(true);
@@ -92,6 +101,9 @@ if (page) {
     catch {
       list.replaceChildren();
       empty.hidden = checkout.hidden = true;
+      quote = null;
+      selection = '';
+      setCheckout(null);
       status.textContent = '暂时无法读取购物车，请检查浏览器的站点存储设置。';
       return;
     }
@@ -108,15 +120,39 @@ if (page) {
     }
     const selected = lines.filter(item => item.available && item.line.selected);
     const physical = selected.some(item => item.option.fulfillment === 'physical');
-    const total = selected.reduce((sum, { line, option }) => sum + line.quantity * option.cents, 0);
+    const subtotal = selected.reduce((sum, { line, option }) => sum + line.quantity * option.cents, 0);
+    const tax = Math.round(subtotal * Math.round(taxRate * 100) / 10000);
+    const shippingFee = physical ? shippingCents : 0;
+    const total = subtotal + tax + shippingFee;
+    const items = selected.map(({ line, product, option }) => ({
+      name: product.title, option: option.name, channel: option.channelLabel,
+      fulfillment: option.fulfillment, quantity: line.quantity, cents: option.cents,
+      slug: line.slug, optionId: option.id
+    }));
+    const nextSelection = JSON.stringify([items, tax, shippingFee]);
+    if (nextSelection !== selection) {
+      quote = items.length ? { signature: nextSelection, items, physical, cents: total } : null;
+      selection = nextSelection;
+    }
+    orderSummary.hidden = !quote;
+    setCheckout(quote);
+    if (quote) {
+      orderSummary.querySelector('ul').replaceChildren(...quote.items.map(item => {
+        const row = document.createElement('li');
+        row.textContent = orderItemLabel(item);
+        return row;
+      }));
+    }
     checkout.querySelector('.address-card').hidden = !physical;
     checkout.querySelector('.checkout-delivery').hidden = physical || !selected.length;
-    checkout.querySelector('[data-checkout-shipping]').textContent = !selected.length ? '—' : physical ? '待确认' : '无需配送';
-    checkout.querySelector('[data-checkout-tax]').textContent = selected.length ? '待确认' : '—';
-    checkout.querySelectorAll('[data-checkout-subtotal]').forEach(output => { output.textContent = money(total); });
+    checkout.querySelector('[data-checkout-shipping]').textContent = !quote ? '—' : shippingFee ? money(shippingFee) : 'Free';
+    checkout.querySelector('[data-checkout-tax]').textContent = !quote ? '—'
+      : taxRate ? `${money(tax)}（${taxRate}%）` : taxPromo ? '0% · 限时免费' : '0%';
+    checkout.querySelector('[data-checkout-subtotal]').textContent = money(subtotal);
+    checkout.querySelector('[data-checkout-total]').textContent = money(total);
     const waiting = lines.some(item => item.retained && !item.available);
     checkout.querySelector('[data-checkout-note]').textContent = selected.length
-      ? (waiting ? '合计仅包含已勾选的可售商品。' : '合计仅包含商品金额。') + '订单和付款暂未开放。'
+      ? '合计仅包含已勾选的可售商品。'
       : waiting ? '待补货和筹备中的商品已保留，恢复可售后可计入结算。' : '请选择要结算的商品。';
   }
 

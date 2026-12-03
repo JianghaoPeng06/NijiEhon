@@ -267,16 +267,12 @@ window.addEventListener("pageshow", () => {
 });
 const filters = {};
 const empty = document.querySelector("#empty");
-document.querySelectorAll("fieldset[data-filter], fieldset[data-amount]").forEach(group => {
+document.querySelectorAll("fieldset[data-filter]").forEach(group => {
   group.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
     group.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
     const value = button.textContent.trim();
-    if (group.hasAttribute("data-amount")) {
-      document.querySelector("#custom").hidden = value !== "自定义";
-      return;
-    }
     filters[group.dataset.filter] = value;
     const cards = [...document.querySelectorAll(".tile")];
     cards.forEach(card => {

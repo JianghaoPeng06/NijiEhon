@@ -12,8 +12,9 @@ if (fs.lstatSync(output, { throwIfNoEntry: false })) {
 }
 fs.mkdirSync(output);
 const files = fs.readdirSync(root).filter(file => /\.(html|css|js)$/.test(file));
-for (const file of [...files, '_redirects', 'robots.txt', 'sitemap.xml']) {
+const siteFiles = [...files, '_redirects', '_routes.json', 'robots.txt', 'sitemap.xml'];
+for (const file of siteFiles) {
   fs.copyFileSync(path.join(root, file), path.join(output, file));
 }
 fs.cpSync(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
-console.log(`Built ${files.length + 3} site files and assets in ${output}`);
+console.log(`Built ${siteFiles.length} site files and assets in ${output}`);

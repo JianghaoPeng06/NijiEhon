@@ -1,6 +1,7 @@
 import { channelLabels, normalizeOptions } from './public/purchase-options.js';
 import { pageRoute, pageSlugs, route, slugPattern } from './public/slug.js';
 import { stockLabels } from '../../shop.js';
+import { paymentConfig } from '../../payment-config.js';
 
 export const collections = ['products', 'articles'];
 const currency = 'USD';
@@ -34,6 +35,16 @@ function image(value) {
 export function normalizePoster(values) {
   if (!values.image) throw new Error('请选择首页海报图片。');
   return { image: image(values.image), alt: field(values.alt, '图片描述', 180, true), position: choice(values.position, ['top', 'center', 'bottom'], '裁切位置') };
+}
+
+export function normalizeCheckoutFees(values = { taxRate: 0, taxPromo: true, shippingUsd: 0 }) {
+  const { taxRate, taxPromo, shippingUsd } = values;
+  const validMoney = (value, max) => Number.isFinite(value) && value >= 0 && value <= max &&
+    Number(value.toFixed(2)) === value;
+  if (!validMoney(taxRate, 100)) throw new Error('税率须为 0 至 100%，最多两位小数。');
+  if (!validMoney(shippingUsd, 999999.99)) throw new Error('运费须为 0 至 999999.99 USD，最多两位小数。');
+  if (typeof taxPromo !== 'boolean') throw new Error('请选择是否显示免税提示。');
+  return { taxRate, taxPromo, shippingUsd };
 }
 
 function legacyBlocks(text) {
@@ -162,7 +173,8 @@ export function snapshot(data, previous, now) {
   const paths = (records, collection) => records[collection].flatMap(item => pageSlugs(item).map(id => route(collection, id)));
   const names = collections.flatMap(collection => paths(active, collection));
   const old = collections.flatMap(collection => paths(previous, collection));
-  return { poster: data.poster, ...active, retired: [...new Set([...previous.retired, ...data.retired, ...old])].filter(name => !names.includes(name)).sort() };
+  return { poster: data.poster, checkoutFees: normalizeCheckoutFees(data.checkoutFees), ...active,
+    retired: [...new Set([...previous.retired, ...data.retired, ...old])].filter(name => !names.includes(name)).sort() };
 }
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -173,9 +185,9 @@ const publicDescriptions = {
   'index.html': 'NijiEhon 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。',
   'products.html': '按使用地区和类别浏览海外电话卡、账号和数字工具，了解服务特点、开通条件及官方办理渠道。',
   'research.html': '阅读 NijiEhon 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
-  'terms.html': '了解 NijiEhon 的内容浏览、本站账号、收藏、购物车和结算演示的使用条款。',
+  'terms.html': '了解 NijiEhon 的内容浏览、本站账号、收藏、购物车和赞赏支持的使用条款。',
   'privacy.html': '了解 NijiEhon 如何处理邮箱账号、登录会话、头像及浏览器内的数据，以及如何联系本站处理个人信息请求。',
-  'statement.html': '了解 NijiEhon 指南的适用范围、第三方服务核对方式，以及本站商品和购物车的演示性质。'
+  'statement.html': '了解 NijiEhon 指南的适用范围、第三方服务核对方式，以及赞赏支持和邮件交付规则。'
 };
 const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
 
@@ -242,6 +254,13 @@ function purchaseOptions(item) {
       ...(row.legacyChannel === fulfillment ? { legacyName: row.legacyName } : {})
     }));
   });
+}
+
+export function webCatalog(products) {
+  return products.map(item => ({
+    slug: item.slug, ...(item.pageSlug ? { href: pageRoute('products', item) } : {}),
+    title: item.title, image: item.image, status: item.status, sample: item.sample, options: purchaseOptions(item)
+  }));
 }
 
 function displayPrice(item) {
@@ -517,7 +536,68 @@ function pageShell(shell, title, content, scripts = '', parent = '') {
     .replace(/(<nav class="footer-crumb"[^>]*>.*?)<span aria-current="page">[^<]*<\/span>/, (_, opening) => `${opening}${parent}<span aria-current="page">${escape(title)}</span>`);
 }
 
-function cartPage(shell, products) {
+const networkOptions = () => Object.entries(paymentConfig.usdtNetworks).map(([value, { label }]) =>
+  `<option value="${escape(value)}">${escape(label)}</option>`).join('');
+
+function paymentPanel(order = false) {
+  return `<section class="support-panel support-payment" data-payment hidden aria-labelledby="payment-title">
+<h${order ? '3' : '2'} id="payment-title">选择付款方式</h${order ? '3' : '2'}>
+<p class="shop-hint" data-payment-hint></p>
+<div class="support-methods">
+${[['wechat', order ? '微信支付' : '微信赞赏码'], ['alipay', '支付宝'], ['usdt', 'USDT']].map(([id, title]) => `<details class="support-method" name="payment-method" data-method="${id}">
+<summary><span>${title}</span><small data-coming-soon hidden>敬请期待</small></summary>
+<div class="support-method-content">
+<p>转账金额 <strong data-method-amount></strong></p>
+${id === 'usdt' ? `${order ? '<p>付款网络 <strong data-active-network></strong></p>' : `<label class="support-field">付款网络<select data-usdt-network>${networkOptions()}</select></label>`}
+<div data-wallet hidden>
+<p class="support-warning"><strong data-network-warning></strong></p>
+<div data-qr></div>
+<label class="support-field">收款地址<input type="text" readonly data-wallet-address></label>
+<button type="button" data-copy-wallet>复制钱包地址</button>
+<p class="shop-hint" role="status" data-copy-status></p>
+<p class="shop-hint">可使用支持所选网络的钱包或交易所账户。发送时请选择 USDT 和上方网络，核对收款地址及实际到账金额。</p>
+<p class="shop-hint">请勿分享私钥或签署未知授权。网络费由发送端显示，转账后请等待到账确认。</p>
+</div>
+<p class="shop-hint" data-no-wallet>USDT 收款地址暂未配置，请先勿转账。</p>` : '<div data-qr></div>'}
+</div>
+</details>`).join('\n')}
+</div>
+</section>`;
+}
+
+function donationReceipt() {
+  return `<section class="support-panel support-receipt" data-payment-receipt hidden aria-labelledby="receipt-title">
+<div class="support-receipt-intro">
+<h2 id="receipt-title">赞赏后登记（选填）</h2>
+<p data-receipt-note></p>
+<p class="shop-hint">赞赏疑问可联系 <a data-payment-email></a>。</p>
+</div>
+<form class="support-form" id="payment-receipt" method="dialog">
+<label class="support-field"><span data-email-label></span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<div class="support-receipt-fields" data-receipt-fields>
+<label class="support-field">使用的支付方式
+<select name="method" required>
+<option value="">请选择</option>
+<option value="wechat">微信</option>
+<option value="alipay">支付宝</option>
+<option value="usdt">USDT</option>
+</select>
+</label>
+<label class="support-field">付款时间或完整交易单号 / TxID（选填）
+<input type="text" name="reference" maxlength="100">
+</label>
+</div>
+<div class="support-actions">
+<a class="pill shop-primary" data-email-draft>打开邮件草稿</a>
+<button type="button" data-copy-receipt>复制付款凭证</button>
+</div>
+<p class="shop-hint" role="status" data-receipt-status></p>
+<label class="support-field" data-manual-copy hidden>邮件正文<textarea rows="5" readonly></textarea></label>
+</form>
+</section>`;
+}
+
+function cartPage(shell, products, fees) {
   return pageShell(shell, '购物车', `<div class="cart-page" data-cart>
 <h1>购物车</h1>
 <section class="cart-empty" aria-labelledby="cart-empty-title" hidden>
@@ -549,7 +629,7 @@ function cartPage(shell, products) {
 </form>
 </dialog>
 <p class="shop-status" role="status" data-cart-status></p>
-<section class="checkout" aria-labelledby="checkout-title" hidden>
+<section class="checkout" aria-labelledby="checkout-title" data-tax-rate="${fees.taxRate}" data-tax-promo="${fees.taxPromo}" data-shipping-usd="${fees.shippingUsd}" hidden>
 <h2 id="checkout-title">结算</h2>
 <div class="checkout-grid">
 <section class="address-card" aria-labelledby="checkout-address-title">
@@ -562,13 +642,39 @@ function cartPage(shell, products) {
 <div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
 <div><dt>税费</dt><dd data-checkout-tax></dd></div>
 <div><dt>运费</dt><dd data-checkout-shipping></dd></div>
-<div class="checkout-total"><dt>参考合计</dt><dd data-checkout-subtotal></dd></div>
+<div class="checkout-total"><dt>应付合计</dt><dd data-checkout-total></dd></div>
 </dl>
 <p class="shop-hint" data-checkout-note></p>
-<button class="shop-primary" type="button" disabled>提交订单</button>
+<div class="checkout-order" data-checkout-order hidden>
+<p data-order-reference hidden>订单编号 <strong data-order-id></strong></p>
+<ul aria-label="所选商品"></ul>
 </div>
 </div>
-<a class="shop-link" href="contact.html">联系客服</a>
+</div>
+<div class="checkout-payment" data-payment-root>
+<section class="support-panel" data-order-create hidden aria-labelledby="order-create-title">
+<h3 id="order-create-title">确认下单</h3>
+<p>保存商品清单与交付信息后，即可查看订单编号和付款信息。</p>
+<form class="support-form" data-order-form method="post">
+<label class="support-field">接收商品或回复的邮箱<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<label class="support-field">USDT 付款网络<select name="network" required>${networkOptions()}</select></label>
+<div data-shipping-details hidden><label class="support-field">收件人、电话和完整收货地址<textarea name="shipping" maxlength="600" rows="3" disabled></textarea></label><button type="button" data-use-saved-address>使用已保存的地址</button></div>
+<div class="support-actions"><button type="submit" class="shop-primary">生成订单</button></div>
+</form>
+</section>
+<p class="shop-status" role="status" data-order-status></p>
+${paymentPanel(true)}
+<section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
+<h3 id="receipt-title">提交交易凭证</h3>
+<p>转账后填写完整 TxID。本站核对到账后安排交付。</p>
+<form class="support-form" data-order-proof-form method="post">
+<label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
+<div class="support-actions"><button type="submit" class="shop-primary">提交付款凭证</button></div>
+</form>
+<p class="shop-status" role="status" data-proof-status></p>
+<p class="shop-hint">需要协助时，请通过<a href="contact.html">联系页面</a>提供订单号。</p>
+</section>
+</div>
 </section>
 </div>
 ${recommendations(products)}`,
@@ -638,14 +744,12 @@ export function render(data, read) {
   home = slot(home, 'home-products', grid(recommendedProducts(products), productCard, 'grid', '<p>暂无上架产品。</p>'));
   pages.set('index.html', slot(home, 'home-articles', grid(researchArticles.slice(0, 6), articleCard, 'article-list home-article-list', '<p>暂无已发布文章。</p>')));
   pages.set('products.html', slot(productsShell, 'catalog', [filters(products, 'region', '使用地区'), filters(products, 'category', '产品分类'), grid(products, productCard, 'grid'), `<p id="empty"${products.length ? ' hidden' : ''}>当前组合暂无产品。</p>`].join('\n')));
-  pages.set('cart.html', cartPage(productsShell, products));
+  pages.set('cart.html', cartPage(productsShell, products, normalizeCheckoutFees(data.checkoutFees)));
+  pages.set('donate.html', slot(slot(read('donate.html'), 'payment-methods', paymentPanel()), 'payment-receipt', donationReceipt()));
   pages.set('favorite-products.html', favoritesPage(productsShell, 'products', products));
   pages.set('favorite-articles.html', favoritesPage(researchShell, 'articles', articles));
-  const catalog = products.map(item => ({
-    slug: item.slug, ...(item.pageSlug ? { href: pageRoute('products', item) } : {}),
-    title: item.title, image: item.image, status: item.status, sample: item.sample, options: purchaseOptions(item)
-  }));
-  pages.set('catalog.js', `// Generated by tools/admin/content.mjs.\nexport const catalog = ${JSON.stringify(catalog, null, 2)};\n`);
+  pages.set('catalog.js', `// Generated by tools/admin/content.mjs.\nexport const catalog = ${JSON.stringify(webCatalog(products), null, 2)};\n`);
+  pages.set('checkout-fees.js', `// Generated by tools/admin/content.mjs.\nexport const checkoutFees = ${JSON.stringify(normalizeCheckoutFees(data.checkoutFees))};\n`);
   const researchCards = [
     grid(researchArticles.slice(0, 3), item => articleCard(item, true), 'grid', '<p>暂无已发布文章。</p>'),
     grid(researchArticles.slice(3), articleCard, 'article-list')

@@ -21,7 +21,8 @@
 - **文章图片**在发布前须添加卡片封面。正文可以保持纯文字，也可添加独立「图片」块或添加「用卡片封面」块。放在第一块的图片作为正文首图，其他图片在所插入的位置显示。HTML 和 CSS 在独立框内渲染，脚本和表单受限。
 - **图片格式**支持 JPEG、PNG 和 WebP，单张上限 10 MB。后台上传保留 PNG 的透明底。商品和文章详情中的图片可以点击查看大图。
 - **首页海报**支持 JPEG、PNG、WebP 和垂直裁切位置。后台和网站都按 16:9 取景。图片文件上限为 10 MB。
-- **用户与订单**保留入口，购买系统上线后再接入。
+- **用户与订单**可按完整订单号、交付邮箱或 TxID 搜索，查看商品快照和付款网络，人工核对 Bybit 实际到账后标记付款和交付。Supabase 控制台继续负责注册账号管理。「本地预览订单」保存在 `.local/preview-orders.sqlite`。「正式站订单」从已绑定 D1 的 Cloudflare Pages 读取。
+- **税费与运费**独立于商品。设置统一税率及每笔实体订单的固定运费，线上交付始终免运费。保存后查看购物车预览，生成网站后更新静态结算页。
 
 ## 预览与部署
 
@@ -29,7 +30,7 @@
 2. 点击「生成网站」，更新本地页面、站内搜索索引、站点地图及发布快照。使用中的新图片会复制到 `assets/content/`，生成完成时会运行静态检查。
 3. 打开 GitHub Desktop 的 NijiEhon 仓库，在 Changes 查看页面和图片差异，填写 Summary，选择 Commit to main → Push origin。Cloudflare Pages 收到 `main` 的新提交后会自动构建网站。[Cloudflare Pages 部署记录](https://dash.cloudflare.com/1abaa82b108729621cc731ab27be8d88/pages/view/nijiehon)
 
-本机草稿、已撤下记录及待用图片保存在 Git 忽略的 `tools/admin/.local/`。需要在另一台电脑接着编辑时，把整个目录复制过去，包括 `draft.json` 和 `uploads/`，并让目标电脑使用同一份 `published.json` 作为基线。两台电脑都已有草稿时，先各自备份，再合并需要保留的记录。生成后的 `published.json` 记录当次公开的内容及已撤下的网址，旧网址显示通用提示页。
+本机草稿、已撤下记录及待用图片保存在 Git 忽略的 `tools/admin/.local/`。换电脑继续编辑时，可复制 `draft.json` 和 `uploads/`，并让目标电脑使用同一份 `published.json` 作为基线。正式站管理密钥应在新电脑上单独配置。两台电脑都已有草稿时，先各自备份，再合并需要保留的记录。生成后的 `published.json` 记录当次公开的内容及已撤下的网址，旧网址显示通用提示页。
 
 ## 维护交接
 
@@ -44,4 +45,4 @@
 
 页面及 `site.js` 中的 `BEGIN ADMIN` / `END ADMIN` 区块由生成器维护。要改内容，先用后台编辑。调整生成结构、SEO 或详情页版式后，可运行 `node tools/admin/server.mjs --generate-published`，从已有发布快照重新生成并审查差异。本机草稿和发布快照均会保留。需要同时发布后台内容时，使用「生成网站」。Cloudflare Pages 构建使用 `node scripts/build.cjs` 发布网站文件，后台程序留在本机。
 
-维护后从仓库根目录运行 `node scripts/check.cjs`，并用本地后台确认保存、对应页面预览和生成。需要试新建、下架或 Git 发布时，使用独立测试副本。涉及公开登录界面时，可对 `http://127.0.0.1:5621/preview` 运行 `tests/auth-browser.cjs`，将 `TEST_ORIGIN` 设为该地址。订单服务接入前保持购物车结算区的提交订单按钮禁用。
+维护后从仓库根目录运行 `node scripts/check.cjs`，并用本地后台确认保存、对应页面预览和生成。订单接口可用 `node --test tests/orders.mjs` 验证。涉及公开登录界面时，可对 `http://127.0.0.1:5621/preview` 运行 `tests/auth-browser.cjs`，将 `TEST_ORIGIN` 设为该地址。收款配置与生产权限见[站点维护说明](../../README.md#订单与赞赏收款配置)。

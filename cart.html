@@ -44,7 +44,7 @@
 <a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
 <a class="contact-link" href="https://t.me/NijiEhon" target="_blank" rel="noopener noreferrer" aria-label="Telegram（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9.78 18.65.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19l-9.48 5.99-4.1-1.28c-.88-.25-.89-.86.2-1.3L19.81 4.6c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.06-1.99 1.93c-.23.23-.42.42-.83.36Z"/></svg><span>Telegram</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
 <a class="contact-link" href="mailto:pengjasper@icloud.com" aria-label="邮箱（打开邮件应用）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-<a href="donate.html">捐赠</a>
+<a href="donate.html">赞赏支持</a>
 </div></details></div>
 <a class="nav-login" href="index.html#login">登录</a>
 </nav>
@@ -85,7 +85,7 @@
 </form>
 </dialog>
 <p class="shop-status" role="status" data-cart-status></p>
-<section class="checkout" aria-labelledby="checkout-title" hidden>
+<section class="checkout" aria-labelledby="checkout-title" data-tax-rate="0" data-tax-promo="true" data-shipping-usd="0" hidden>
 <h2 id="checkout-title">结算</h2>
 <div class="checkout-grid">
 <section class="address-card" aria-labelledby="checkout-address-title">
@@ -98,13 +98,75 @@
 <div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
 <div><dt>税费</dt><dd data-checkout-tax></dd></div>
 <div><dt>运费</dt><dd data-checkout-shipping></dd></div>
-<div class="checkout-total"><dt>参考合计</dt><dd data-checkout-subtotal></dd></div>
+<div class="checkout-total"><dt>应付合计</dt><dd data-checkout-total></dd></div>
 </dl>
 <p class="shop-hint" data-checkout-note></p>
-<button class="shop-primary" type="button" disabled>提交订单</button>
+<div class="checkout-order" data-checkout-order hidden>
+<p data-order-reference hidden>订单编号 <strong data-order-id></strong></p>
+<ul aria-label="所选商品"></ul>
 </div>
 </div>
-<a class="shop-link" href="contact.html">联系客服</a>
+</div>
+<div class="checkout-payment" data-payment-root>
+<section class="support-panel" data-order-create hidden aria-labelledby="order-create-title">
+<h3 id="order-create-title">确认下单</h3>
+<p>保存商品清单与交付信息后，即可查看订单编号和付款信息。</p>
+<form class="support-form" data-order-form method="post">
+<label class="support-field">接收商品或回复的邮箱<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<label class="support-field">USDT 付款网络<select name="network" required><option value="trc20">TRON（TRC20）</option><option value="erc20">Ethereum（ERC20）</option></select></label>
+<div data-shipping-details hidden><label class="support-field">收件人、电话和完整收货地址<textarea name="shipping" maxlength="600" rows="3" disabled></textarea></label><button type="button" data-use-saved-address>使用已保存的地址</button></div>
+<div class="support-actions"><button type="submit" class="shop-primary">生成订单</button></div>
+</form>
+</section>
+<p class="shop-status" role="status" data-order-status></p>
+<section class="support-panel support-payment" data-payment hidden aria-labelledby="payment-title">
+<h3 id="payment-title">选择付款方式</h3>
+<p class="shop-hint" data-payment-hint></p>
+<div class="support-methods">
+<details class="support-method" name="payment-method" data-method="wechat">
+<summary><span>微信支付</span><small data-coming-soon hidden>敬请期待</small></summary>
+<div class="support-method-content">
+<p>转账金额 <strong data-method-amount></strong></p>
+<div data-qr></div>
+</div>
+</details>
+<details class="support-method" name="payment-method" data-method="alipay">
+<summary><span>支付宝</span><small data-coming-soon hidden>敬请期待</small></summary>
+<div class="support-method-content">
+<p>转账金额 <strong data-method-amount></strong></p>
+<div data-qr></div>
+</div>
+</details>
+<details class="support-method" name="payment-method" data-method="usdt">
+<summary><span>USDT</span><small data-coming-soon hidden>敬请期待</small></summary>
+<div class="support-method-content">
+<p>转账金额 <strong data-method-amount></strong></p>
+<p>付款网络 <strong data-active-network></strong></p>
+<div data-wallet hidden>
+<p class="support-warning"><strong data-network-warning></strong></p>
+<div data-qr></div>
+<label class="support-field">收款地址<input type="text" readonly data-wallet-address></label>
+<button type="button" data-copy-wallet>复制钱包地址</button>
+<p class="shop-hint" role="status" data-copy-status></p>
+<p class="shop-hint">可使用支持所选网络的钱包或交易所账户。发送时请选择 USDT 和上方网络，核对收款地址及实际到账金额。</p>
+<p class="shop-hint">请勿分享私钥或签署未知授权。网络费由发送端显示，转账后请等待到账确认。</p>
+</div>
+<p class="shop-hint" data-no-wallet>USDT 收款地址暂未配置，请先勿转账。</p>
+</div>
+</details>
+</div>
+</section>
+<section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
+<h3 id="receipt-title">提交交易凭证</h3>
+<p>转账后填写完整 TxID。本站核对到账后安排交付。</p>
+<form class="support-form" data-order-proof-form method="post">
+<label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
+<div class="support-actions"><button type="submit" class="shop-primary">提交付款凭证</button></div>
+</form>
+<p class="shop-status" role="status" data-proof-status></p>
+<p class="shop-hint">需要协助时，请通过<a href="contact.html">联系页面</a>提供订单号。</p>
+</section>
+</div>
 </section>
 </div>
 <section class="shop-recommendations">
@@ -150,7 +212,7 @@
 <a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
 <a class="contact-link" href="https://t.me/NijiEhon" target="_blank" rel="noopener noreferrer" aria-label="Telegram（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9.78 18.65.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19l-9.48 5.99-4.1-1.28c-.88-.25-.89-.86.2-1.3L19.81 4.6c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.06-1.99 1.93c-.23.23-.42.42-.83.36Z"/></svg><span>Telegram</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
 <a class="contact-link" href="mailto:pengjasper@icloud.com" aria-label="邮箱（打开邮件应用）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-<a href="donate.html">捐赠</a>
+<a href="donate.html">赞赏支持</a>
 </div>
 <div>
 <b>账户</b>

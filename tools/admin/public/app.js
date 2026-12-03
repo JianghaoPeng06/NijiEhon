@@ -465,6 +465,149 @@ function editorCard(title, contents) {
   return `<section class="panel editor-card fields">${title ? `<h2 class="editor-section-title">${title}</h2>` : ''}${contents}</section>`;
 }
 
+const orderStatuses = { awaiting_payment: '待付款', pending_review: '待核对', paid: '已付款 / 待交付', fulfilled: '已交付' };
+const orderMoney = cents => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'USD', currencyDisplay: 'code' }).format(cents / 100);
+
+function drawOrders() {
+  main.innerHTML = `
+  <section class="editor order-editor">
+    <div class="editor-header"><div><h1>用户与订单</h1><p>查看结算时保存的清单、交易凭证和交付进度。</p></div>
+    <a class="button secondary" href="https://supabase.com/dashboard/project/iwujbfmunheilhndgibz/auth/users" target="_blank" rel="noopener">查看注册用户</a></div>
+    <form class="panel order-search">
+      <label>数据来源<select name="mode"><option value="local">本地预览订单</option><option value="production">正式站订单</option></select></label>
+      <label>搜索<input type="search" name="q" maxlength="254" placeholder="完整订单号、邮箱或 TxID"></label>
+      <button class="secondary" type="submit">查询</button>
+    </form>
+    <p class="hint" role="status" data-order-message></p>
+    <div class="order-results"></div>
+  </section>`;
+  const view = get('.order-editor');
+  const form = view.querySelector('form');
+  const message = view.querySelector('[data-order-message]');
+  const results = view.querySelector('.order-results');
+  let query = 0;
+  let submitting = false;
+  main.scrollTop = 0;
+
+  function drawOrder(order, mode) {
+    const item = document.createElement('details');
+    item.className = 'panel order-record';
+    const summary = document.createElement('summary');
+    for (const value of [order.orderId, orderMoney(order.cents), orderStatuses[order.status]]) {
+      const cell = document.createElement('span');
+      cell.textContent = value;
+      summary.append(cell);
+    }
+    item.append(summary);
+    const content = document.createElement('dl');
+    const rows = [
+      ['创建时间', new Date(order.createdAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '（北京时间）'],
+      ['交付邮箱', order.email], ['收货信息', order.shipping],
+      ['商品清单', order.items.map(line => `${line.name} · ${line.option} · ${line.channel} × ${line.quantity} · ${orderMoney(line.cents * line.quantity)}`).join('\n')],
+      ['费用', `商品 ${orderMoney(order.subtotal)} · 税费 ${orderMoney(order.tax)} · 运费 ${orderMoney(order.shippingFee)}`],
+      ['付款网络', order.cents ? order.networkLabel : '无需付款'], ['收款地址', order.address],
+      ['交易哈希', order.txid]
+    ];
+    for (const [label, value] of rows) {
+      if (!value) continue;
+      const term = document.createElement('dt');
+      const detail = document.createElement('dd');
+      term.textContent = label;
+      detail.textContent = value;
+      content.append(term, detail);
+    }
+    item.append(content);
+    const nextStatus = { pending_review: 'paid', paid: 'fulfilled' }[order.status];
+    if (nextStatus) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = nextStatus === 'paid' ? '确认已到账' : '标记已交付';
+      button.onclick = async () => {
+        if (submitting) return;
+        submitting = button.disabled = true;
+        try {
+          await api('orders/status?' + new URLSearchParams({ mode }), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: order.orderId, status: nextStatus, txid: order.txid })
+          });
+          await load(order.orderId);
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          submitting = button.disabled = false;
+        }
+      };
+      item.append(button);
+    }
+    return item;
+  }
+
+  async function load(openId) {
+    const current = ++query;
+    const mode = form.elements.mode.value;
+    const params = new URLSearchParams({ mode, q: form.elements.q.value.trim() });
+    message.textContent = '正在读取订单…';
+    results.replaceChildren();
+    try {
+      const { orders } = await api('orders/admin?' + params);
+      if (!view.isConnected || current !== query) return;
+      results.replaceChildren(...orders.map(order => {
+        const item = drawOrder(order, mode);
+        item.open = order.orderId === openId || orders.length === 1;
+        return item;
+      }));
+      message.textContent = orders.length ? `显示 ${orders.length} 笔订单` : '没有符合条件的订单。';
+    } catch (error) {
+      if (view.isConnected && current === query) message.textContent = error.message;
+    }
+  }
+  form.onsubmit = event => { event.preventDefault(); load(); };
+  form.elements.mode.onchange = () => load();
+  load();
+}
+
+function drawCheckoutFees() {
+  main.innerHTML = `
+  <form id="editor" class="editor checkout-fees-editor">
+    <div class="editor-header"><div><h1>税费与运费</h1><p>统一应用于购物车结算。保存后可本地预览，生成网站后发布到站点文件。</p></div><span id="editor-state" class="editor-state" hidden>未保存</span></div>
+    <div class="checkout-fees-grid">
+      ${editorCard('税费', `<label>统一税率（%）<input name="taxRate" type="number" min="0" max="100" step="0.01" required></label>
+        <p class="hint">按商品小计计税，四舍五入到美分。</p>
+        <label class="check"><input name="taxPromo" type="checkbox">税率为 0% 时显示「限时免费」</label>`)}
+      ${editorCard('运费', `<label>每笔实体订单运费（USD）<input name="shippingUsd" type="number" min="0" max="999999.99" step="0.01" required></label>
+        <p class="hint">填 0 时显示「Free」。纯线上交付的订单始终免运费。</p>`)}
+    </div>
+  </form>`;
+  main.scrollTop = 0;
+  const form = get('#editor');
+  const { taxRate, taxPromo, shippingUsd } = form.elements;
+  taxRate.value = state.data.checkoutFees.taxRate;
+  taxPromo.checked = state.data.checkoutFees.taxPromo;
+  shippingUsd.value = state.data.checkoutFees.shippingUsd;
+  save.disabled = busy;
+  form.oninput = () => {
+    dirty = true;
+    get('#editor-state').hidden = false;
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      state = await post('save', { collection: 'checkoutFees', values: {
+        taxRate: taxRate.valueAsNumber, taxPromo: taxPromo.checked, shippingUsd: shippingUsd.valueAsNumber
+      } });
+      draw();
+      flash('税费与运费已保存到本机。');
+    } catch (error) {
+      flash(error.message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+}
+
 function draw() {
   dirty = false;
   get('.workspace').dataset.module = tab;
@@ -473,12 +616,13 @@ function draw() {
     else button.removeAttribute('aria-current');
   });
   drawList();
-  if (tab === 'accounts') {
+  if (tab === 'accounts' || tab === 'checkoutFees') {
     previewPanel.hidden = true;
     previewFrame.src = 'about:blank';
     previewFrame.removeAttribute('srcdoc');
+    if (tab === 'checkoutFees') { drawCheckoutFees(); return; }
     save.disabled = true;
-    main.innerHTML = '<section class="panel"><h1>用户与订单</h1><p class="placeholder">购买系统正式上线后，这里会接入用户账号与订单管理。</p></section>';
+    drawOrders();
     return;
   }
   const poster = tab === 'poster';
