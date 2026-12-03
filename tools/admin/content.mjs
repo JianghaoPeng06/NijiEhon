@@ -676,7 +676,7 @@ ${paymentPanel(true)}
 </div>
 <aside class="checkout-summary" aria-labelledby="checkout-summary-title" data-checkout-summary>
 <h3 id="checkout-summary-title">订单摘要</h3>
-<div class="checkout-order" data-checkout-order hidden>
+<div class="checkout-order" data-checkout-order>
 <ul aria-label="所选商品"></ul>
 </div>
 <dl>

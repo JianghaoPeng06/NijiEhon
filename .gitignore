@@ -9,6 +9,7 @@
 .aws/
 node_modules/
 dist/
+.wrangler/
 coverage/
 *.log
 .DS_Store
