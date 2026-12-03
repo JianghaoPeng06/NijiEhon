@@ -1,4 +1,5 @@
 import { editVariants } from './variant-editor.js';
+import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route, slugPattern } from './slug.js';
 
 const get = selector => document.querySelector(selector);
 const main = get('#main');
@@ -132,7 +133,7 @@ const articleInfo = `
   <label class="check"><input name="pinned" type="checkbox">置顶</label>`;
 const articleTitle = `
   <label>标题<input name="title" maxlength="100" required></label>
-  <label>英文标题<input name="englishTitle" maxlength="100" placeholder="选填" aria-describedby="english-title-hint"><span class="hint" id="english-title-hint">首次保存时用于生成网址。</span></label>
+  <label>英文标题<input name="englishTitle" maxlength="100" placeholder="选填" aria-describedby="english-title-hint"><span class="hint" id="english-title-hint">可用于自动生成文章网址。</span></label>
   <label>导语<textarea name="summary" rows="2" maxlength="500"></textarea></label>`;
 const articleDetails = `
   <label>标签<input name="tags" placeholder="输入标签，用逗号分隔"><span class="hint">标签显示在文章页，也可在网站搜索中查找。</span></label>
@@ -485,17 +486,23 @@ function draw() {
   const record = poster ? state.data.poster : state.data[tab].find(item => item.slug === selected);
   const title = poster ? '首页海报' : `${record ? '编辑' : '新建'}${names[tab]}`;
   const description = poster ? '更换首页展示的 16:9 图片。' : article ? '编辑文章，右侧同步预览。' : '编辑规格和价格，右侧同步预览。';
-  const preview = poster ? '/preview/index.html' : record ? `/preview/${article ? 'guide' : 'product'}-${record.slug}.html?draft` : '';
+  const preview = poster ? '/preview/index.html' : record ? `/preview/${pageRoute(tab, record)}?draft` : '';
   const imageField = `<div id="image"${article ? ' class="card-image-field"' : ''}><input type="hidden" name="image"></div>`;
   main.innerHTML = `
     <form id="editor" class="editor">
       <div class="editor-header"><div><h1>${title}</h1><p>${description}</p></div><div class="editor-tools"><span id="editor-state" class="editor-state" hidden>未保存</span>${record && !poster ? `<button id="delete-record" class="secondary danger" type="button">删除${names[tab]}</button>` : ''}</div></div>
       ${poster ? editorCard('海报与裁切', imageField + posterFields) : `
         ${article
-          ? editorCard('标题和导语', articleTitle) + editorCard('基本信息', articleInfo)
+          ? editorCard('标题和导语', articleTitle)
+          : editorCard('基本信息', productInfo + productMetadata)}
+        ${editorCard('页面网址', `<label>网址标识<input id="page-slug-input" name="pageSlug" maxlength="60" pattern="${slugPattern.source}" autocomplete="off" spellcheck="false" aria-describedby="page-address-hint page-address-preview"></label>
+          <p class="hint" id="page-address-hint">${record ? '可使用小写字母、数字和连字符。保存并生成网站后，旧网址会跳转到新网址。' : '可使用小写字母、数字和连字符。留空时根据标题自动生成。'}</p>
+          <output id="page-address-preview" class="hint" for="page-slug-input" hidden></output>`)}
+        ${article
+          ? editorCard('基本信息', articleInfo)
             + editorCard('文章封面', imageField + '<label>图片描述<input name="imageAlt" maxlength="180" placeholder="简要描述图片，供读屏使用"></label><p class="hint">封面用于文章卡片。正文需要图片时，添加「图片」或「用卡片封面」模块。放在第一块会作为正文首图。</p>')
             + editorCard('正文', '<div id="article-blocks"></div>') + editorCard('标签与相关商品', articleDetails)
-          : editorCard('基本信息', productInfo + productMetadata) + editorCard('商品图片', '<div id="product-images" class="fields"></div>') + editorCard('价格与规格', productPurchase) + editorCard('说明与交付', productDescription)}
+          : editorCard('商品图片', '<div id="product-images" class="fields"></div>') + editorCard('价格与规格', productPurchase) + editorCard('说明与交付', productDescription)}
         ${editorCard('搜索', keywords)}
       `}
     </form>`;
@@ -528,6 +535,7 @@ function draw() {
   }
   redrawImage?.();
   if (!poster) {
+    if (record) form.elements.pageSlug.value = record.pageSlug ?? record.slug;
     for (const option of form.elements.status.options) option.textContent = labels[tab][option.value];
     if (article) {
       blocks = editBlocks(get('#article-blocks'), record?.blocks, markDirty);
@@ -562,6 +570,22 @@ function draw() {
     form.elements.status.onchange = refreshStatus;
     if (!article) form.elements.priceMode.onchange = refreshStatus;
     refreshStatus();
+    refreshPageAddress();
+  }
+
+  function refreshPageAddress() {
+    const field = form.elements.pageSlug;
+    const reserved = contentSlugs(state.data, tab, record?.slug);
+    const automatic = record ? (record.pageSlug ?? record.slug) : article
+      ? articleSlug(form.elements.title.value, form.elements.englishTitle.value, reserved)
+      : productSlug(form.elements.title.value, reserved);
+    const address = field.value || automatic;
+    field.placeholder = automatic || '随标题自动生成';
+    const own = record && pageSlugs(record).includes(address);
+    field.setCustomValidity(reserved.has(address) && !own ? '此网址标识已被使用，请换一个。' : '');
+    const output = get('#page-address-preview');
+    output.hidden = !slugPattern.test(address);
+    output.value = output.hidden ? '' : '/' + route(tab, address).slice(0, -5);
   }
 
   function valuesFromForm() {
@@ -607,7 +631,10 @@ function draw() {
   }
 
   if (!poster && !record) schedulePreview();
-  form.oninput = markDirty;
+  form.oninput = () => {
+    if (!poster) refreshPageAddress();
+    markDirty();
+  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (busy) return;

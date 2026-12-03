@@ -1,4 +1,4 @@
-import { money, quantityWithinLimits, updateCart } from './shop.js';
+import { canKeepCartOption, matchesCartOption, money, quantityWithinLimits, stockLabels, updateCart } from './shop.js';
 
 const form = document.querySelector('[data-purchase]');
 const quantity = form.elements.quantity;
@@ -16,6 +16,7 @@ const unitPrice = form.querySelector('[data-unit-price]');
 
 function setNote(selector, text) {
   const element = form.querySelector(selector);
+  if (!element) return;
   element.textContent = text || '';
   element.hidden = !text;
 }
@@ -23,47 +24,57 @@ function setNote(selector, text) {
 function renderSelection(changedGroup = groups.length) {
   let matches = options;
   for (const [d, group] of groups.entries()) {
-    const allowed = new Set(matches.map(option => option.selections[d]));
-    const current = group.querySelector('input:checked');
     const preferred = matches.find(option => option.stock === 'available') || matches[0];
-    const value = current && d <= changedGroup && allowed.has(Number(current.value)) ? Number(current.value) : preferred.selections[d];
+    const current = group.querySelector('input:checked');
+    const allowed = new Set(matches.map(option => option.selections[d]));
+    const value = current && d <= changedGroup && allowed.has(Number(current.value)) ? Number(current.value) : preferred?.selections[d];
     for (const input of group.querySelectorAll('input')) {
       const index = Number(input.value);
-      input.disabled = input.parentElement.hidden = !allowed.has(index);
-      input.checked = index === value;
-      const info = input.parentElement.querySelector('[data-choice-info]');
-      if (input.disabled) continue;
       const branch = matches.filter(option => option.selections[d] === index);
-      const prices = branch.map(option => option.cents).filter(cents => cents !== null);
+      const available = branch.filter(option => option.stock === 'available');
+      input.disabled = !branch.length;
+      input.checked = index === value;
+      input.parentElement.hidden = index === -1 && !branch.length;
+      const prices = (available.length ? available : branch).map(option => option.cents).filter(cents => cents !== null);
       const price = prices.length ? money(Math.min(...prices)) + (Math.min(...prices) !== Math.max(...prices) ? ' 起' : '') : '';
-      const stock = branch.every(option => option.stock === 'restock') ? '等补货' : '';
-      info.textContent = [price, stock].filter(Boolean).join(' · ');
+      const stock = branch.length && branch.every(option => option.stock === branch[0].stock) ? stockLabels[branch[0].stock] : '';
+      const state = input.parentElement.querySelector('[data-choice-stock]');
+      input.parentElement.querySelector('[data-choice-price]').textContent = price;
+      state.textContent = stock || (input.disabled ? '暂不可选' : '');
+      state.classList.toggle('shop-stock', !!stock);
     }
-    group.hidden = allowed.size === 1 && value === -1;
-    matches = matches.filter(option => option.selections[d] === value);
+    group.hidden = matches.every(option => option.selections[d] === -1);
+    if (value !== undefined) matches = matches.filter(option => option.selections[d] === value);
   }
-  const option = matches.find(option => option.fulfillment === form.elements.fulfillment.value) || matches[0];
+  const channels = matches;
+  const option = channels.find(option => option.fulfillment === form.elements.fulfillment.value) || channels[0];
+  const pending = stockLabels[option?.stock];
+  form.toggleAttribute('data-pending-selection', !!pending);
   for (const input of delivery.querySelectorAll('input')) {
-    input.disabled = !matches.some(match => match.fulfillment === input.value);
-    input.parentElement.hidden = input.disabled || matches.length === 1;
-    input.checked = input.value === option.fulfillment;
+    input.disabled = !channels.some(match => match.fulfillment === input.value);
+    input.parentElement.hidden = input.disabled || channels.length === 1;
+    input.checked = input.value === option?.fulfillment;
   }
-  singleChannel.hidden = matches.length !== 1;
-  singleChannel.textContent = option.channelLabel;
-  setNote('[data-variant-note]', option.note);
-  setNote('[data-channel-note]', option.deliveryNote);
-  if (unitPrice) unitPrice.textContent = money(option.cents);
+  singleChannel.hidden = channels.length > 1;
+  singleChannel.textContent = option?.channelLabel || '暂无可用交付渠道';
+  setNote('[data-variant-note]', option?.note);
+  setNote('[data-channel-note]', option?.deliveryNote);
+  const price = !option ? '—' : option.cents === null ? '价格待公布' : money(option.cents);
+  if (unitPrice) unitPrice.textContent = price;
   const count = quantityWithinLimits(quantity.value);
-  total.value = option.cents === null ? '价格待公布' : money(option.cents * count);
-  decrease.disabled = count <= Number(quantity.min);
-  increase.disabled = count >= Number(quantity.max);
-  status.textContent = '';
-  if (form.hasAttribute('data-draft-preview')) status.textContent = '这是后台预览。';
-  else if (form.hasAttribute('data-view-only')) status.textContent = '草稿商品可查看规格与价格。';
-  else if (form.hasAttribute('data-sample')) status.textContent = '此商品为展示样例。';
-  if (option.stock === 'restock') status.textContent += '此组合正在等补货。';
+  total.value = option?.cents != null ? money(option.cents * count) : price;
+  quantity.disabled = !option;
+  decrease.disabled = !option || count <= Number(quantity.min);
+  increase.disabled = !option || count >= Number(quantity.max);
+  let restriction = '';
+  if (form.hasAttribute('data-draft-preview')) restriction = '这是后台预览。';
+  else if (form.hasAttribute('data-view-only')) restriction = '草稿商品可查看规格与价格。';
+  else if (form.hasAttribute('data-sample')) restriction = '此商品为展示样例。';
+  status.textContent = restriction;
+  if (!option) status.textContent += '暂无可选规格。';
+  else if (pending) status.textContent += '可先加入购物车，恢复可售后再结算。';
   else if (option.cents === null) status.textContent += '价格待公布。';
-  button.disabled = !!status.textContent || !quantity.validity.valid;
+  button.disabled = !!restriction || !canKeepCartOption(option) || !quantity.validity.valid;
   return option;
 }
 
@@ -87,7 +98,7 @@ form.addEventListener('submit', event => {
   try {
     let limitReached = false;
     updateCart(items => {
-      const line = items.find(item => item.slug === slug && (item.optionId ? item.optionId === option.id : item.variant === option.legacyName));
+      const line = items.find(item => item.slug === slug && matchesCartOption(item, option));
       if (!line) items.push({ slug, title, variant, optionId: option.id, quantity: count, selected: true });
       else if (line.quantity + count > 99) {
         limitReached = true;

@@ -1,3 +1,5 @@
+export const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 function uniqueSlug(label, readable, prefix, reserved) {
   if (!label) return '';
   const ascii = label.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu, '').replace(/[^a-z0-9]+/g, '-').slice(0, 52).replace(/^-|-$/g, '');
@@ -19,7 +21,22 @@ export function productSlug(title, reserved) {
   return uniqueSlug(title.trim(), true, 'item', reserved);
 }
 
-export function contentSlugs(data, collection) {
+export function route(collection, id) {
+  return `${collection === 'articles' ? 'guide' : 'product'}-${id}.html`;
+}
+
+export function pageRoute(collection, item) {
+  return route(collection, item.pageSlug ?? item.slug);
+}
+
+export function pageSlugs(item) {
+  return [...new Set([item.slug, item.pageSlug, ...(item.pageAliases || [])].filter(Boolean))];
+}
+
+export function contentSlugs(data, collection, except) {
   const prefix = collection === 'articles' ? 'guide-' : 'product-';
-  return new Set([...data[collection].map(item => item.slug), ...data.retired.flatMap(name => name.startsWith(prefix) ? [name.slice(prefix.length, -5)] : [])]);
+  return new Set([
+    ...data[collection].filter(item => item.slug !== except).flatMap(pageSlugs),
+    ...data.retired.flatMap(name => name.startsWith(prefix) ? [name.slice(prefix.length, -5)] : [])
+  ]);
 }

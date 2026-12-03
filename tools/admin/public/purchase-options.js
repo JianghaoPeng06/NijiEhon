@@ -62,8 +62,8 @@ export function normalizeOptions(item, priced) {
       Number.isInteger(index) && index >= -1 && index < dimensions[d].values.length), where + '的选项无效。');
     check(Array.isArray(row.channels) && row.channels.length && row.channels.every(channel => Object.hasOwn(channelLabels, channel)), where + '至少需要一种交付渠道。');
     const price = String(row.price ?? '').trim();
-    check((!priced && !price) || /^\d{1,10}(?:\.\d{1,2})?$/.test(price), where + '需要有效的美元单价（最多两位小数）。');
-    check(['available', 'restock'].includes(row.stock), where + '的库存状态无效。');
+    check(((!priced || row.stock === 'planned') && !price) || /^\d{1,10}(?:\.\d{1,2})?$/.test(price), where + '需要有效的美元单价（最多两位小数）。');
+    check(['available', 'restock', 'planned'].includes(row.stock), where + '的状态无效。');
     return { id: row.id, selections: [...row.selections], channels: [...new Set(row.channels)], price, stock: row.stock,
       note: label(row.note, 160, false), deliveryNote: label(row.deliveryNote, 160, false),
       ...(row.legacyName ? { legacyName: label(row.legacyName, 80), legacyChannel: row.legacyChannel } : {}) };

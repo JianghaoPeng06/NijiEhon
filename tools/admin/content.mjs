@@ -1,9 +1,10 @@
 import { channelLabels, normalizeOptions } from './public/purchase-options.js';
+import { pageRoute, pageSlugs, route, slugPattern } from './public/slug.js';
+import { stockLabels } from '../../shop.js';
 
 export const collections = ['products', 'articles'];
 const currency = 'USD';
 export const imagePath = /^assets\/(?:placeholders\/[a-z0-9-]+\.(?:jpg|png|webp)|station\.jpg|content\/[a-f0-9]{64}\.(?:jpg|png|webp))$/;
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const formatter = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'numeric', day: 'numeric' });
 const blockTypes = ['text', 'heading', 'subheading', 'list', 'ordered', 'quote', 'image', 'cover', 'divider', 'html'];
 const usd = new Intl.NumberFormat('zh-CN', { style: 'currency', currency, currencyDisplay: 'code' });
@@ -77,6 +78,10 @@ export function normalizeRecord(collection, values) {
     image: image(values.image), imageAlt: field(values.imageAlt, '图片描述', 180),
     keywords: field(values.keywords, '搜索关键词', 200), status
   };
+  const pageSlug = values.pageSlug ? slug(values.pageSlug) : record.slug;
+  const pageAliases = [...new Set((values.pageAliases || []).map(slug))].filter(alias => alias !== record.slug && alias !== pageSlug);
+  if (pageSlug !== record.slug) record.pageSlug = pageSlug;
+  if (pageAliases.length) record.pageAliases = pageAliases;
   if (article) {
     const blocks = articleBlocks(values);
     if (status === 'published' && !blocks.some(block => block.type !== 'divider')) throw new Error('发布文章至少需要一个正文内容块。');
@@ -122,8 +127,18 @@ export function recordImages(item) {
   return [item.image, ...(item.gallery || []).map(photo => photo.image), ...(item.blocks || []).filter(block => block.type === 'image').map(block => block.image)].filter(Boolean);
 }
 
-export function route(collection, id) {
-  return `${collection === 'products' ? 'product' : 'guide'}-${id}.html`;
+export function pageRedirects(data) {
+  const redirects = new Map();
+  for (const collection of collections) {
+    for (const item of data[collection]) {
+      const current = pageRoute(collection, item);
+      for (const id of pageSlugs(item)) {
+        const from = route(collection, id);
+        if (from !== current) redirects.set(from, current);
+      }
+    }
+  }
+  return redirects;
 }
 
 export function compareArticles(a, b) {
@@ -144,8 +159,9 @@ export function visible(data, now = Date.now()) {
 
 export function snapshot(data, previous, now) {
   const active = visible(data, now);
-  const names = collections.flatMap(collection => active[collection].map(item => route(collection, item.slug)));
-  const old = collections.flatMap(collection => previous[collection].map(item => route(collection, item.slug)));
+  const paths = (records, collection) => records[collection].flatMap(item => pageSlugs(item).map(id => route(collection, id)));
+  const names = collections.flatMap(collection => paths(active, collection));
+  const old = collections.flatMap(collection => paths(previous, collection));
   return { poster: data.poster, ...active, retired: [...new Set([...previous.retired, ...data.retired, ...old])].filter(name => !names.includes(name)).sort() };
 }
 
@@ -220,7 +236,7 @@ function purchaseOptions(item) {
     const name = row.selections.map((index, d) => item.dimensions[d].values[index]).filter(Boolean).join(' / ') || '默认规格';
     return row.channels.map(fulfillment => ({
       id: row.id + ':' + fulfillment, name, selections: row.selections,
-      cents: item.priceMode === 'hidden' ? null : Math.round(Number(row.price) * 100),
+      cents: item.priceMode === 'hidden' || row.price === '' ? null : Math.round(Number(row.price) * 100),
       fulfillment, channelLabel: channelLabels[fulfillment], stock: row.stock,
       ...(row.note ? { note: row.note } : {}), ...(row.deliveryNote ? { deliveryNote: row.deliveryNote } : {}),
       ...(row.legacyChannel === fulfillment ? { legacyName: row.legacyName } : {})
@@ -230,7 +246,8 @@ function purchaseOptions(item) {
 
 function displayPrice(item) {
   if (item.priceMode === 'hidden') return '价格待公布';
-  const prices = item.variants.map(option => Number(option.price));
+  const prices = item.variants.filter(option => option.price !== '').map(option => Number(option.price));
+  if (!prices.length) return '价格待公布';
   return usd.format(Math.min(...prices)) + (Math.max(...prices) > Math.min(...prices) ? ' 起' : '') + (item.unit ? ' / ' + escape(item.unit) : '');
 }
 
@@ -251,7 +268,7 @@ function detailActions(collection, item) {
   if (item.preview && item.publicItem) return detailActions(collection, item.publicItem);
   if (item.preview) return '<div class="detail-actions"><button type="button" data-preview-action>分享</button><button type="button" class="favorite-button" data-preview-action>收藏</button></div>';
   return `<div class="detail-actions">
-<button type="button" data-share="${canonicalUrl(route(collection, item.slug))}" hidden>分享</button>
+<button type="button" data-share="${canonicalUrl(pageRoute(collection, item))}" hidden>分享</button>
 ${favoriteButton(collection, item)}
 </div>`;
 }
@@ -261,7 +278,7 @@ function productCard(item, saved = false) {
   const price = item.priceMode === 'hidden' ? '' : `${item.sample ? '样例 · ' : ''}${displayPrice(item)}`;
   const metadata = [item.status === 'draft' ? '草稿 · 仅供浏览' : '', price].filter(Boolean).join(' · ');
   return `<div class="tile product-card" data-region="${escape(item.region)}" data-category="${escape(item.category)}"${saved ? ` data-favorite-item="${href}" hidden` : ''}>
-<a class="tile-link" href="${href}"><span class="card-visual">${imageTag(item, 'cover') || '<span class="cover content-placeholder" aria-hidden="true"></span>'}${saved ? '' : favoriteMarker('products', item)}</span><span>${escape(item.title)}${metadata ? `<small class="article-meta">${metadata}</small>` : ''}</span></a>
+<a class="tile-link" href="${pageRoute('products', item)}"><span class="card-visual">${imageTag(item, 'cover') || '<span class="cover content-placeholder" aria-hidden="true"></span>'}${saved ? '' : favoriteMarker('products', item)}</span><span>${escape(item.title)}${metadata ? `<small class="article-meta">${metadata}</small>` : ''}</span></a>
 ${saved ? favoriteButton('products', item, true) : ''}
 </div>`;
 }
@@ -269,7 +286,7 @@ ${saved ? favoriteButton('products', item, true) : ''}
 function articleCard(item, large = false, saved = false) {
   const size = large ? 'cover' : 'mini';
   const pin = item.pinned ? '<span class="article-pin">置顶</span>' : '';
-  return `<a${large ? ' class="tile"' : ''} href="${route('articles', item.slug)}">
+  return `<a${large ? ' class="tile"' : ''} href="${pageRoute('articles', item)}">
 <span class="card-visual">${imageTag(item, size) || `<span class="${size} content-placeholder" aria-hidden="true"></span>`}${pin}${saved ? '' : favoriteMarker('articles', item)}</span>
 <div><span class="article-title">${escape(item.title)}</span>${articleMeta(item)}</div>
 </a>`;
@@ -311,19 +328,37 @@ function purchaseForm(item) {
   const options = purchaseOptions(item);
   const initial = options.find(option => option.stock === 'available') || options[0];
   const viewOnly = item.status === 'draft';
-  const radio = (name, value, title, checked) => `<label class="purchase-option"><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${escape(title)}</span>${name.startsWith('dimension-') ? '<small class="purchase-option-price" data-choice-info></small>' : ''}</label>`;
+  const cardNotes = item.dimensions.length === 1 && (item.publicItem?.slug ?? item.slug) === 'ai-account';
+  const radio = (name, value, title, { checked, disabled, note, stock, hidden } = {}) => {
+    const copy = note
+      ? `<span class="purchase-option-copy"><span class="purchase-option-name">${escape(title)}</span><small class="purchase-option-note">${escape(note)}</small></span>`
+      : `<span>${escape(title)}</span>`;
+    const info = name.startsWith('dimension-') ? `<small class="purchase-option-price"><span data-choice-price></span><span data-choice-stock${stock ? ' class="shop-stock"' : ''}>${stock || ''}</span></small>` : '';
+    return `<label class="purchase-option"${hidden ? ' hidden' : ''}><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}${disabled ? ' disabled' : ''}>${copy}${info}</label>`;
+  };
+  let matches = options;
   const fields = item.dimensions.map((dimension, d) => {
     const used = new Set(options.map(option => option.selections[d]));
+    const selected = initial.selections[d];
     const values = [...dimension.values, '不适用'].map((name, i) => {
       const index = i === dimension.values.length ? -1 : i;
-      return used.has(index) ? radio('dimension-' + d, index, name, initial.selections[d] === index) : '';
+      if (!used.has(index)) return '';
+      const branch = matches.filter(option => option.selections[d] === index);
+      const stock = branch.length && branch.every(option => option.stock === branch[0].stock) ? stockLabels[branch[0].stock] : '';
+      return radio('dimension-' + d, index, name, {
+        checked: selected === index, disabled: !branch.length,
+        hidden: index === -1 && !branch.length, note: cardNotes ? branch[0]?.note : '', stock
+      });
     }).join('');
-    return `<fieldset class="purchase-options" data-dimension="${d}"><legend>${escape(dimension.name)}</legend>${values}</fieldset>`;
+    const skip = matches.every(option => option.selections[d] === -1);
+    matches = matches.filter(option => option.selections[d] === selected);
+    return `<fieldset class="purchase-options" data-dimension="${d}"${skip ? ' hidden' : ''}><legend>${escape(dimension.name)}</legend>${values}</fieldset>`;
   }).join('\n');
-  return `<form class="purchase-form" method="post" data-purchase="${escape(item.slug)}" data-options="${escape(JSON.stringify(options))}"${item.preview ? ' data-draft-preview' : ''}${viewOnly ? ' data-view-only' : ''}${item.sample ? ' data-sample' : ''}>
+  const unitPrice = initial.cents === null ? '价格待公布' : usd.format(initial.cents / 100);
+  return `<form class="purchase-form" method="post" data-purchase="${escape(item.slug)}" data-options="${escape(JSON.stringify(options))}"${stockLabels[initial.stock] ? ' data-pending-selection' : ''}${item.preview ? ' data-draft-preview' : ''}${viewOnly ? ' data-view-only' : ''}${item.sample ? ' data-sample' : ''}>
 ${fields}
-<p class="shop-hint" data-variant-note hidden></p>
-${item.priceMode !== 'hidden' ? `<p class="selected-price">组合单价 <strong data-unit-price>${usd.format(initial.cents / 100)}</strong></p>` : ''}
+${cardNotes ? '' : '<p class="shop-hint" data-variant-note hidden></p>'}
+${item.priceMode !== 'hidden' ? `<p class="selected-price">组合单价 <strong data-unit-price>${unitPrice}</strong></p>` : ''}
 <div class="shop-quantity">
 <label for="purchase-quantity">数量</label>
 <div class="quantity-stepper">
@@ -334,11 +369,11 @@ ${item.priceMode !== 'hidden' ? `<p class="selected-price">组合单价 <strong 
 </div>
 <fieldset class="purchase-options" data-delivery><legend>交付渠道</legend>
 <p data-single-channel hidden></p>
-${Object.entries(channelLabels).map(([key, name]) => radio('fulfillment', key, name, key === initial.fulfillment)).join('')}
+${Object.entries(channelLabels).map(([key, name]) => radio('fulfillment', key, name, { checked: key === initial.fulfillment })).join('')}
 <p class="shop-hint" data-channel-note hidden></p>
 ${item.delivery && !Object.values(channelLabels).includes(item.delivery) ? `<p class="shop-hint">交付说明 · ${escape(item.delivery)}</p>` : ''}
 </fieldset>
-<div class="purchase-total"><span>${item.sample ? '样例小计' : '商品小计'}</span><output aria-live="polite">${initial.cents === null ? '价格待公布' : usd.format(initial.cents / 100)}</output></div>
+<div class="purchase-total"><span>${item.sample ? '样例小计' : '商品小计'}</span><output aria-live="polite">${unitPrice}</output></div>
 <div class="shop-actions"><button type="submit" class="shop-primary" disabled>${viewOnly ? '仅供浏览' : '加入购物车'}</button><a class="pill" href="cart.html">查看购物车</a></div>
 <p class="shop-status" role="status"></p>
 </form>`;
@@ -400,7 +435,7 @@ function articleDetails(item, products) {
     ...item.tags.filter(tag => tag !== year).map(tag => `<li>${escape(tag)}</li>`)
   ].join('');
   const related = item.related.map(id => products.find(product => product.slug === id)).filter(Boolean);
-  const links = related.length ? `<nav class="content-actions" aria-label="相关产品">${related.map(product => `<a class="pill" href="${route('products', product.slug)}">${escape(product.title)}</a>`).join('')}</nav>` : '';
+  const links = related.length ? `<nav class="content-actions" aria-label="相关产品">${related.map(product => `<a class="pill" href="${pageRoute('products', product)}">${escape(product.title)}</a>`).join('')}</nav>` : '';
   const first = item.blocks[0];
   const hero = ['image', 'cover'].includes(first?.type) ? bodyBlock(first, item, { hero: true }) : '';
   const sections = [];
@@ -570,12 +605,26 @@ export function detail(shell, collection, item, products) {
   if (!available || (item.preview && !item.publicItem)) return searchHead(html);
   const indexable = !item.preview && item.status === 'published';
   item = item.publicItem || item;
-  const file = route(collection, item.slug);
+  const file = pageRoute(collection, item);
   const firstParagraph = article ? item.blocks.find(block => block.type === 'text')?.text : item.body;
   const excerpt = Array.from((firstParagraph || '').replace(/\s+/g, ' ').trim());
   const summary = item.summary || (excerpt.length > 160 ? excerpt.slice(0, 159).join('') + '…' : excerpt.join('')) || item.title;
   const description = article ? summary : `了解${item.title}的使用说明与规格示例。本站的产品页面和购物车用于学习与演示。`;
   return searchHead(html, file, indexable ? description : '', shareMetadata(item, file, summary, article));
+}
+
+function redirectPage(file) {
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=${file}">
+<title>网址已更新 · NijiEhon</title>
+</head>
+<body><p><a href="${file}">打开页面</a></p></body>
+</html>
+`;
 }
 
 export function render(data, read) {
@@ -593,7 +642,8 @@ export function render(data, read) {
   pages.set('favorite-products.html', favoritesPage(productsShell, 'products', products));
   pages.set('favorite-articles.html', favoritesPage(researchShell, 'articles', articles));
   const catalog = products.map(item => ({
-    slug: item.slug, title: item.title, image: item.image, status: item.status, sample: item.sample, options: purchaseOptions(item)
+    slug: item.slug, ...(item.pageSlug ? { href: pageRoute('products', item) } : {}),
+    title: item.title, image: item.image, status: item.status, sample: item.sample, options: purchaseOptions(item)
   }));
   pages.set('catalog.js', `// Generated by tools/admin/content.mjs.\nexport const catalog = ${JSON.stringify(catalog, null, 2)};\n`);
   const researchCards = [
@@ -604,7 +654,7 @@ export function render(data, read) {
   const indexable = Object.keys(publicDescriptions);
   for (const collection of collections) {
     for (const item of data[collection]) {
-      const file = route(collection, item.slug);
+      const file = pageRoute(collection, item);
       pages.set(file, detail(collection === 'products' ? productsShell : researchShell, collection, item, products));
       if (item.status === 'published') indexable.push(file);
     }
@@ -613,7 +663,14 @@ export function render(data, read) {
     const collection = name.startsWith('product-') ? 'products' : 'articles';
     pages.set(name, detail(collection === 'products' ? productsShell : researchShell, collection, { title: collection === 'products' ? '产品已下架' : '文章已撤下', status: 'archived' }, products));
   }
-  const search = collections.toReversed().flatMap(collection => data[collection].map(item => `  ${JSON.stringify([route(collection, item.slug), item.title, collection === 'products' ? '产品' : '指南', [item.keywords, item.summary, item.category, item.region, item.author, ...(item.tags || [])].filter(Boolean).join(' ')])},`));
+  const redirects = ['# Generated by tools/admin/content.mjs.'];
+  for (const [from, to] of pageRedirects(data)) {
+    pages.set(from, redirectPage(to));
+    const path = from.slice(0, -5);
+    redirects.push(...[from, path, path + '/'].map(source => `/${source} /${to.slice(0, -5)} 301`));
+  }
+  pages.set('_redirects', redirects.join('\n') + '\n');
+  const search = collections.toReversed().flatMap(collection => data[collection].map(item => `  ${JSON.stringify([pageRoute(collection, item), item.title, collection === 'products' ? '产品' : '指南', [item.keywords, item.summary, item.category, item.region, item.author, ...(item.tags || [])].filter(Boolean).join(' ')])},`));
   pages.set('site.js', slot(read('site.js'), 'search', search.join('\n'), true));
   for (const [file, description] of Object.entries(publicDescriptions)) {
     pages.set(file, searchHead(pages.get(file) ?? read(file), file, description));

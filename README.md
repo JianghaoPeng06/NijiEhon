@@ -39,7 +39,7 @@ nijiehon.com 的国际数字生活网站，使用原生多页 HTML、CSS 和 Jav
 
 ## 本地内容后台
 
-Windows 双击 [打开后台.cmd](tools/admin/打开后台.cmd) 或桌面上的 **NijiEhon 后台**，会打开独立窗口。也可以运行 `node tools/admin/server.mjs` 后访问 [本地后台](http://127.0.0.1:5621/)。在后台编辑、预览并生成内容，再到 GitHub Desktop 提交和推送。换电脑、草稿迁移和维护见 [后台使用说明](tools/admin/README.md)。
+Windows 双击 [打开后台.cmd](tools/admin/打开后台.cmd) 或桌面上的 **NijiEhon 后台**，会启动本机服务并用默认浏览器打开后台。服务运行时可直接访问 [本地后台](http://127.0.0.1:5621/)。在后台编辑、预览并生成内容，再到 GitHub Desktop 提交和推送。换电脑、草稿迁移和维护见 [后台使用说明](tools/admin/README.md)。
 
 ## 页面和跳转
 

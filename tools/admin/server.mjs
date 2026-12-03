@@ -4,8 +4,8 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collections, compareArticles, detail, imagePath, normalizePoster, normalizeRecord, recordImages, render, route, snapshot, verifyArticleCover } from './content.mjs';
-import { articleSlug, contentSlugs, productSlug } from './public/slug.js';
+import { collections, compareArticles, detail, imagePath, normalizePoster, normalizeRecord, pageRedirects, recordImages, render, snapshot, verifyArticleCover } from './content.mjs';
+import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route } from './public/slug.js';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(admin, '../..');
@@ -18,7 +18,7 @@ const hash = content => createHash('sha256').update(content).digest('hex');
 const json = data => `${JSON.stringify(data, null, 2)}\n`;
 const readSite = file => readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
-const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/purchase-options.js', 'purchase-options.js'], ['/variant-editor.js', 'variant-editor.js']]);
+const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/slug.js', 'slug.js'], ['/purchase-options.js', 'purchase-options.js'], ['/variant-editor.js', 'variant-editor.js']]);
 const publicPath = /^(?:[a-z0-9-]+\.(?:html|css|js)|assets\/(?:[a-z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|webp|woff2))$/;
 const retiredPath = /^(?:product|guide)-[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
 const deleteEndpoints = new Map([['/api/delete-product', 'products'], ['/api/delete-article', 'articles']]);
@@ -36,6 +36,10 @@ function normalizeData(data) {
     return article;
   }).sort(compareArticles);
   if (data.retired.some(name => !retiredPath.test(name))) throw new Error('已发布数据中包含无效的历史地址。');
+  for (const collection of collections) {
+    const names = data[collection].flatMap(pageSlugs);
+    if (new Set(names).size !== names.length) throw new Error('已保存数据中包含重复的网址标识。');
+  }
   return data;
 }
 
@@ -158,6 +162,8 @@ function asPreview(collection, item, slug) {
 
 function preview(response, url, file) {
   if (file === 'robots.txt') return staticFile(response, path.join(root, file));
+  const trailingSlash = /^(?:product|guide)-[a-z0-9-]+\/$/.test(file);
+  if (trailingSlash) file = file.slice(0, -1);
   if (/^[a-z0-9-]+$/.test(file)) file += '.html';
   const isSitemap = file === 'sitemap.xml';
   if (file === '404.html' || (!isSitemap && !publicPath.test(file))) return previewNotFound(response);
@@ -166,9 +172,15 @@ function preview(response, url, file) {
   const data = snapshot(saved.data, published().data);
   if (url.searchParams.has('draft') && retiredPath.test(file)) {
     const collection = file.startsWith('product-') ? 'products' : 'articles';
-    const item = saved.data[collection].find(record => route(collection, record.slug) === file);
+    const item = saved.data[collection].find(record => pageRoute(collection, record) === file);
     if (item) return send(response, 200, types['.html'], detail(readSite(collection === 'products' ? 'products.html' : 'research.html'), collection, asPreview(collection, item, item.slug), data.products));
   }
+  const targetPage = pageRedirects(data).get(file);
+  if (targetPage) {
+    response.writeHead(301, { Location: '/preview/' + targetPage.slice(0, -5) + url.search, 'Cache-Control': 'no-store' });
+    return response.end();
+  }
+  if (trailingSlash) return previewNotFound(response);
   const generated = render(data, readSite).get(file);
   if (generated !== undefined) return send(response, 200, types[path.extname(file)], generated);
   const target = path.join(root, file);
@@ -182,6 +194,7 @@ async function handle(request, response) {
   const endpoint = url.pathname;
   if (request.method === 'GET') {
     if (adminFiles.has(endpoint)) return staticFile(response, path.join(admin, 'public', adminFiles.get(endpoint)));
+    if (endpoint === '/api/health') return sendJson(response, 200, { service: 'nijiehon-admin', workspace: root });
     if (endpoint === '/api/state') return sendJson(response, 200, state());
     if (endpoint.startsWith('/preview/')) return preview(response, url, endpoint.slice(9) || 'index.html');
   }
@@ -196,13 +209,14 @@ async function handle(request, response) {
   }
   const payload = JSON.parse((await readBody(request, 1024 * 1024)).toString());
   const saved = state();
-  if (payload.revision !== saved.revision) return sendJson(response, 409, { error: '内容已在其他窗口修改。请复制未保存的文字，刷新后继续。' });
+  const previewRequest = endpoint === '/api/preview-article' || endpoint === '/api/preview-product';
+  if (!previewRequest && payload.revision !== saved.revision) return sendJson(response, 409, { error: '内容已在其他窗口修改。请复制未保存的文字，刷新后继续。' });
   if (deletion) {
     const list = saved.data[deletion];
     const index = list.findIndex(item => item.slug === payload.slug);
     if (index < 0) return sendJson(response, 404, { error: deletion === 'articles' ? '找不到要删除的文章。' : '找不到要删除的商品。' });
-    list.splice(index, 1);
-    saved.data.retired.push(route(deletion, payload.slug));
+    const [item] = list.splice(index, 1);
+    saved.data.retired.push(...pageSlugs(item).map(id => route(deletion, id)));
     if (deletion === 'products') {
       for (const article of saved.data.articles) article.related = article.related.filter(slug => slug !== payload.slug);
     }
@@ -210,7 +224,7 @@ async function handle(request, response) {
     const selected = list[Math.min(index, list.length - 1)]?.slug;
     return sendJson(response, 200, { ...saved, selected });
   }
-  if (endpoint === '/api/preview-article' || endpoint === '/api/preview-product') {
+  if (previewRequest) {
     const article = endpoint === '/api/preview-article';
     const collection = article ? 'articles' : 'products';
     const values = payload.values;
@@ -226,26 +240,25 @@ async function handle(request, response) {
       verifyImage(saved.data.poster.image);
     } else {
       if (!collections.includes(payload.collection)) throw new Error('无法识别内容类型。');
+      const collection = payload.collection;
       const values = payload.values;
-      if (payload.collection === 'articles' || !values.slug?.trim()) {
-        if (payload.original !== null) values.slug = payload.original;
-        else {
-          const reserved = contentSlugs(saved.data, payload.collection);
-          values.slug = payload.collection === 'articles'
-            ? articleSlug(values.title || '', values.englishTitle || '', reserved)
-            : productSlug(values.title || '', reserved);
-        }
-      }
-      const item = normalizeRecord(payload.collection, values);
-      if (payload.collection === 'articles') verifyArticleCover(item);
+      const list = saved.data[collection];
+      const index = list.findIndex(record => record.slug === payload.original);
+      if (payload.original != null && index < 0) throw new Error('找不到要编辑的内容。');
+      const existing = list[index];
+      const reserved = contentSlugs(saved.data, collection, existing?.slug);
+      const requested = values.pageSlug?.trim() || (existing ? (existing.pageSlug ?? existing.slug) : values.slug?.trim());
+      const address = requested || (collection === 'articles'
+        ? articleSlug(values.title || '', values.englishTitle || '', reserved)
+        : productSlug(values.title || '', reserved));
+      const history = existing ? pageSlugs(existing) : [];
+      if (reserved.has(address) && !history.includes(address)) throw new Error('此网址标识已被使用，请换一个。');
+      const item = normalizeRecord(collection, { ...values, slug: existing?.slug ?? address, pageSlug: address, pageAliases: history });
+      if (collection === 'articles') verifyArticleCover(item);
       for (const image of recordImages(item)) verifyImage(image);
-      const list = saved.data[payload.collection];
-      const index = list.findIndex(record => record.slug === item.slug);
-      if (payload.original !== null && (payload.original !== item.slug || index < 0)) throw new Error('已保存内容的网址不能更改。');
-      if (payload.original === null && (index >= 0 || saved.data.retired.includes(route(payload.collection, item.slug)))) throw new Error('此网址已被使用。');
       if (index < 0) list.push(item);
       else list[index] = item;
-      if (payload.collection === 'articles') list.sort(compareArticles);
+      if (collection === 'articles') list.sort(compareArticles);
       selected = item.slug;
     }
     saveDraft(saved);

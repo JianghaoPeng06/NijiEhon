@@ -625,14 +625,21 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
-.purchase-option:has(input:checked) { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); background: #f3f8fd }
+.purchase-option:has(input:enabled:checked) { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); background: #f3f8fd }
+.purchase-form[data-pending-selection] .purchase-option:has(input:enabled:checked) {
+  border-color: #b46a43;
+  box-shadow: inset 0 0 0 1px #b46a43;
+  background: #fff7ef;
+}
 .purchase-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px }
+.purchase-option:has(input:disabled) { border-color: #dadade; background: #f6f6f8; color: #66666d; cursor: default }
 .purchase-option input { position: absolute; inline-size: 1px; block-size: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0 }
 .purchase-option-copy { display: grid; min-width: 0; gap: .2rem; line-height: 1.4 }
 .purchase-option-name, .purchase-option-note { overflow-wrap: anywhere }
 .purchase-option-note { color: var(--muted); white-space: pre-line; font-weight: 400 }
-.purchase-option-price { max-width: 65%; text-align: end; color: var(--muted); overflow-wrap: anywhere; font-weight: 550 }
-.shop-stock { color: #a13926; font-size: .875rem; font-weight: 550 }
+.purchase-option-price { flex: 0 0 auto; max-width: 45%; display: grid; gap: .15rem; text-align: end; color: var(--muted); overflow-wrap: anywhere; font-weight: 550 }
+.purchase-option-price > :empty { display: none }
+.shop-stock { color: #b12f24; font-size: .875rem; font-weight: 550 }
 .shop-quantity { display: flex; align-items: center; gap: .55rem; font-size: .9375rem; white-space: nowrap }
 .shop-quantity input { width: 5.25rem; min-height: var(--control-size); padding-inline: .625rem; text-align: center }
 .quantity-stepper { display: inline-grid; grid-template-columns: var(--control-size) minmax(2.75rem, 3.5rem) var(--control-size); align-items: center; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--field) }
@@ -667,7 +674,7 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .cart-item-detail { overflow-wrap: anywhere }
 .cart-item-detail h2 { font-size: clamp(1rem, 2vw, 1.25rem) }
 .cart-item-detail p { margin: .25rem 0 0; color: var(--muted); font-size: .875rem }
-.cart-item-detail .shop-stock { color: #a13926 }
+.cart-item-detail .shop-stock { color: #b12f24 }
 .cart-item-title[href]:hover { text-decoration: underline; text-underline-offset: .2em }
 .cart-item-controls { display: grid; justify-items: end; gap: .3rem }
 .cart-line-total { font-size: 1.2rem; white-space: nowrap }

@@ -1,16 +1,12 @@
 import { catalog } from './catalog.js';
-import { money, observeCart, quantityWithinLimits, readCart, updateCart } from './shop.js';
+import { canKeepCartOption, matchesCartOption, money, observeCart, quantityWithinLimits, readCart, stockLabels, updateCart } from './shop.js';
 
 const products = new Map(catalog.map(item => [item.slug, item]));
 const cartCount = document.querySelector('[data-cart-count]');
 const page = document.querySelector('[data-cart]');
 
-function purchasable(product, option) {
-  return !!option && product.status === 'published' && !product.sample && option.stock === 'available' && option.cents !== null;
-}
-
-function matchesOption(line, option) {
-  return line.optionId ? line.optionId === option.id : line.variant === option.legacyName;
+function canKeepOption(product, option) {
+  return product?.status === 'published' && !product.sample && canKeepCartOption(option);
 }
 
 function sameLine(line, reference) {
@@ -26,9 +22,9 @@ function optionLabel(option) {
 function cartLines() {
   return readCart().map(line => {
     const product = products.get(line.slug);
-    const option = product?.options.find(option => matchesOption(line, option));
-    const available = purchasable(product, option);
-    return { line, product, option, available };
+    const option = product?.options.find(option => matchesCartOption(line, option));
+    const retained = canKeepOption(product, option);
+    return { line, product, option, retained, available: retained && option.stock === 'available' };
   });
 }
 
@@ -56,7 +52,7 @@ if (page) {
   const editQuantity = editForm.elements.quantity;
   let editing;
 
-  function renderItem({ line, product, option, available }, index) {
+  function renderItem({ line, product, option, retained, available }, index) {
     const item = template.content.firstElementChild.cloneNode(true);
     item.dataset.index = index;
     item.dataset.slug = line.slug;
@@ -64,7 +60,7 @@ if (page) {
     item.dataset.optionId = line.optionId || '';
     const name = item.querySelector('.cart-item-title');
     name.textContent = product?.title || line.title;
-    if (product) name.href = `product-${product.slug}.html`;
+    if (product) name.href = product.href ?? `product-${product.slug}.html`;
     const image = item.querySelector('img');
     if (product?.image) image.src = product.image;
     else image.hidden = true;
@@ -72,7 +68,8 @@ if (page) {
     item.querySelector('.cart-variant').textContent = description;
     const stock = item.querySelector('.shop-stock');
     stock.hidden = available;
-    stock.textContent = product?.status === 'draft' ? '草稿 · 仅供浏览' : option?.stock === 'restock' ? '等补货' : '此规格暂不可购买';
+    stock.textContent = product?.status === 'draft' ? '草稿 · 仅供浏览' :
+      (stockLabels[option?.stock] || '此规格暂不可购买');
     item.querySelector('.cart-line-total').textContent = available ? money(option.cents * line.quantity) : '—';
     const checkbox = item.querySelector('[data-control="selected"]');
     checkbox.checked = available && line.selected;
@@ -80,10 +77,10 @@ if (page) {
     checkbox.setAttribute('aria-label', `结算 ${name.textContent} · ${description}`);
     const quantity = item.querySelector('[data-control="quantity"]');
     quantity.value = line.quantity;
-    quantity.disabled = !available;
+    quantity.disabled = !retained;
     quantity.setAttribute('aria-label', `${name.textContent} · ${description}的数量`);
     const editButton = item.querySelector('[data-control="edit"]');
-    editButton.disabled = !product?.options.some(option => purchasable(product, option));
+    editButton.disabled = !product?.options.some(option => canKeepOption(product, option));
     editButton.setAttribute('aria-label', `编辑 ${name.textContent} · ${description}的选项`);
     item.querySelector('[data-control="remove"]').setAttribute('aria-label', `移除 ${name.textContent} · ${description}`);
     return item;
@@ -117,9 +114,10 @@ if (page) {
     checkout.querySelector('[data-checkout-shipping]').textContent = !selected.length ? '—' : physical ? '待确认' : '无需配送';
     checkout.querySelector('[data-checkout-tax]').textContent = selected.length ? '待确认' : '—';
     checkout.querySelectorAll('[data-checkout-subtotal]').forEach(output => { output.textContent = money(total); });
+    const waiting = lines.some(item => item.retained && !item.available);
     checkout.querySelector('[data-checkout-note]').textContent = selected.length
-      ? '合计仅包含商品金额。订单和付款暂未开放。'
-      : '请选择要结算的商品。';
+      ? (waiting ? '合计仅包含已勾选的可售商品。' : '合计仅包含商品金额。') + '订单和付款暂未开放。'
+      : waiting ? '待补货和筹备中的商品已保留，恢复可售后可计入结算。' : '请选择要结算的商品。';
   }
 
   function edit(control) {
@@ -141,7 +139,8 @@ if (page) {
 
   function updateEditTotal() {
     const option = currentEditOption();
-    editForm.querySelector('output').value = option ? money(option.cents * quantityWithinLimits(editQuantity.value)) : '—';
+    editForm.querySelector('output').value = option?.cents != null
+      ? money(option.cents * quantityWithinLimits(editQuantity.value)) : '价格待公布';
     editStatus.textContent = '';
   }
 
@@ -150,12 +149,15 @@ if (page) {
     const entry = cartLines().find(({ line }) => sameLine(line, reference));
     if (!entry?.product) return;
     const { line, product } = entry;
-    const options = product.options.filter(option => purchasable(product, option));
+    const options = product.options.filter(option => canKeepOption(product, option));
     if (!options.length) return;
     editing = { ...line, product };
     editForm.querySelector('[data-edit-product]').textContent = product.title;
-    variantSelect.replaceChildren(...options.map(option => new Option(`${optionLabel(option)} · ${money(option.cents)}`, option.id)));
-    variantSelect.value = (options.find(option => matchesOption(line, option)) || options[0]).id;
+    variantSelect.replaceChildren(...options.map(option => new Option(
+      [optionLabel(option), option.cents === null ? '价格待公布' : money(option.cents), stockLabels[option.stock]].filter(Boolean).join(' · '),
+      option.id
+    )));
+    variantSelect.value = (options.find(option => matchesCartOption(line, option)) || options[0]).id;
     editQuantity.value = line.quantity;
     updateEditTotal();
     dialog.showModal();
@@ -165,7 +167,7 @@ if (page) {
   editForm.addEventListener('submit', event => {
     event.preventDefault();
     const option = currentEditOption();
-    if (!option || !purchasable(editing.product, option)) return;
+    if (!option || !canKeepOption(editing.product, option)) return;
     const count = editQuantity.valueAsNumber;
     let issue = '';
     try {
@@ -176,7 +178,7 @@ if (page) {
           return false;
         }
         const line = items[index];
-        const duplicate = items.find(item => item !== line && item.slug === editing.slug && matchesOption(item, option));
+        const duplicate = items.find(item => item !== line && item.slug === editing.slug && matchesCartOption(item, option));
         if (duplicate && duplicate.quantity + count > 99) {
           issue = '合并后此规格会超过 99 件，请减少数量。';
           return false;

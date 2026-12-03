@@ -85,7 +85,7 @@ export const catalog = [
   },
   {
     "slug": "2",
-    "title": "Apple 账号注册",
+    "title": "Apple 账号设置指南",
     "image": "assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png",
     "status": "published",
     "sample": false,
@@ -104,7 +104,7 @@ export const catalog = [
       },
       {
         "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C:digital",
-        "name": "代注册",
+        "name": "注册协助",
         "selections": [
           1
         ],
@@ -112,13 +112,13 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
-        "legacyName": "代注册"
+        "legacyName": "注册协助"
       }
     ]
   },
   {
     "slug": "google-account",
-    "title": "Google 账号注册",
+    "title": "Google 账号设置指南",
     "image": "assets/content/a239773e585d3c32b3818597ab0bc6e4067d77635cdcf9937544f6695e3faa52.jpg",
     "status": "published",
     "sample": false,
@@ -137,7 +137,7 @@ export const catalog = [
       },
       {
         "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C:digital",
-        "name": "代注册",
+        "name": "注册协助",
         "selections": [
           1
         ],
@@ -145,20 +145,20 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
-        "legacyName": "代注册"
+        "legacyName": "注册协助"
       }
     ]
   },
   {
     "slug": "ai-account",
-    "title": "AI 账号注册",
+    "title": "AI 工具入门服务",
     "image": "assets/content/f938e335a0416eac964eb4985d0ac17e35a9a5e581259c42c47b3afb830db01d.jpg",
     "status": "published",
     "sample": false,
     "options": [
       {
         "id": "legacy-%E6%B3%A8%E5%86%8C%E6%95%99%E5%AD%A6:digital",
-        "name": "注册教学",
+        "name": "基础版",
         "selections": [
           0
         ],
@@ -166,37 +166,32 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
-        "note": "协助和教学使用AI",
-        "deliveryNote": "购买请联系客服",
+        "note": "自助注册与环境自检图文指引，涵盖地区核对、邮箱准备、浏览器检查与订阅前清单。",
         "legacyName": "注册教学"
       },
       {
-        "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C:digital",
-        "name": "代注册",
+        "id": "remote-guidance:digital",
+        "name": "进阶版",
         "selections": [
           1
         ],
-        "cents": 800,
+        "cents": null,
         "fulfillment": "digital",
         "channelLabel": "线上交付",
-        "stock": "available",
-        "note": "须提供您的个人账号以便注册和您绑定的AI账号",
-        "deliveryNote": "购买请联系客服",
-        "legacyName": "代注册"
+        "stock": "planned",
+        "note": "一对一远程环境配置与官方订阅支付答疑，操作和付款由本人完成。"
       },
       {
-        "id": "legacy-%E8%B4%AD%E4%B9%B0%E8%B4%A6%E5%8F%B7:digital",
-        "name": "购买账号",
+        "id": "sim-and-ai-guide:physical",
+        "name": "组合包",
         "selections": [
           2
         ],
-        "cents": 2000,
-        "fulfillment": "digital",
-        "channelLabel": "线上交付",
-        "stock": "restock",
-        "note": "成品账号售卖",
-        "deliveryNote": "购买请联系客服",
-        "legacyName": "购买账号"
+        "cents": null,
+        "fulfillment": "physical",
+        "channelLabel": "货物运输",
+        "stock": "planned",
+        "note": "海外通信卡及激活说明，附主流 AI 工具的入门指引。"
       }
     ]
   },

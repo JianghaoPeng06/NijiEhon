@@ -13,11 +13,22 @@ const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
 const origin = 'https://nijiehon.com';
 const published = JSON.parse(fs.readFileSync(path.join(root, 'tools/admin/published.json'), 'utf8'));
 const indexable = new Set(['index.html', 'products.html', 'research.html', 'terms.html', 'privacy.html', 'statement.html']);
+const expectedRedirects = [];
 for (const [items, prefix] of [[published.products, 'product'], [published.articles, 'guide']]) {
   for (const item of items) {
-    if (item.status === 'published') indexable.add(`${prefix}-${item.slug}.html`);
+    const current = item.pageSlug ?? item.slug;
+    const target = `${prefix}-${current}`;
+    if (item.status === 'published') indexable.add(target + '.html');
+    for (const alias of new Set([item.slug, ...(item.pageAliases || [])])) {
+      if (alias === current) continue;
+      const source = `${prefix}-${alias}`;
+      assert(pages.includes(source + '.html'), `Missing redirect page: ${source}`);
+      for (const entry of [source + '.html', source, source + '/']) expectedRedirects.push(`/${entry} /${target} 301`);
+    }
   }
 }
+const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8').split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+assert.deepEqual(redirects.sort(), expectedRedirects.sort(), 'Page redirects must point directly to the current URLs');
 const canonical = file => `${origin}/${file === 'index.html' ? '' : file.slice(0, -5)}`;
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
 const sitemapUrls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), match => match[1]);

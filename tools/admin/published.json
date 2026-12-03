@@ -11,7 +11,7 @@
       "summary": "需要一个美国号码用于日常联系或低频收发短信？实体 SIM 和 eSIM 两种规格均包含激活服务。",
       "image": "assets/content/1190b53af63e5498e1394631e11a460d030043ba2dea7879c88a55085db448b7.jpg",
       "imageAlt": "",
-      "keywords": "Ultra Mobile SIM eSIM 美国 电话卡 手机卡 包激活 等补货",
+      "keywords": "Ultra Mobile SIM eSIM 美国 电话卡 手机卡 包激活 待补货",
       "status": "published",
       "weight": 4,
       "region": "美国",
@@ -71,7 +71,7 @@
       ],
       "body": "## 选卡之前\n\n实体 SIM 需要兼容的卡槽。选择 eSIM 时，请核对完整机型、销售地区和运营商支持。两种规格都要确认设备已解锁。\n\n## 激活与后续使用\n\n两种规格均含激活。购买前可以先确认交付方式和激活流程。套餐续费、漫游资费及号码有效期以 Ultra Mobile 的说明为准。",
       "delivery": "货物运输",
-      "notice": "两种规格正在等补货。第三方平台是否接受该号码，以及能否收到验证码，以使用时的验证结果为准。",
+      "notice": "第三方平台是否接受该号码，以及能否收到验证码，以使用时的验证结果为准。",
       "sample": false
     },
     {
@@ -162,11 +162,11 @@
     },
     {
       "slug": "2",
-      "title": "Apple 账号注册",
-      "summary": "想为特定地区的 App 或 Apple 服务准备账号？可选注册教学或代注册。",
+      "title": "Apple 账号设置指南",
+      "summary": "了解 Apple 账号的创建和安全设置。可查看自主注册教程，也可了解注册流程答疑。",
       "image": "assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png",
       "imageAlt": "",
-      "keywords": "苹果 Apple ID Apple 账户 Apple 账号 注册教学 代注册",
+      "keywords": "苹果 Apple ID Apple 账户 注册教学 注册协助 安全设置",
       "status": "published",
       "gallery": [
         {
@@ -194,7 +194,7 @@
           "name": "规格",
           "values": [
             "注册教学",
-            "代注册"
+            "注册协助"
           ]
         }
       ],
@@ -226,22 +226,22 @@
           "stock": "available",
           "note": "",
           "deliveryNote": "",
-          "legacyName": "代注册",
+          "legacyName": "注册协助",
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 注册教学\n\n按步骤自行创建 Apple 账号，先确认账号地区，并准备可用的邮箱和可信电话号码。\n\n## 代注册\n\n开始前先确认目标地区、使用需求和验证方式。账号交接后，请用自己的联系方式维护安全与恢复设置。",
+      "body": "## 注册教学\n\n按官方步骤自行创建 Apple 账号，核对服务地区，并准备本人的邮箱和受信任的电话号码。\n\n## 注册协助\n\n了解注册步骤、验证要求和常见问题。注册和验证由本人在 Apple 官方页面完成。",
       "delivery": "",
       "notice": "应用购买和订阅按 Apple 的规则另行计费。",
       "sample": false
     },
     {
       "slug": "google-account",
-      "title": "Google 账号注册",
-      "summary": "为日常邮件或 Google 服务准备账号，可按需选择注册教学或代注册。",
+      "title": "Google 账号设置指南",
+      "summary": "了解 Google 账号的创建、验证和恢复设置。可查看自主注册教程，也可了解注册流程答疑。",
       "image": "assets/content/a239773e585d3c32b3818597ab0bc6e4067d77635cdcf9937544f6695e3faa52.jpg",
       "imageAlt": "蓝天下的河流与两岸城市建筑",
-      "keywords": "谷歌 Google 账户 Google 账号 注册教学 代注册",
+      "keywords": "谷歌 Google 账户 注册教学 注册协助 恢复邮箱",
       "status": "published",
       "weight": 3,
       "region": "多地区",
@@ -255,7 +255,7 @@
           "name": "规格",
           "values": [
             "注册教学",
-            "代注册"
+            "注册协助"
           ]
         }
       ],
@@ -287,37 +287,37 @@
           "stock": "available",
           "note": "",
           "deliveryNote": "",
-          "legacyName": "代注册",
+          "legacyName": "注册协助",
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 注册教学\n\n按步骤自行创建 Google 账号，了解用户名选择、验证及恢复信息设置。\n\n## 代注册\n\n先确认账号用途和可用的验证方式。账号交接后，请设置自己的恢复邮箱或电话号码。",
+      "body": "## 注册教学\n\n按官方步骤自行创建 Google 账号，了解用户名、验证和恢复信息设置。\n\n## 注册协助\n\n了解验证提示及恢复设置。注册和验证由本人在 Google 官方页面完成。",
       "delivery": "",
       "notice": "用户名可用性及注册验证要求以 Google 页面为准。",
       "sample": false
     },
     {
       "slug": "ai-account",
-      "title": "AI 账号注册",
-      "summary": "提供ChatGPT，Claude，Gemini，Grok，Muse等主流AI的使用教程，请在受支持的地区使用。",
+      "title": "AI 工具入门服务",
+      "summary": "提供 ChatGPT、Claude、Gemini、Grok、Muse 等工具的入门与自助配置指引。请在平台支持的地区通过官方渠道使用。",
       "image": "assets/content/f938e335a0416eac964eb4985d0ac17e35a9a5e581259c42c47b3afb830db01d.jpg",
       "imageAlt": "室内玻璃旋梯",
-      "keywords": "人工智能 AI 账户 AI 账号 注册教学 代注册",
+      "keywords": "ChatGPT Claude Gemini Grok Muse AI 入门 自主注册 环境自检 订阅 留学生",
       "status": "published",
       "weight": 4,
       "region": "多地区",
-      "category": "账户",
+      "category": "数字服务",
       "url": "",
       "currency": "USD",
       "priceMode": "priced",
       "unit": "",
       "dimensions": [
         {
-          "name": "规格",
+          "name": "选择服务方案",
           "values": [
-            "注册教学",
-            "代注册",
-            "购买账号"
+            "基础版",
+            "进阶版",
+            "组合包"
           ]
         }
       ],
@@ -332,45 +332,41 @@
           ],
           "price": "3",
           "stock": "available",
-          "note": "协助和教学使用AI",
-          "deliveryNote": "购买请联系客服",
+          "note": "自助注册与环境自检图文指引，涵盖地区核对、邮箱准备、浏览器检查与订阅前清单。",
+          "deliveryNote": "",
           "legacyName": "注册教学",
           "legacyChannel": "digital"
         },
         {
-          "id": "legacy-%E4%BB%A3%E6%B3%A8%E5%86%8C",
+          "id": "remote-guidance",
           "selections": [
             1
           ],
           "channels": [
             "digital"
           ],
-          "price": "8",
-          "stock": "available",
-          "note": "须提供您的个人账号以便注册和您绑定的AI账号",
-          "deliveryNote": "购买请联系客服",
-          "legacyName": "代注册",
-          "legacyChannel": "digital"
+          "price": "",
+          "stock": "planned",
+          "note": "一对一远程环境配置与官方订阅支付答疑，操作和付款由本人完成。",
+          "deliveryNote": ""
         },
         {
-          "id": "legacy-%E8%B4%AD%E4%B9%B0%E8%B4%A6%E5%8F%B7",
+          "id": "sim-and-ai-guide",
           "selections": [
             2
           ],
           "channels": [
-            "digital"
+            "physical"
           ],
-          "price": "20",
-          "stock": "restock",
-          "note": "成品账号售卖",
-          "deliveryNote": "购买请联系客服",
-          "legacyName": "购买账号",
-          "legacyChannel": "digital"
+          "price": "",
+          "stock": "planned",
+          "note": "海外通信卡及激活说明，附主流 AI 工具的入门指引。",
+          "deliveryNote": ""
         }
       ],
-      "body": "## 注册教学\n\n根据目标平台了解账号创建步骤，提前准备邮箱及平台要求的验证资料。\n\n## 代注册\n\n先确认平台、目标地区与使用需求，再根据平台要求安排注册。",
-      "delivery": "联系客服教学或直接线上交付",
-      "notice": "平台开放范围及验证规则以官方页面为准。会员订阅和用量费用请在选购前另行核对。请在受支持的地区下单。",
+      "body": "## 开始前准备\n\n确认你所在地区和设备符合所选平台的要求，准备本人可访问的邮箱，再按官方流程完成注册和验证。\n\n## 订阅与资料安全\n\n订阅、续费和付款由你在官方平台自主办理。请自行保管密码、验证码和付款资料。",
+      "delivery": "",
+      "notice": "服务范围为图文指引和配置答疑。平台订阅、用量费用与通信套餐费用以官方报价为准。本站购物车仅作流程演示。",
       "sample": false
     },
     {

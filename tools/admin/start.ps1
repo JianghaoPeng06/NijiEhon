@@ -1,4 +1,4 @@
-param([switch]$CreateShortcut)
+﻿param([switch]$CreateShortcut, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
 
@@ -19,44 +19,80 @@ if ($CreateShortcut) {
     return
 }
 
-$adminPort = if ($env:NIJIEHON_ADMIN_PORT) { [int]$env:NIJIEHON_ADMIN_PORT } else { 5621 }
-$url = "http://127.0.0.1:$adminPort/"
-
-function Test-Admin {
+function Get-AdminHealth([string]$Url) {
     try {
-        $result = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 1
-        return $result.Content -match 'id="generate"'
+        return Invoke-RestMethod -Uri ($Url + 'api/health') -TimeoutSec 1
     }
-    catch { return $false }
+    catch { return $null }
 }
 
+$lock = $null
+$locked = $false
 try {
-    $locations = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) | Where-Object { $_ }
-    $browser = foreach ($executable in 'Microsoft\Edge\Application\msedge.exe', 'Google\Chrome\Application\chrome.exe') {
-        foreach ($location in $locations) {
-            $candidate = Join-Path $location $executable
-            if (Test-Path -LiteralPath $candidate -PathType Leaf) { $candidate }
+    $adminPort = if ($env:NIJIEHON_ADMIN_PORT) { [int]$env:NIJIEHON_ADMIN_PORT } else { 5621 }
+    if ($adminPort -lt 1 -or $adminPort -gt 65535) { throw '请将 NIJIEHON_ADMIN_PORT 设为 1 到 65535 之间的端口。' }
+    $url = "http://127.0.0.1:$adminPort/"
+    $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+    $lock = [Threading.Mutex]::new($false, "Local\NijiEhon.Admin.$adminPort")
+    try {
+        $locked = $lock.WaitOne(12000)
+    }
+    catch [Threading.AbandonedMutexException] { $locked = $true }
+    if (-not $locked) { throw "另一个启动窗口还在打开 $url，请稍后再试。" }
+    $health = Get-AdminHealth $url
+    if (-not $health) {
+        $listeners = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners()
+        if ($listeners | Where-Object { $_.Port -eq $adminPort -and $_.Address.ToString() -in @('127.0.0.1','0.0.0.0') }) {
+            $deadline = [DateTime]::UtcNow.AddSeconds(5)
+            do {
+                $health = Get-AdminHealth $url
+                if ($health) { break }
+                Start-Sleep -Milliseconds 200
+            } while ([DateTime]::UtcNow -lt $deadline)
+            if (-not $health) { throw "端口 ${adminPort} 已有人监听，但后台没有响应。如果正在生成网站，请稍后再试。" }
         }
     }
-    $appBrowser = $browser | Select-Object -First 1
-    if (-not $appBrowser) { throw 'Install Microsoft Edge or Google Chrome to open the desktop window.' }
-
-    if (-not (Test-Admin)) {
+    if ($health -and $health.service -ne 'nijiehon-admin') { throw "端口 ${adminPort} 正由其他服务使用。" }
+    if (-not $health) {
         $node = Get-Command node.exe -ErrorAction SilentlyContinue
-        if (-not $node) { throw 'Install Node.js 22 LTS or later to run NijiEhon Admin.' }
-        $server = Start-Process -FilePath $node.Source -ArgumentList '--watch', 'server.mjs' -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru
-        for ($i = 0; $i -lt 30; $i++) {
-            if (Test-Admin) { break }
-            if ($server.HasExited) { throw 'Could not start the admin server. Run node tools/admin/server.mjs for details.' }
-            Start-Sleep -Milliseconds 150
+        if (-not $node) { throw '找不到 Node.js。请安装 Node.js 22 LTS 或更新版本后再打开后台。' }
+        $version = & $node.Source --version
+        if ($LASTEXITCODE -ne 0 -or $version -notmatch '^v(\d+)\.' -or [int]$Matches[1] -lt 22) {
+            throw "当前 Node.js 版本为 $version。请安装 Node.js 22 LTS 或更新版本。"
         }
-        if (-not (Test-Admin)) { throw 'The admin server did not respond. Run node tools/admin/server.mjs for details.' }
+        $local = Join-Path $PSScriptRoot '.local'
+        [IO.Directory]::CreateDirectory($local) | Out-Null
+        $stdout = Join-Path $local "startup-$adminPort.stdout.log"
+        $stderr = Join-Path $local "startup-$adminPort.stderr.log"
+        $server = Start-Process -FilePath $node.Source -ArgumentList 'server.mjs' -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+        $deadline = [DateTime]::UtcNow.AddSeconds(8)
+        do {
+            if ($server.HasExited) { break }
+            $health = Get-AdminHealth $url
+            if ($health -and $health.service -eq 'nijiehon-admin') { break }
+            Start-Sleep -Milliseconds 200
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if (-not $health -or $health.service -ne 'nijiehon-admin') {
+            $details = Get-Content -LiteralPath $stderr -Tail 20 | Out-String
+            if ($details -match 'EADDRINUSE') { throw "端口 ${adminPort} 已被占用。请关闭占用端口的进程后重试。" }
+            $firstError = ($details -split '\r?\n' | Where-Object { $_ -match '(Error|Exception):' } | Select-Object -First 1)
+            throw "后台未能在 $url 启动。`n$firstError`n日志文件 $stderr"
+        }
     }
-
-    Start-Process -FilePath $appBrowser -ArgumentList "--app=$url", '--window-size=1500,960'
+    if ($health.workspace -ne $workspace) { throw "端口 ${adminPort} 正在运行另一份仓库的后台：$($health.workspace)" }
+    if ($NoBrowser) { Write-Output $url }
+    else { Start-Process -FilePath $url }
 }
 catch {
-    Add-Type -AssemblyName PresentationFramework
-    [System.Windows.MessageBox]::Show($_.Exception.Message, 'NijiEhon Admin') | Out-Null
+    $message = $_.Exception.Message
+    [Console]::Error.WriteLine($message)
+    if (-not $NoBrowser) {
+        Add-Type -AssemblyName PresentationFramework
+        [System.Windows.MessageBox]::Show($message, 'NijiEhon Admin') | Out-Null
+    }
     exit 1
+}
+finally {
+    if ($locked) { $lock.ReleaseMutex() }
+    if ($lock) { $lock.Dispose() }
 }

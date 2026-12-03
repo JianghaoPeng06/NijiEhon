@@ -152,9 +152,10 @@ export function editVariants(container, record, priced, changed, flash) {
       const summary = element('summary');
       function summarize() {
         const name = row.selections.map((index, d) => dimensions[d].values[index]).filter(Boolean).join(' / ') || '默认组合';
-        const price = priced() ? (row.price ? 'USD ' + row.price : '待填价格') : '价格待公布';
+        const price = priced() && row.price ? 'USD ' + row.price : '价格待公布';
         const channels = row.channels.map(value => channelLabels[value]).join('、') || '待选渠道';
-        summary.textContent = [name, price, channels, row.stock === 'restock' ? '等补货' : ''].filter(Boolean).join(' · ');
+        const state = { restock: '待补货', planned: '筹备中' }[row.stock];
+        summary.textContent = [name, price, channels, state].filter(Boolean).join(' · ');
       }
       summarize();
       const body = element('div', '', 'combination-fields');
@@ -168,13 +169,19 @@ export function editVariants(container, record, priced, changed, flash) {
       });
       const price = textInput(row.price, '0.00', 13, value => { row.price = value; summarize(); });
       price.inputMode = 'decimal';
-      price.required = priced();
+      price.required = priced() && row.stock !== 'planned';
       price.disabled = !priced();
       const stock = element('select');
       stock.add(new Option('可售', 'available'));
-      stock.add(new Option('等补货', 'restock'));
+      stock.add(new Option('待补货', 'restock'));
+      stock.add(new Option('筹备中', 'planned'));
       stock.value = row.stock;
-      stock.onchange = () => { row.stock = stock.value; summarize(); changed(); };
+      stock.onchange = () => {
+        row.stock = stock.value;
+        price.required = priced() && row.stock !== 'planned';
+        summarize();
+        changed();
+      };
       body.append(field('组合单价（USD）', price), field('库存状态', stock));
       const channels = element('fieldset', '', 'channel-choices');
       channels.append(element('legend', '可用交付渠道'));
