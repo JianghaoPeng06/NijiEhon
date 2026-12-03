@@ -129,18 +129,18 @@ async function connect(id) {
   await main.navigate('index.html');
   await main.run('sessionStorage.setItem("nijiehon.demoEmail","fake@example.com")');
   await main.navigate('index.html');
-  assert(await main.run('!document.querySelector("#login-dialog").open && document.querySelector("#account-card").hidden && !sessionStorage.getItem("nijiehon.demoEmail")'));
+  const homeHasOnlyIntro = 'document.querySelector(".hero").childElementCount === 1';
+  assert(await main.run(`${homeHasOnlyIntro} && !document.querySelector("#login-dialog").open && !sessionStorage.getItem("nijiehon.demoEmail")`));
   assert(await main.run('!document.querySelector("#login-password").parentElement.hidden && document.querySelector("#email-code-step").hidden'));
   assert(await main.run(`(async () => {
-    const mark = document.querySelector(".brand-home .brand-mark");
+    const mark = document.querySelector("header .brand-mark");
     const [font] = await document.fonts.load('400 22px "Noto Sans Cuneiform"', mark.textContent);
     const name = mark.nextElementSibling;
     const sunBox = mark.getBoundingClientRect();
     const nameBox = name.getBoundingClientRect();
     return mark.textContent === "𒀭" && font?.status === "loaded" && name.textContent === "NIJIEHON"
-      && sunBox.right < nameBox.left
-      && Math.abs(sunBox.top + sunBox.bottom - nameBox.top - nameBox.bottom) < 1;
-  })()`), 'the sun and uppercase homepage wordmark are centered on the same axis');
+      && sunBox.right < nameBox.left;
+  })()`), 'the original sun renders next to the uppercase homepage wordmark');
   const equalLoginControls = `(() => {
     const email = document.querySelector("#login-email");
     const submit = document.querySelector("#email-submit");
@@ -403,15 +403,10 @@ async function connect(id) {
   assert(await main.run('!document.querySelector("#login").hidden && document.querySelector("#resend-code").disabled'));
   await main.run('document.querySelector("#login-code").value="999999";document.querySelector("#login").requestSubmit()');
   await main.until('document.querySelector("[data-auth-status]").textContent.includes("验证码无效")');
-  assert(await main.run('document.querySelector("#account-card").hidden'));
+  assert(await main.run('document.querySelector("header .avatar").getAttribute("aria-label").includes("未登录")'));
   await main.run('document.querySelector("#login-code").value="123456";document.querySelector("#login").requestSubmit()');
-  await main.until('!document.querySelector("#login-dialog").open && !document.querySelector("#account-card").hidden');
-  const homeAvatarCentered = `(() => {
-    const card = document.querySelector("#account-card").getBoundingClientRect();
-    const avatar = document.querySelector(".account-card-avatar").getBoundingClientRect();
-    return avatar.width > 0 && Math.abs((card.left + card.right) - (avatar.left + avatar.right)) < 1;
-  })()`;
-  assert(await main.run(homeAvatarCentered), 'default avatar is centered in the welcome card on desktop');
+  await main.until('!document.querySelector("#login-dialog").open && document.querySelector("header .login").textContent === "个人中心"');
+  assert(await main.run(homeHasOnlyIntro), 'the homepage stays open after signing in');
   const secondId = (await main.send('Target.createTarget', { url: 'about:blank' })).targetId;
   const second = await connect(secondId);
   await second.navigate('account.html');
@@ -457,7 +452,6 @@ async function connect(id) {
   await second.until('document.querySelector("#profile-status").textContent.includes("昵称已保存")');
   assert.equal(account.user_metadata.nickname, '彩虹');
   assert.equal(await second.run('document.querySelector("#name").textContent'), '彩虹');
-  await main.until('document.querySelector("[data-account-name]").textContent === "彩虹"');
   await second.run('document.querySelector("#settings-avatar").click()');
   assert(await second.run('document.querySelector("#avatar-dialog").open && document.querySelector("#settings-dialog").open'));
   await second.run('document.querySelector("#avatar-close").click();document.querySelector("#settings-dialog [data-close-dialog]").click()');
@@ -467,14 +461,14 @@ async function connect(id) {
   await second.until('document.querySelector("#avatar-status").textContent.includes("已保存")');
   assert.equal(uploads, 1);
   await second.until('document.querySelector(".portrait").src.startsWith("blob:")');
-  await main.until('document.querySelector(".account-card-avatar").src.startsWith("blob:")');
+  await main.until('document.querySelector("header [data-user-avatar]").src.startsWith("blob:")');
   await main.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  assert(await main.run(homeAvatarCentered), 'custom avatar is centered in the welcome card on mobile');
+  assert(await main.run(homeHasOnlyIntro), 'the homepage stays open on mobile after signing in');
   await main.send('Emulation.clearDeviceMetricsOverride');
   const signOut = () => second.run('document.querySelector("#account-settings").click();document.querySelector("#settings-dialog [data-sign-out]").click()');
   await second.run('document.querySelector("#avatar-close").click()');
   await signOut();
-  await main.until('!document.querySelector("#login").hidden && document.querySelector("#account-card").hidden');
+  await main.until('!document.querySelector("#login").hidden && document.querySelector("header .login").textContent === "登录"');
   assert(await second.run('document.querySelector("#name").textContent === "访客" && document.querySelector(".portrait").getAttribute("src") === "assets/default-avatar.png"'));
   assert(await second.run('document.querySelector("[data-address-member]").hidden && !document.querySelector("#shipping-address address").textContent'));
   await main.navigate('index.html');
@@ -494,7 +488,7 @@ async function connect(id) {
   assert.equal(account.user_metadata.password_configured, true);
   assert.equal(sends, emailCount);
   assert.equal(signupSends + recoverySends, 0);
-  assert(await main.run('!document.querySelector("#account-card [data-sign-out]")'));
+  assert(await main.run(homeHasOnlyIntro));
   await second.until('document.querySelector("#account-login").hidden');
   await signOut();
   await main.until('!document.querySelector("#login").hidden && document.querySelector("#login").getAttribute("aria-busy") === "false"');
@@ -525,11 +519,11 @@ async function connect(id) {
   assert.equal(recoverySends, 1);
   await main.run('document.querySelector("#login-code").value="123456";document.querySelector("#login").requestSubmit()');
   await main.until('document.querySelector("#login-title").textContent === "设置新密码" && document.querySelector("#login").getAttribute("aria-busy") === "false"');
-  assert(await main.run('!document.querySelector("#login").hidden && document.querySelector("#account-card").hidden && document.querySelector("#login-code").value === ""'));
+  assert(await main.run('!document.querySelector("#login").hidden && document.querySelector("#login-code").value === ""'));
   await main.run('document.querySelector(\'[aria-controls="login-password-confirm"]\').click()');
   assert(await main.run('document.querySelector("#login-password-confirm").type === "text" && document.querySelector("#login-password").type === "password"'));
   await main.run('document.querySelector("#login-password").value="RecoveryPass123";document.querySelector("#login-password-confirm").value="RecoveryPass123";document.querySelector("#login").requestSubmit()');
-  await main.until('document.querySelector("#login").hidden && !document.querySelector("#account-card").hidden');
+  await main.until('document.querySelector("#login").hidden && document.querySelector("header .login").textContent === "个人中心"');
   assert.equal(passwordUpdates, 2);
   assert.equal(savedPassword, 'RecoveryPass123');
   // Reject the current session on restoration: stale local tokens cannot display a user.

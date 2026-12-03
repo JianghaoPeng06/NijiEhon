@@ -127,7 +127,7 @@ const productDescription = `
   <label>购买须知<textarea name="notice" rows="3" maxlength="2000"></textarea></label>
   <label>官方网站<input name="url" type="url" placeholder="https://" maxlength="2000"></label>`;
 const articleInfo = `
-  <div class="pair article-pair">${statusField}<label>作者<input name="author" type="text" maxlength="80" placeholder="NijiEhon"></label></div>
+  <div class="pair article-pair">${statusField}<label>作者<input name="author" type="text" maxlength="80" placeholder="NIJIEHON"></label></div>
   <div class="pair article-pair"><label>发布时间<input name="date" type="datetime-local" aria-describedby="timezone"></label><label>阅读时间（分钟）<input name="read" type="number" min="1" max="300" placeholder="自动估算"></label>
   <p class="hint" id="timezone"></p></div>
   <label class="check"><input name="pinned" type="checkbox">置顶</label>`;

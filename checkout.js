@@ -172,7 +172,7 @@ export function mountCheckout(checkout, requestedId) {
     find('[data-order-actions]').hidden = !order;
     find('[data-can-cancel]').hidden = !canCancel;
     setText('[data-cancel-hint]', order?.cents === 0 ? '交付前可取消此订单。' : '尚未转账时可取消。已转账请先提交 TxID。');
-    if (order) find('[data-order-help]').href = `mailto:${paymentConfig.contactEmail}?subject=${encodeURIComponent('NijiEhon 订单 ' + order.orderId)}`;
+    if (order) find('[data-order-help]').href = `mailto:${paymentConfig.contactEmail}?subject=${encodeURIComponent('NIJIEHON 订单 ' + order.orderId)}`;
     updatePayment(order?.status === 'awaiting_payment' ? order : null);
     renderSummary();
   }

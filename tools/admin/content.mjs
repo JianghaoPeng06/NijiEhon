@@ -103,7 +103,7 @@ export function normalizeRecord(collection, values) {
     if (!Number.isFinite(date?.getTime()) && (values.date || status === 'published')) throw new Error('请输入有效的发布时间。');
     const read = values.read === '' || values.read == null ? null : Number(values.read);
     if (read !== null && (!Number.isInteger(read) || read < 1 || read > 300)) throw new Error('阅读时间须为 1 至 300 分钟，或留空自动估算。');
-    return { ...record, englishTitle: field(values.englishTitle, '英文标题', 100), author: field(values.author, '作者', 80) || 'NijiEhon', date: date ? date.toISOString() : '', read, pinned: values.pinned === true, tags, blocks, related: [...new Set((values.related || []).map(slug))] };
+    return { ...record, englishTitle: field(values.englishTitle, '英文标题', 100), author: field(values.author, '作者', 80) || 'NIJIEHON', date: date ? date.toISOString() : '', read, pinned: values.pinned === true, tags, blocks, related: [...new Set((values.related || []).map(slug))] };
   }
 
   const region = field(values.region, '地区', 32, status === 'published');
@@ -182,12 +182,12 @@ export const escape = value => String(value ?? '').replace(/[&<>"']/g, char => e
 
 const siteOrigin = 'https://nijiehon.com';
 const publicDescriptions = {
-  'index.html': 'NijiEhon 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。',
+  'index.html': 'NIJIEHON 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。',
   'products.html': '按使用地区和类别浏览海外电话卡、账号和数字工具，了解服务特点、开通条件及官方办理渠道。',
-  'research.html': '阅读 NijiEhon 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
-  'terms.html': '了解 NijiEhon 的内容浏览、本站账号、收藏、购物车和赞赏支持的使用条款。',
-  'privacy.html': '了解 NijiEhon 如何处理邮箱账号、登录会话、头像及浏览器内的数据，以及如何联系本站处理个人信息请求。',
-  'statement.html': '了解 NijiEhon 指南的适用范围、第三方服务核对方式，以及赞赏支持和邮件交付规则。'
+  'research.html': '阅读 NIJIEHON 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
+  'terms.html': '查看 NIJIEHON 服务条款，了解本站账号、下单与付款、交付、取消订单及售后规则。',
+  'privacy.html': '了解 NIJIEHON 如何处理账号、收货地址、订单与付款凭证，以及如何提交个人信息权利请求。',
+  'statement.html': '了解 NIJIEHON 指南的适用范围、第三方服务核对方式，以及本站订单、交付和赞赏的说明。'
 };
 const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
 
@@ -204,7 +204,7 @@ function searchHead(html, file, description, shareTags = '') {
 function shareMetadata(item, file, description, article) {
   const tags = [
     ['og:type', article ? 'article' : 'website'],
-    ['og:site_name', 'NijiEhon'],
+    ['og:site_name', 'NIJIEHON'],
     ['og:url', canonicalUrl(file)],
     ['og:title', item.title],
     ['og:description', description],
@@ -530,7 +530,7 @@ function filters(items, key, label) {
 
 function pageShell(shell, title, content, scripts = '', parent = '') {
   return shell
-    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} · NijiEhon</title>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(title)} · NIJIEHON</title>`)
     .replace('</head>', scripts + '</head>')
     .replace(/<main>[\s\S]*?<\/main>/, () => `<main>\n${content}\n</main>`)
     .replace(/(<nav class="footer-crumb"[^>]*>.*?)<span aria-current="page">[^<]*<\/span>/, (_, opening) => `${opening}${parent}<span aria-current="page">${escape(title)}</span>`);
@@ -784,7 +784,7 @@ function redirectPage(file) {
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0;url=${file}">
-<title>网址已更新 · NijiEhon</title>
+<title>网址已更新 · NIJIEHON</title>
 </head>
 <body><p><a href="${file}">打开页面</a></p></body>
 </html>

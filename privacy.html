@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>隐私政策 · NijiEhon</title>
+<title>隐私政策 · NIJIEHON</title>
 <!-- BEGIN ADMIN: seo -->
-<meta name="description" content="了解 NijiEhon 如何处理邮箱账号、登录会话、头像及浏览器内的数据，以及如何联系本站处理个人信息请求。">
+<meta name="description" content="了解 NIJIEHON 如何处理账号、收货地址、订单与付款凭证，以及如何提交个人信息权利请求。">
 <link rel="canonical" href="https://nijiehon.com/privacy">
 <!-- END ADMIN: seo -->
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/brand.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="auth-config.js"></script>
 <script defer src="assets/vendor/supabase-2.119.2.js"></script>
@@ -20,7 +21,7 @@
 </head>
 <body>
 <header>
-<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span>NijiEhon</a>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></a>
 <nav id="site-navigation" aria-label="主导航">
 <button class="nav-back" type="button" aria-label="返回主导航" hidden></button>
 <div class="nav-group"><details id="research-menu"><summary>研究</summary><div>
@@ -53,32 +54,34 @@
 <main>
 <article><h1>隐私政策</h1>
 
-<p>更新日期：<time datetime="2026-11-28">2026 年 11 月 28 日</time></p>
-<p>本政策说明 NijiEhon 站点维护者如何处理访问、注册和使用本站时涉及的信息。公开指南可直接浏览。</p>
+<p>更新日期：<time datetime="2026-12-04">2026 年 12 月 4 日</time></p>
+<p>本政策说明 NIJIEHON 维护者如何处理你在浏览、登录、购买或联系本站时涉及的个人信息。公开指南可以直接浏览。账号及个人信息请求可通过本页所列邮箱提出。</p>
 
 <h2>信息及用途</h2>
 <ul>
 <li><strong>网站访问。</strong>托管和安全服务可能处理 IP 地址、浏览器信息、访问路径和请求时间，用于交付网页、排查故障和保护网站。站内搜索在浏览器中执行。</li>
 <li><strong>本站账号。</strong>邮箱和账号标识用于注册、登录、身份验证和找回密码。使用密码时，浏览器通过 HTTPS 将密码交由 Supabase 的认证服务处理。昵称和头像由你选填，用于显示个人资料。头像保存在账号对应的私有存储中，可在其他设备登录后读取。</li>
-<li><strong>购物车与收藏。</strong>购物车和收藏保存在当前浏览器。你在个人中心保存的收货地址和联系电话关联登录账号，可在其他设备登录后使用。</li>
-<li><strong>订单与付款。</strong>确认下单后，商品清单、应付金额、账号邮箱和付款网络保存在本站订单库。实体订单的收货信息用于发货。你提交的交易哈希用于核对到账及订单交付。你可以在「我的订单」查询进度。付款在你选择的钱包或交易所完成。</li>
+<li><strong>购物车、收藏与结算进度。</strong>购物车及收藏保存在当前浏览器。结算期间，浏览器会暂存结算进度和相关订单号，用于恢复结算。登录后保存的收件人、地址和联系电话关联本站账号，可在不同设备登录后使用或删除。</li>
+<li><strong>订单与付款。</strong>确认下单后，本站订单库保存订单号、账号标识、交付邮箱、商品清单、费用、付款网络及订单状态。实体订单会保存下单时的收货信息。你提交的交易哈希（TxID）用于核对到账、售后和交付。付款操作在你选用的钱包或交易所完成，链上地址、金额和交易哈希可能被链上网络公开记录。</li>
 <li><strong>主动联系。</strong>我们使用你在邮件中提供的信息处理问题或售后。请勿在来信中附上密码、验证码或证件照片。</li>
 </ul>
 
-<h2>服务提供方与境外处理</h2>
+<h2>服务提供方与跨境处理</h2>
 <ul>
 <li><strong>Supabase。</strong>处理本站账号、认证和个人资料存储。本站项目部署在韩国首尔。可查阅 <a href="https://supabase.com/privacy">Supabase 隐私政策</a>。</li>
 <li><strong>Resend。</strong>接收投递所需的收件邮箱及验证邮件内容，用于发送注册、登录及重置密码的验证码。本站发信配置使用日本东京区域。可查阅 <a href="https://resend.com/legal/privacy-policy">Resend 隐私政策</a>。</li>
-<li><strong>Cloudflare。</strong>负责网站托管、内容分发及安全防护。网站访问请求可能由其全球网络节点处理。可查阅 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 隐私政策</a>。</li>
+<li><strong>Cloudflare。</strong>提供网站托管、内容分发、安全防护及 D1 订单与地址存储。访问请求可能由其全球网络节点处理。<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 隐私政策</a></li>
+<li><strong>支付及寄送。</strong>如选择链上转账，收款侧通过 Bybit 核对到账，对方会处理与交易相关的信息。实体商品需要寄送时，收件人、电话与地址会提供给负责交付的承运方。</li>
 </ul>
 <p>你可以通过本文末尾的邮箱向本站提出涉及上述处理的信息权利请求。访问外部网站后，对方按其自身政策处理你在该网站提供的信息。</p>
 
 <h2>保存与管理</h2>
-<p>登录会话保存在浏览器中，退出可清除当前浏览器的登录状态。可以在个人中心修改昵称、更换头像或移除演示地址，也可清除本站的浏览器数据来移除本机的会话、购物车、收藏和地址。清除本机数据后，服务器上的账号资料仍按其用途保存。</p>
-<p>服务器上的账号资料用于维护账号，邮件和技术记录的保存以完成投递、回复、运行与安全所需的时间为限。依法必须保留的资料，按适用要求保存。</p>
+<p>退出可清除当前浏览器的登录状态。清除浏览器里的本站数据可移除本机购物车、收藏和结算进度。个人中心可修改昵称、更换头像或删除保存的收货地址。已下单或已取消的订单仍保存原记录，以便处理交付、对账、售后及依法留存。</p>
+<p>账号资料在账户有效期间用于账号管理。订单、技术记录和来信按完成服务、处理争议、保障安全及履行法定义务所需期限保存。期限届满且无需继续保留时，删除或匿名化处理。区块链公开记录由网络保留，本站无法修改或删除。</p>
 
 <h2>你的权利与联系</h2>
-<p>如需查阅、复制、更正或删除个人信息、注销本站账号、撤回已作出的同意，或了解相关数据的处理情况，请发信至 <a href="mailto:pengjasper@icloud.com">pengjasper@icloud.com</a>。请说明你的请求并尽量使用注册邮箱来信。本站会根据请求核实身份，并按适用法律处理。有关个人信息权利可查阅<a href="https://www.miit.gov.cn/zwgk/zcwj/flfg/art/2022/art_04a0f1fb5df244e39688fd5372623a8d.html">《中华人民共和国个人信息保护法》</a>。</p>
+<p>如需查阅、复制、更正或删除个人信息，注销账号，撤回同意，或了解个人信息跨境处理情况，请说明请求并尽量使用注册邮箱来信。本站会核实必要信息，并按适用法律处理请求。请勿在来信中提供密码、验证码或钱包私钥。<a href="mailto:pengjasper@icloud.com">pengjasper@icloud.com</a></p>
+<p>未满十四周岁的未成年人如需注册或提供个人信息，请先由监护人与本站联系。监护人可通过同一邮箱提出查阅、更正或删除请求。中国大陆个人信息权利见<a href="https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm">《中华人民共和国个人信息保护法》</a>。</p>
 </article>
 </main>
 <footer id="footer" aria-label="页脚">
@@ -115,7 +118,7 @@
 </div>
 </div>
 <div class="footer-bottom">
-<p class="footer-copyright">NijiEhon <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.0.0">v1.0.0</span> <span class="footer-beta">Beta</span></span></p>
+<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.1.0">v1.1.0</span> <span class="footer-beta">Beta</span></span></p>
 <details class="footer-language">
 <summary aria-label="选择语言，当前：简体中文 中国">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>

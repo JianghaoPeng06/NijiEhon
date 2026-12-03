@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>声明 · NijiEhon</title>
+<title>声明 · NIJIEHON</title>
 <!-- BEGIN ADMIN: seo -->
-<meta name="description" content="了解 NijiEhon 指南的适用范围、第三方服务核对方式，以及赞赏支持和邮件交付规则。">
+<meta name="description" content="了解 NIJIEHON 指南的适用范围、第三方服务核对方式，以及本站订单、交付和赞赏的说明。">
 <link rel="canonical" href="https://nijiehon.com/statement">
 <!-- END ADMIN: seo -->
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/brand.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="auth-config.js"></script>
 <script defer src="assets/vendor/supabase-2.119.2.js"></script>
@@ -20,7 +21,7 @@
 </head>
 <body>
 <header>
-<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span>NijiEhon</a>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></a>
 <nav id="site-navigation" aria-label="主导航">
 <button class="nav-back" type="button" aria-label="返回主导航" hidden></button>
 <div class="nav-group"><details id="research-menu"><summary>研究</summary><div>
@@ -53,8 +54,8 @@
 <main>
 <article><h1>声明</h1>
 
-<p>更新日期：<time datetime="2026-12-03">2026 年 12 月 3 日</time></p>
-<p>NijiEhon 整理面向留学生的海外通信、账号及数字工具指南，帮助读者在出发前或到达留学地后，了解当地可用的选项和开通条件。本站为独立的信息展示与学习演示网站，品牌名称用于识别相关产品。</p>
+<p>更新日期：<time datetime="2026-12-04">2026 年 12 月 4 日</time></p>
+<p>NIJIEHON 是面向留学生及有海外生活需求读者的独立站点，提供海外通信、账号设置和数字工具指南。可下单的产品与资料按商品页所列内容提供。文中提及的第三方名称和商标用于识别服务，权利归相应权利人所有。</p>
 
 <h2>适用国家或地区</h2>
 <p>指南适用于相关运营商或平台官方支持的国家或地区，且以读者符合当地使用条件为前提。服务适用范围可能随产品、套餐、设备和所在地变化。实际支持地区、开通资格、设备兼容性、费用和使用限制，以办理时的服务商官网及官方客服说明为准。</p>
@@ -64,13 +65,10 @@
 </ul>
 
 <h2 id="order-support">订单付款、交付与赞赏</h2>
-<p>核对<a href="cart.html">购物车</a>后登录结算，依次选择付款方式、网络和交付信息，再确认下单。打开订单详情查看收款信息，转账后在站内提交 TxID。你可以在<a href="account.html#account-orders">我的订单</a>继续操作和查看进度。</p>
-<p>尚未转账的订单可在订单详情取消。免费订单可在交付前取消。已转账、已提交凭证或需要退款、补发时，请<a href="statement.html#order-support" data-delivery-contact>联系订单支持</a>并提供订单号和必要的付款信息。<a href="donate.html">赞赏页</a>用于自愿支持本站创作。</p>
-<p>本站账号用于登录 NijiEhon 并管理个人资料。电话卡激活、第三方服务注册与身份验证请通过服务商的官方渠道办理。请勿向本站发送第三方账号密码、验证码或证件照片。</p>
-<script type="module">
-import { paymentConfig } from './payment-config.js';
-document.querySelector('[data-delivery-contact]').href = 'mailto:' + paymentConfig.contactEmail;
-</script>
+<p>下单时请确认项目范围、应付金额和交付方式。转账后请在站内提交完整交易哈希（TxID），并在个人中心查询核对和交付进度。尚未转账的订单可在详情页取消，免费订单可在交付前取消。<a href="account.html#account-orders">我的订单</a></p>
+<p>商品付款与自愿赞赏是独立功能。赞赏支付目前暂未开放。付款方式、适用条件及订单售后见<a href="terms.html">服务条款</a>。</p>
+<p>如果已转账但订单无法继续，或需要退款、补发，请提供订单号和必要的付款信息，以便本站核对。<a href="mailto:pengjasper@icloud.com">联系订单支持</a></p>
+<p>本站账号用于登录 NIJIEHON 并管理个人资料。电话卡激活、第三方服务注册与身份验证请通过服务商的官方渠道办理。请勿向本站发送第三方账号密码、验证码或证件照片。</p>
 
 <h2>合法使用与信息反馈</h2>
 <p>使用相关服务时，请遵守适用法律和平台规则，在官方支持范围内使用本人有权使用的资料。请勿将本站内容用于诈骗、冒用身份、非法买卖或出租出借电话卡与账号，或规避平台的地区及身份核验要求。相关规定可查阅<a href="https://www.miit.gov.cn/jgsj/zfs/fl/art/2022/art_d30139b442a141f48f05775d8c0b3cee.html">《中华人民共和国反电信网络诈骗法》</a>。</p>
@@ -111,7 +109,7 @@ document.querySelector('[data-delivery-contact]').href = 'mailto:' + paymentConf
 </div>
 </div>
 <div class="footer-bottom">
-<p class="footer-copyright">NijiEhon <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.0.0">v1.0.0</span> <span class="footer-beta">Beta</span></span></p>
+<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.1.0">v1.1.0</span> <span class="footer-beta">Beta</span></span></p>
 <details class="footer-language">
 <summary aria-label="选择语言，当前：简体中文 中国">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>

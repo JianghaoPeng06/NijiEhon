@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
 assert(/^\d+\.\d+\.\d+$/.test(version), 'VERSION must be semantic x.y.z');
 if (process.env.GITHUB_REF_TYPE === 'tag') assert.equal(process.env.GITHUB_REF_NAME, 'v' + version, 'Tag must match VERSION');
-for (const file of ['site.js', 'hero-orb.js', 'favorites.js', 'media.js', 'product.js', 'shop.js', 'cart.js', 'checkout.js', 'checkout-fees.js', 'address.js', 'account-orders.js', 'catalog.js', 'auth.js', 'auth-config.js', 'clock.js', 'donate.js', 'order.js', 'order-client.js', 'payment.js', 'payment-config.js', 'orders/api.js', 'orders/session.js', 'functions/api/orders/[[route]].js', 'tools/admin/public/app.js', 'tests/auth-browser.cjs']) {
+for (const file of ['site.js', 'favorites.js', 'media.js', 'product.js', 'shop.js', 'cart.js', 'checkout.js', 'checkout-fees.js', 'address.js', 'account-orders.js', 'catalog.js', 'auth.js', 'auth-config.js', 'clock.js', 'donate.js', 'order.js', 'order-client.js', 'payment.js', 'payment-config.js', 'orders/api.js', 'orders/session.js', 'functions/api/orders/[[route]].js', 'tools/admin/public/app.js', 'tests/auth-browser.cjs']) {
   execFileSync(process.execPath, ['--check', path.join(root, file)]);
 }
 const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
@@ -37,6 +37,7 @@ const robots = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
 assert(robots.split(/\r?\n/).includes(`Sitemap: ${origin}/sitemap.xml`), 'robots.txt must link to the production sitemap');
 assert(pages.includes('404.html'), 'Cloudflare Pages requires a root 404.html for unmatched routes');
 for (const file of indexable) assert(pages.includes(file), `Missing published page: ${file}`);
+const brandParts = '<span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span>';
 let fullPages = 0;
 function checkReference(file, reference) {
   if (!reference || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(reference)) return;
@@ -61,15 +62,22 @@ for (const file of pages) {
     assert.equal(canonicals.length, 0, `Unexpected canonical URL: ${file}`);
     assert.equal(noindex.length, 1, `Expected one noindex tag: ${file}`);
   }
+  if (html.includes('src="site.js"') || file === '404.html') {
+    assert(html.includes('href="assets/brand.css"'), `Missing shared branding stylesheet: ${file}`);
+    assert(html.includes(`<a class="brand" href="index.html">${brandParts}</a>`), `Wrong header branding: ${file}`);
+  }
   if (!html.includes('src="site.js"')) continue;
   fullPages++;
   for (const script of ['auth-config.js', 'assets/vendor/supabase-2.119.2.js', 'auth.js']) assert(html.includes(`src="${script}"`), `Missing ${script}: ${file}`);
   assert(html.includes(`aria-label="网站版本 v${version}"`), `Wrong footer version: ${file}`);
+  assert(html.includes('<p class="footer-copyright">NIJIEHON '), `Wrong footer branding: ${file}`);
   assert(!html.includes('前往邮箱登录演示'), `Legacy demo login: ${file}`);
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size, `Duplicate IDs: ${file}`);
 }
-for (const file of ['style.css', 'assets/fonts.css']) {
+const admin = fs.readFileSync(path.join(root, 'tools/admin/public/index.html'), 'utf8');
+assert(admin.includes('href="/preview/assets/brand.css"') && admin.includes(`<div class="brand">${brandParts}</div>`), 'Wrong admin header branding');
+for (const file of ['style.css', 'assets/brand.css', 'assets/fonts.css']) {
   const css = fs.readFileSync(path.join(root, file), 'utf8');
   for (const match of css.matchAll(/url\(["']?([^\s"')]+)["']?\)/g)) checkReference(file, match[1]);
 }

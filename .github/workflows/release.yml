@@ -19,4 +19,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" --verify-tag --title "NijiEhon $RELEASE_TAG" --notes-file RELEASE_NOTES.md
+        run: gh release create "$RELEASE_TAG" --verify-tag --title "NIJIEHON $RELEASE_TAG" --notes-file RELEASE_NOTES.md

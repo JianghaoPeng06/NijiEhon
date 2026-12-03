@@ -5,25 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>国际数字生活 · NIJIEHON</title>
 <!-- BEGIN ADMIN: seo -->
-<meta name="description" content="NijiEhon 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。">
+<meta name="description" content="NIJIEHON 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。">
 <link rel="canonical" href="https://nijiehon.com/">
 <!-- END ADMIN: seo -->
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/brand.css">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="hero-orb.css">
 <script defer src="auth-config.js"></script>
 <script defer src="assets/vendor/supabase-2.119.2.js"></script>
 <script defer src="auth.js"></script>
 <script defer src="favorites.js"></script>
 <script defer src="site.js">
 </script>
-<script type="module" src="hero-orb.js"></script>
 </head>
 <body>
 <header>
-<a class="brand brand-home" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></a>
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></a>
 <nav id="site-navigation" aria-label="主导航">
 <button class="nav-back" type="button" aria-label="返回主导航" hidden></button>
 <div class="nav-group"><details id="research-menu"><summary>研究</summary><div>
@@ -61,19 +60,6 @@
 <div class="hero-actions">
 <a class="pill dark" href="products.html">探索产品</a>
 <a class="pill" href="#contact-menu" data-open-contact>和我聊聊</a>
-</div>
-</div>
-<div id="account-card" class="auth-card" hidden>
-<h2>欢迎回来，<span data-account-name></span></h2>
-<img class="account-card-avatar" data-user-avatar src="assets/default-avatar.png" width="72" height="72" alt="我的头像">
-<a class="pill dark" href="account.html">进入个人中心</a>
-<p class="auth-status" data-auth-status role="status"></p>
-</div>
-<div class="hero-orb" data-star>
-<div class="star" aria-hidden="true">
-<span class="star__glow"></span>
-<span class="star__body"><i></i><i></i><i></i><i></i><i></i></span>
-<span class="star__gloss"></span>
 </div>
 </div>
 </section>
@@ -177,7 +163,7 @@
 </section>
 <section class="statement">
 <h2>声明</h2>
-<p>NIJIEHON 为留学生整理海外通信和数字服务的使用指南，仅供学习参考。适用的国家或地区、开通条件及费用以服务商官网为准。站内商品、价格和购物车均为演示，提交订单功能未开放，本站不销售、不收款。<a class="statement-link" href="statement.html">查看完整声明</a></p>
+<p>NIJIEHON 为留学生整理海外通信与数字服务指南。第三方服务的适用地区与开通条件请向服务商核实。本站可下单项目的内容、费用和交付方式见商品页与结算页。<a class="statement-link" href="statement.html">查看完整声明</a></p>
 </section>
 </main>
 <footer id="footer" aria-label="页脚">
@@ -214,7 +200,7 @@
 </div>
 </div>
 <div class="footer-bottom">
-<p class="footer-copyright footer-home-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.0.0">v1.0.0</span> <span class="footer-beta">Beta</span></span></p>
+<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.1.0">v1.1.0</span> <span class="footer-beta">Beta</span></span></p>
 <details class="footer-language">
 <summary aria-label="选择语言，当前：简体中文 中国">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>

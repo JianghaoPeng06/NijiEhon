@@ -4,7 +4,6 @@
   const config = window.NIJI_AUTH_CONFIG || {};
   const form = $('#login');
   const loginDialog = form?.closest('dialog');
-  const card = $('#account-card');
   const loginEmail = $('#login-email');
   const loginPassword = $('#login-password');
   const loginPasswordConfirm = $('#login-password-confirm');
@@ -176,8 +175,6 @@
       form.hidden = member;
       if (member && loginDialog?.open) loginDialog.close();
     }
-    if (card) card.hidden = !user || resetting;
-    document.querySelectorAll('[data-account-name]').forEach(node => { node.textContent = name; });
     if ($('#name')) $('#name').textContent = name;
     if ($('#email')) $('#email').textContent = user?.email || '';
     if (passwordHelp) {
@@ -232,7 +229,7 @@
     render(nextUser);
     status(message);
     if (afterLogin) { location.replace(afterLogin); return; }
-    $('#account-card a')?.focus();
+    $('header .avatar')?.focus({ preventScroll: true });
   }
   function beginRecovery(nextUser) {
     if (loginMode === 'recovery' && sentEmail && nextUser?.email?.toLowerCase() === sentEmail.toLowerCase()) {

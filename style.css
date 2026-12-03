@@ -161,19 +161,7 @@ header::after {
   content: "";
   transition: height var(--motion-panel) var(--header-panel-ease);
 }
-.brand { display: inline-flex; align-items: center; gap: .28em; height: 100%; flex: none; margin-inline-end: var(--space-medium); font-size: clamp(1.25rem, 1.08rem + .65vw, 1.625rem); font-weight: 750; letter-spacing: -.05em; line-height: 1 }
-.brand-mark {
-  flex: none;
-  inline-size: 1em;
-  font: 400 .84em/1 "Noto Sans Cuneiform", sans-serif;
-  font-synthesis: none;
-  letter-spacing: normal;
-  text-align: center;
-}
-.brand-wordmark {
-  font-size: clamp(1.0625rem, .95rem + .55vw, 1.375rem);
-  letter-spacing: .025em;
-}
+header .brand { height: 100%; margin-inline-end: var(--space-medium) }
 header nav, .nav-group { display: flex; align-items: center }
 header nav { align-self: stretch }
 header :is(nav a, nav summary, .search, .avatar, .nav-toggle, .nav-back) {
@@ -354,51 +342,12 @@ header :is(.nav-toggle, .nav-back, .nav-login) { display: none }
 .external-icon { width: .75rem; height: .75rem; opacity: .7 }
 .pill > .external-icon { margin-inline-start: .4em }
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-large);
-  margin-bottom: var(--space-large);
-}
-@media (min-width: 52rem) {
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
-  .hero:has(#account-card:not([hidden])) { grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr) }
-}
-#account-card:not([hidden]) + .hero-orb { display: none }
+.hero { margin-bottom: var(--space-large) }
 .hero h1 { font-size: clamp(2rem, 1.32rem + 2.8vw, 4.25rem); line-height: 1.12; letter-spacing: -.045em }
 .hero > div:first-child p { margin-block: var(--space-medium); color: var(--muted); font-size: clamp(1rem, .92rem + .42vw, 1.1875rem); max-width: 29em }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-small) }
 .hero-actions .pill { min-width: min(7.25rem, 100%) }
-.hero-orb {
-  --e-io: cubic-bezier(.25, .1, .25, 1);
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1.55;
-  isolation: isolate;
-}
-.hero-orb .star { width: min(55%, 320px) }
-@media (width < 52rem) {
-  .hero-orb .star { width: min(57%, 260px) }
-}
 main > section[id] { scroll-margin-top: calc(var(--site-header-height) + var(--space-medium)) }
-.auth-card {
-  display: grid;
-  gap: var(--space-small);
-  min-width: 0;
-  width: 100%;
-  max-width: 24.5rem;
-  justify-self: end;
-  padding: clamp(1rem, .6rem + 1.8vw, 2rem);
-  border: 1px solid var(--line);
-  border-radius: var(--card-radius);
-  background: #fff;
-  box-shadow: var(--panel-shadow);
-  overflow-wrap: anywhere;
-}
-.auth-card h2 { font-size: clamp(1.25rem, 1.08rem + .75vw, 1.625rem) }
 #email-login, #email-code-step { display: grid; gap: .625rem; min-width: 0 }
 .login-hint, .login-privacy, .auth-status { color: var(--muted); font-size: .875rem }
 .login-hint { margin: 0 0 .25rem }
@@ -411,9 +360,6 @@ main > section[id] { scroll-margin-top: calc(var(--site-header-height) + var(--s
 #login-options [data-login-mode="signup"] { --rest-surface: var(--field) }
 #cancel-recovery { grid-auto-columns: auto; justify-content: start }
 #cancel-recovery button { padding-inline: .75rem }
-#account-card { justify-items: start; align-content: center; min-height: 16rem }
-#account-card .pill { min-height: var(--form-size); width: 100% }
-.account-card-avatar { display: block; justify-self: center; border-radius: 50%; object-fit: cover }
 .password-field { position: relative }
 .password-field input { padding-inline-end: 3.25rem }
 .password-toggle {
@@ -1198,7 +1144,6 @@ footer .contact-link { display: flex; align-items: center; gap: .375rem }
 @media (width < 52rem) {
   .hero { max-width: 39rem; margin-inline: auto }
   .hero h1 { font-size: clamp(2rem, 1.3rem + 3.8vw, 3.375rem) }
-  .auth-card { max-width: 100% }
 }
 @media (width < 48rem) {
   :root { --reveal-distance: .75rem }
@@ -1218,16 +1163,16 @@ footer .contact-link { display: flex; align-items: center; gap: .375rem }
 }
 @media (max-width: 360px) {
   .footer-bottom { gap: .25rem; font-size: .75rem }
-  .footer-home-copyright .copyright-mark { margin-inline: 0 }
-  .footer-home-copyright .footer-version { margin-inline-start: 0 }
-  .footer-home-copyright { letter-spacing: -.02em }
+  .footer-copyright .copyright-mark { margin-inline: 0 }
+  .footer-copyright .footer-version { margin-inline-start: 0 }
+  .footer-copyright { letter-spacing: -.02em }
   .footer-language summary { gap: .25rem; padding-inline: .3125rem }
   .footer-language summary > svg { width: .875rem; height: .875rem }
   .footer-beta { padding-inline: .375em }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero h1, .hero-actions, .auth-card { animation: settle 280ms var(--motion-ease) backwards }
-  .hero-actions, .auth-card { animation-delay: 40ms }
+  .hero h1, .hero-actions { animation: settle 280ms var(--motion-ease) backwards }
+  .hero-actions { animation-delay: 40ms }
   .nav-group details[open] > div { animation: menu-in var(--motion-panel) var(--header-panel-ease) }
   :is(.account-dialog, .cart-dialog, .search-dialog, .login-dialog)[open] { animation: settle var(--motion-panel) var(--motion-ease) }
   .scroll-reveal { animation: reveal-in var(--reveal-duration, 520ms) var(--motion-ease) var(--reveal-delay, 0ms) backwards }

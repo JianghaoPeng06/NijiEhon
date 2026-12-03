@@ -25,11 +25,12 @@ button, .button { display: inline-flex; justify-content: center; align-items: ce
 :focus-visible, .upload:focus-within { outline: 2px solid var(--ring); outline-offset: 3px }
 button:disabled { opacity: .55; cursor: default }
 .topbar { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: .65rem 1rem; flex: 0 0 auto; padding: .625rem clamp(.8rem, 2vw, 1.5rem); background: var(--paper); border-bottom: 1px solid var(--line) }
-.brand, .top-actions, .image-actions { display: flex; align-items: center; gap: .625rem }
-.brand { white-space: nowrap }
-.brand-mark { width: 2rem; height: 2rem; display: grid; place-items: center; flex-shrink: 0; border-radius: .55rem; background: var(--green); color: white; font-family: "Noto Sans Cuneiform", sans-serif; font-size: 1.15rem; line-height: 1 }
-.brand-mark > span { transform: translateY(-.3em) }
-.brand strong { display: block; font-size: 1rem; line-height: 1.2; letter-spacing: -.02em }
+.admin-brand, .top-actions, .image-actions { display: flex; align-items: center; gap: .625rem }
+.admin-brand { white-space: nowrap }
+@media (min-width: 56rem) {
+  .admin-brand .brand { --brand-mark-adjustment: .75px }
+}
+.brand-context { color: var(--muted); font-size: .875rem; font-weight: 600 }
 .top-actions { justify-self: end; gap: .45rem; white-space: nowrap }
 .top-actions :is(button, .button) { min-height: 2.375rem; padding: .35rem .85rem; font-size: .875rem }
 .save-action { color: var(--green); background: var(--light) }
