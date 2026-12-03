@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { ordersApi } from '../orders/api.js';
 import { paymentConfig } from '../payment-config.js';
 
-test('order snapshots, retries, payment matching, and administrator access', async () => {
+test('verified checkout, order ownership, saved delivery details and payment matching', async () => {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec(readFileSync(new URL('../orders/schema.sql', import.meta.url), 'utf8'));
   const db = {
@@ -20,7 +20,8 @@ test('order snapshots, retries, payment matching, and administrator access', asy
   };
   const paidToken = 'test-admin-session-00000000000000000000';
   const options = [{ id: 'ship', name: '实体', channelLabel: '寄送', fulfillment: 'physical', cents: 300, stock: 'available' }];
-  const api = async (route = '', body, admin = false, origin = 'https://shop.test') => {
+  const email = 'test@example.com';
+  const api = async (route = '', body, admin = false, origin = 'https://shop.test', identity = 'alice') => {
     const request = new Request('https://shop.test/api/orders' + route, {
       method: body ? 'POST' : 'GET',
       headers: { Origin: origin, ...(admin ? { Authorization: 'Bearer ' + paidToken } : {}) },
@@ -28,17 +29,28 @@ test('order snapshots, retries, payment matching, and administrator access', asy
     });
     const result = await ordersApi(request, {
       db, adminToken: paidToken,
+      getUser: () => identity ? { id: identity, email: identity === 'alice' ? email : 'other@example.com' } : null,
       getCatalog: () => [{ slug: 'product', title: '测试商品', status: 'published', options }],
       getFees: () => ({ taxRate: 8.25, shippingUsd: 1.25 })
     });
     return { status: result.status, body: await result.json() };
   };
   const request = {
-    key: 'a'.repeat(64), network: 'erc20', email: 'test@example.com',
-    shipping: '收件人 123 某地', expectedCents: 450, lines: [{ slug: 'product', optionId: 'ship', quantity: 1 }]
+    key: 'a'.repeat(64), method: 'usdt', network: 'erc20', email: 'unverified@example.com',
+    expectedCents: 450, lines: [{ slug: 'product', optionId: 'ship', quantity: 1 }]
   };
   assert.deepEqual((await api('/admin', undefined, true)).body.orders, []);
+  assert.equal((await api('', request, false, 'https://shop.test', null)).status, 401);
+  assert.equal((await api('/donation', { network: 'trc20' }, false, 'https://shop.test', null)).status, 401);
   assert.equal((await api('', request, false, 'https://other.test')).status, 403);
+  assert.equal((await api('', request)).status, 400);
+  const address = { recipient: '收件人', phone: '123', country: '国家', city: '城市', street: '街道' };
+  const saved = await api('/shipping', { address });
+  assert.equal(saved.status, 200);
+  request.addressRevision = saved.body.revision;
+  assert.equal((await api('/shipping', undefined, false, 'https://shop.test', 'bob')).body.address, null);
+  assert.equal((await api('', { ...request, addressRevision: 'other' })).status, 409);
+  assert.equal((await api('', { ...request, method: 'wechat' })).status, 400);
   assert.equal((await api('', { ...request, expectedCents: 1 })).status, 409);
   assert.equal((await api('', { ...request, network: 'other' })).status, 400);
   const created = await api('', request);
@@ -50,13 +62,17 @@ test('order snapshots, retries, payment matching, and administrator access', asy
   assert.equal(created.body.email, undefined);
   assert.equal((await api('', request)).body.orderId, created.body.orderId);
   assert.equal((await api('', { ...request, network: 'trc20' })).status, 409);
-  assert.equal((await api('/lookup', { key: 'c'.repeat(64), orderId: created.body.orderId })).status, 404);
-  assert.equal((await api('/lookup', { key: request.key, orderId: created.body.orderId })).body.orderId, created.body.orderId);
+  assert.equal((await api('/lookup', { orderId: created.body.orderId }, false, 'https://shop.test', 'bob')).status, 404);
+  assert.equal((await api('/lookup', { orderId: created.body.orderId })).body.orderId, created.body.orderId);
+  assert.equal((await api('/mine')).body.orders[0].orderId, created.body.orderId);
+  assert.deepEqual((await api('/mine', undefined, false, 'https://shop.test', 'bob')).body.orders, []);
   assert.equal((await api('/admin')).status, 401);
   const txid = '9'.repeat(64);
   const proof = { key: request.key, orderId: created.body.orderId, txid: '0x' + txid };
   assert.equal((await api('/proof', proof)).body.status, 'pending_review');
-  assert.equal((await api('/admin?q=' + txid, undefined, true)).body.orders[0].email, request.email);
+  const adminOrder = (await api('/admin?q=' + txid, undefined, true)).body.orders[0];
+  assert.equal(adminOrder.email, email);
+  assert(adminOrder.shipping.includes(address.phone));
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'paid' })).status, 401);
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'fulfilled' }, true)).status, 409);
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'paid', txid: '7'.repeat(64) }, true)).status, 409);

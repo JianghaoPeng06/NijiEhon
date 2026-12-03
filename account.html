@@ -18,6 +18,7 @@
 </script>
 <script type="module" src="cart.js"></script>
 <script type="module" src="address.js"></script>
+<script type="module" src="account-orders.js"></script>
 </head>
 <body>
 <header>
@@ -134,8 +135,12 @@
 <a class="pill" href="favorite-articles.html">收藏文章</a>
 </div>
 </section>
-<h2>我的订单</h2>
-<div class="orders">登录后查看订单</div>
+<section id="account-orders" class="account-orders" aria-labelledby="account-orders-title">
+<h2 id="account-orders-title">我的订单</h2>
+<p class="shop-hint" data-account-order-status role="status">正在确认登录状态…</p>
+<a class="pill" href="index.html?next=orders#login" data-order-login hidden>登录查看订单</a>
+<ul class="account-order-list" data-account-order-list></ul>
+</section>
 <p id="account-action">
 <a id="account-login" class="pill" href="index.html#login">前往登录</a>
 </p>

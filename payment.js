@@ -1,5 +1,4 @@
 import { paymentConfig as config } from './payment-config.js';
-import { money } from './shop.js';
 
 const cny = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', currencyDisplay: 'code' });
 
@@ -27,7 +26,7 @@ function showQr(container, channel) {
   image.src = new URL(channel.qr, document.baseURI);
 }
 
-export function mountChannels(root, { order = false, onSelect } = {}) {
+export function mountChannels(root, { order = false, onNetwork } = {}) {
   const payment = root.querySelector('[data-payment]');
   const addressInput = payment.querySelector('[data-wallet-address]');
   const walletPanel = payment.querySelector('[data-wallet]');
@@ -43,7 +42,6 @@ export function mountChannels(root, { order = false, onSelect } = {}) {
   };
   const panels = [...payment.querySelectorAll('[data-method]')];
   const currentNetwork = () => config.usdtNetworks[order ? selection?.network : networkSelect.value];
-  const canRegister = id => channels[id]?.enabled && (id !== 'usdt' || !!addressInput.value);
   let selection;
   payment.querySelector('[data-copy-wallet]').addEventListener('click', async () => {
     const status = walletPanel.querySelector('[data-copy-status]');
@@ -56,7 +54,7 @@ export function mountChannels(root, { order = false, onSelect } = {}) {
 
   function renderWallet() {
     const network = currentNetwork();
-    const receiver = order ? selection?.address || '' : network?.address || '';
+    const receiver = order || selection?.network === networkSelect.value ? selection?.address || '' : '';
     if (addressInput.value !== receiver) {
       delete qr.dataset.source;
       qr.replaceChildren();
@@ -70,10 +68,10 @@ export function mountChannels(root, { order = false, onSelect } = {}) {
     walletStatus.hidden = !!receiver;
     walletStatus.textContent = order && selection && !receiver
       ? '这是预览订单，可用模拟 TxID 测试凭证，请勿转账。'
-      : '此网络的收款地址暂未配置。';
+      : selection?.error || '正在读取收款信息…';
     if (usdtPanel.open && receiver && receiver === network?.address) showQr(qr, network);
   }
-  networkSelect?.addEventListener('change', () => { renderWallet(); onSelect?.('usdt'); });
+  networkSelect?.addEventListener('change', () => { renderWallet(); onNetwork?.(networkSelect.value); });
 
   for (const panel of panels) {
     const id = panel.dataset.method;
@@ -87,23 +85,24 @@ export function mountChannels(root, { order = false, onSelect } = {}) {
       if (!panel.open) return;
       if (!channel.enabled || !(selection?.cents > 0)) { panel.open = false; return; }
       for (const other of panels) if (other !== panel) other.open = false;
-      if (!canRegister(id)) return;
-      onSelect?.(id);
-      if (id === 'usdt') renderWallet();
+      if (id === 'usdt') {
+        renderWallet();
+        if (networkSelect) onNetwork?.(networkSelect.value);
+      }
       else showQr(panel.querySelector('[data-qr]'), channel);
     });
   }
 
   return {
-    channels, canRegister, currentNetwork,
     update(next) {
-      if (selection?.orderId !== next?.orderId) for (const panel of panels) panel.open = false;
+      if (!next || selection?.orderId !== next?.orderId) for (const panel of panels) panel.open = false;
       selection = next;
       const ready = next?.cents > 0;
       renderWallet();
-      payment.hidden = !next || next.cents === 0 || (order && ['paid', 'fulfilled'].includes(next.status));
+      payment.hidden = !next || next.cents === 0 || (order && next.status !== 'awaiting_payment');
       payment.querySelector('[data-payment-hint]').textContent = ready
-        ? '展开已开放的付款方式查看收款信息。' : '请先选择或输入支持金额。';
+        ? order ? '使用钱包或交易所扫码，也可复制地址。转完后在下方提交 TxID。' : '展开付款方式，选择网络后查看收款信息。'
+        : '请先选择或输入支持金额。';
       for (const panel of panels) {
         const id = panel.dataset.method;
         const enabled = ready && channels[id].enabled;
@@ -112,74 +111,5 @@ export function mountChannels(root, { order = false, onSelect } = {}) {
         else panel.querySelector('[data-method-amount]').textContent = paymentAmount(next.cents, id);
       }
     }
-  };
-}
-
-export function mountPayment(root) {
-  const find = selector => root.querySelector(selector);
-  const receipt = find('[data-payment-receipt]');
-  const form = find('#payment-receipt');
-  const { email, method, reference } = form.elements;
-  const emailDraft = find('[data-email-draft]');
-  const status = find('[data-receipt-status]');
-  const manual = find('[data-manual-copy]');
-  const bodyField = manual.querySelector('textarea');
-  const destination = `mailto:${config.contactEmail}`;
-  const contact = find('[data-payment-email]');
-  let amount;
-  const { channels, canRegister, currentNetwork, update } = mountChannels(root, {
-    onSelect(id) { method.value = id; clearReceipt(); }
-  });
-  const subject = '[NijiEhon 赞赏记录]';
-  contact.href = destination;
-  contact.textContent = config.contactEmail;
-  find('[data-email-label]').textContent = '接收回复的邮箱（必填）';
-  find('[data-receipt-note]').textContent = '如需留下赞赏记录，可在付款后发送登记邮件。';
-
-  function clearReceipt() {
-    manual.hidden = true;
-    bodyField.value = '';
-    status.textContent = '';
-    emailDraft.href = destination;
-  }
-
-  function emailBody() {
-    if (amount == null) { status.textContent = '请先选择或输入支持金额。'; return ''; }
-    if (!form.reportValidity()) return '';
-    const lines = [
-      `自愿赞赏金额：${money(amount)}`, `接收回复的邮箱：${email.value.trim()}`,
-      `支付方式：${channels[method.value].label}${method.value === 'usdt' ? ' · ' + currentNetwork().label : ''}`,
-      `应到账金额：${paymentAmount(amount, method.value)}`
-    ];
-    if (reference.value.trim()) lines.push(`付款时间或交易单号 / TxID：${reference.value.trim()}`);
-    return lines.join('\r\n');
-  }
-
-  form.addEventListener('input', clearReceipt);
-  form.addEventListener('submit', event => { event.preventDefault(); emailDraft.click(); });
-  emailDraft.addEventListener('click', event => {
-    const body = emailBody();
-    if (!body) { event.preventDefault(); return; }
-    emailDraft.href = `${destination}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    status.textContent = '请在邮件应用中发送草稿。';
-  });
-  find('[data-copy-receipt]').addEventListener('click', async () => {
-    const body = emailBody();
-    if (!body) return;
-    bodyField.value = `收件人：${config.contactEmail}\n主题：${subject}\n\n${body}`;
-    const copied = await copyText(bodyField.value);
-    manual.hidden = copied;
-    if (!copied) bodyField.select();
-    status.textContent = copied ? '已复制，可粘贴到邮件中发送。' : '请手动复制下方文字并发送邮件。';
-  });
-
-  return next => {
-    amount = next.cents;
-    update(next);
-    receipt.hidden = false;
-    for (const option of method.options) if (option.value) option.disabled = !canRegister(option.value);
-    const enabled = [...method.options].filter(option => option.value && !option.disabled);
-    if (enabled.length === 1) method.value = enabled[0].value;
-    clearReceipt();
   };
 }

@@ -16,6 +16,7 @@ const sockets = [];
 let configured = false, failOtp = false, expireUser = false, sends = 0, uploads = 0;
 let signupSends = 0, signupResends = 0, recoverySends = 0, passwordUpdates = 0, savedPassword = '';
 let verificationType = 'email';
+let shippingAddress = null;
 const account = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', email_confirmed_at: new Date().toISOString(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [] };
 const token = () => [ { alg: 'HS256', typ: 'JWT' }, { sub: account.id, aud: 'authenticated', role: 'authenticated', exp: Math.floor(Date.now()/1000)+3600, iat: Math.floor(Date.now()/1000) } ].map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.')+'.test-signature';
 const session = () => ({ access_token: token(), refresh_token: 'test-refresh-token', expires_in: 3600, token_type: 'bearer', user: account });
@@ -37,7 +38,11 @@ async function connect(id) {
         body = configured
           ? 'window.NIJI_AUTH_CONFIG={supabaseUrl:"https://fixture.supabase.co",publishableKey:"sb_publishable_fixture",emailEnabled:true};'
           : 'window.NIJI_AUTH_CONFIG={supabaseUrl:"",publishableKey:"",emailEnabled:true};';
-      } else if (request.method === 'OPTIONS') { body = ''; }
+      } else if (url.pathname.endsWith('/api/orders/shipping')) {
+        if (request.method === 'POST') shippingAddress = JSON.parse(request.postData).address || null;
+        body = { address: shippingAddress, revision: shippingAddress ? 'test-revision' : '' };
+      } else if (url.pathname.endsWith('/api/orders/mine')) { body = { orders: [] }; }
+      else if (request.method === 'OPTIONS') { body = ''; }
       else if (url.pathname === '/auth/v1/otp') {
         sends++; verificationType = 'email';
         if (failOtp) { code = 429; body = { code: 'over_email_send_rate_limit', msg: 'rate limited' }; }
@@ -91,7 +96,8 @@ async function connect(id) {
       await send('Fetch.fulfillRequest', { requestId, responseCode: code, responseHeaders: [ {name:'X-Supabase-Api-Version',value:'2024-01-01'}, {name:'Access-Control-Expose-Headers',value:'X-Supabase-Api-Version'}, { name: 'Content-Type', value: type }, { name: 'Cache-Control', value: 'no-store' }, { name: 'Access-Control-Allow-Origin', value: corsOrigin }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: 'GET, POST, PUT, DELETE, OPTIONS' } ], body: raw.toString('base64') });
     }
   };
-  await send('Fetch.enable', { patterns: [ { urlPattern: '*auth-config.js' }, { urlPattern: 'https://fixture.supabase.co/*' } ] });
+  await send('Fetch.enable', { patterns: [ { urlPattern: '*auth-config.js' }, { urlPattern: 'https://fixture.supabase.co/*' },
+    { urlPattern: '*/api/orders/shipping' }, { urlPattern: '*/api/orders/mine' } ] });
   const run = async expression => { const value = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (value.exceptionDetails) throw Error(JSON.stringify(value.exceptionDetails)); return value.result.value; };
   const until = async expression => { for (let i=0; i<80; i++) { if (await run(expression)) return; await sleep(100); } throw Error('Timed out: '+expression+'; status='+await run('document.querySelector("[data-auth-status]")?.textContent')); };
   const navigate = async page => {
@@ -387,15 +393,16 @@ async function connect(id) {
   const second = await connect(secondId);
   await second.navigate('account.html');
   assert.equal(await second.run('document.querySelector("#email").textContent'), account.email);
+  await second.until('!document.querySelector("#shipping-address form").hidden');
   await second.run(`(() => {
     const form = document.querySelector('#shipping-address form');
     const address = { recipient: '测试收件人', phone: '0000000000', country: '中国', city: '测试市', street: '测试路 1 号' };
     for (const [name, value] of Object.entries(address)) form.elements[name].value = value;
     form.requestSubmit();
   })()`);
-  assert(await second.run('document.querySelector("#shipping-address address").textContent.includes("测试收件人")'));
+  await second.until('document.querySelector("#shipping-address address").textContent.includes("测试收件人")');
   await second.navigate('account.html');
-  assert(await second.run('!document.querySelector("[data-address-saved]").hidden && document.querySelector("#shipping-address address").textContent.includes("测试路")'));
+  await second.until('!document.querySelector("[data-address-saved]").hidden && document.querySelector("#shipping-address address").textContent.includes("测试路")');
   assert(await second.run(`(() => {
     const button = document.querySelector("#account-settings");
     return button.classList.contains("icon-button") && button.getAttribute("aria-label") === "设置"

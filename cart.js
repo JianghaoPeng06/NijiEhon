@@ -1,7 +1,6 @@
 import { catalog } from './catalog.js';
 import { canKeepCartOption, matchesCartOption, money, observeCart, quantityWithinLimits, readCart, stockLabels, updateCart } from './shop.js';
-import { orderItemLabel } from './order.js';
-import { mountCheckout } from './checkout.js';
+import { mountCheckout, requestedOrderId } from './checkout.js';
 
 const products = new Map(catalog.map(item => [item.slug, item]));
 const cartCount = document.querySelector('[data-cart-count]');
@@ -46,11 +45,10 @@ if (page) {
   const template = page.querySelector('[data-cart-item]');
   const empty = page.querySelector('.cart-empty');
   const checkout = page.querySelector('.checkout');
-  const orderSummary = checkout.querySelector('[data-checkout-order]');
+  const resumedId = requestedOrderId();
   const taxRate = Number(checkout.dataset.taxRate);
-  const taxPromo = checkout.dataset.taxPromo === 'true';
   const shippingCents = Math.round(Number(checkout.dataset.shippingUsd) * 100);
-  const setCheckout = mountCheckout(checkout);
+  const setCheckout = mountCheckout(checkout, resumedId);
   const status = page.querySelector('[data-cart-status]');
   const dialog = page.querySelector('#cart-edit');
   const editForm = dialog.querySelector('form');
@@ -111,8 +109,8 @@ if (page) {
     const focusIndex = active.closest('[data-index]')?.dataset.index;
     const focusControl = active.dataset.control;
     list.replaceChildren(...lines.map(renderItem));
-    empty.hidden = lines.length > 0;
-    checkout.hidden = !lines.length;
+    empty.hidden = lines.length > 0 || !!resumedId;
+    checkout.hidden = !lines.length && !resumedId;
     status.textContent = '';
     if (focusIndex !== undefined && focusControl) {
       const row = list.children[Math.min(Number(focusIndex), lines.length - 1)];
@@ -131,28 +129,12 @@ if (page) {
     }));
     const nextSelection = JSON.stringify([items, tax, shippingFee]);
     if (nextSelection !== selection) {
-      quote = items.length ? { signature: nextSelection, items, physical, cents: total } : null;
+      quote = items.length ? { signature: nextSelection, items, physical, cents: total, subtotal, tax, shippingFee } : null;
       selection = nextSelection;
     }
-    orderSummary.hidden = !quote;
     setCheckout(quote);
-    if (quote) {
-      orderSummary.querySelector('ul').replaceChildren(...quote.items.map(item => {
-        const row = document.createElement('li');
-        row.textContent = orderItemLabel(item);
-        return row;
-      }));
-    }
-    checkout.querySelector('.address-card').hidden = !physical;
-    checkout.querySelector('.checkout-delivery').hidden = physical || !selected.length;
-    checkout.querySelector('[data-checkout-shipping]').textContent = !quote ? '—' : shippingFee ? money(shippingFee) : 'Free';
-    checkout.querySelector('[data-checkout-tax]').textContent = !quote ? '—'
-      : taxRate ? `${money(tax)}（${taxRate}%）` : taxPromo ? '0% · 限时免费' : '0%';
-    checkout.querySelector('[data-checkout-subtotal]').textContent = money(subtotal);
-    checkout.querySelector('[data-checkout-total]').textContent = money(total);
     const waiting = lines.some(item => item.retained && !item.available);
-    checkout.querySelector('[data-checkout-note]').textContent = selected.length
-      ? '合计仅包含已勾选的可售商品。'
+    checkout.querySelector('[data-checkout-note]').textContent = selected.length || resumedId ? ''
       : waiting ? '待补货和筹备中的商品已保留，恢复可售后可计入结算。' : '请选择要结算的商品。';
   }
 

@@ -86,57 +86,92 @@
 </dialog>
 <p class="shop-status" role="status" data-cart-status></p>
 <section class="checkout" aria-labelledby="checkout-title" data-tax-rate="0" data-tax-promo="true" data-shipping-usd="0" hidden>
-<h2 id="checkout-title">结算</h2>
+<h2 id="checkout-title" tabindex="-1">结算</h2>
+<p class="shop-hint" data-checkout-note></p>
 <div class="checkout-grid">
-<section class="address-card" aria-labelledby="checkout-address-title">
-<div class="section-heading"><h3 id="checkout-address-title">收货地址</h3><a href="account.html#shipping-address">地址管理</a></div>
+<div class="checkout-flow">
+<section class="checkout-login" aria-labelledby="checkout-login-title" data-checkout-login hidden>
+<h3 id="checkout-login-title">登录后继续结算</h3>
+<p>登录后可使用账号邮箱结账和查看订单。购物车会为你保留。</p>
+<a class="pill shop-primary" href="index.html?next=checkout#login" data-checkout-sign-in hidden>登录</a>
+</section>
+<ol class="checkout-steps" aria-label="结算步骤" data-order-create hidden>
+<li class="checkout-step" data-step="method">
+<div class="checkout-step-heading">
+<h3 id="checkout-method" tabindex="-1">付款方式</h3>
+<button class="checkout-change" type="button" data-step-edit="method" aria-label="修改付款方式" hidden>修改</button>
+</div>
+<p class="checkout-step-summary" data-step-summary hidden></p>
+<div class="checkout-step-content" data-step-content hidden>
+<fieldset class="checkout-choices" aria-labelledby="checkout-method" disabled data-method-options>
+<label class="checkout-choice"><input type="radio" name="checkout-method" value="usdt"><span><strong>USDT</strong><small>通过钱包或交易所转账</small></span></label>
+<label class="checkout-choice"><input type="radio" name="checkout-method" value="wechat" disabled><span><strong>微信支付</strong></span><small>敬请期待</small></label>
+<label class="checkout-choice"><input type="radio" name="checkout-method" value="alipay" disabled><span><strong>支付宝</strong></span><small>敬请期待</small></label>
+</fieldset>
+<button class="shop-primary checkout-next" type="button" data-step-next="network" disabled>继续选择网络</button></div>
+</li>
+<li class="checkout-step" data-step="network">
+<div class="checkout-step-heading">
+<h3 id="checkout-network" tabindex="-1">转账网络</h3>
+<button class="checkout-change" type="button" data-step-edit="network" aria-label="修改转账网络" hidden>修改</button>
+</div>
+<p class="checkout-step-summary" data-step-summary hidden></p>
+<div class="checkout-step-content" data-step-content hidden>
+<p>选择钱包或交易所支持的 USDT 网络。</p>
+<fieldset class="checkout-choices" aria-labelledby="checkout-network">
+<label class="checkout-choice"><input type="radio" name="checkout-network" value="trc20"><span><strong>TRON（TRC20）</strong></span></label>
+<label class="checkout-choice"><input type="radio" name="checkout-network" value="erc20"><span><strong>Ethereum（ERC20）</strong></span></label>
+</fieldset>
+<button class="shop-primary checkout-next" type="button" data-step-next="delivery" disabled>继续确认交付信息</button></div>
+</li>
+<li class="checkout-step" data-step="delivery">
+<div class="checkout-step-heading">
+<h3 id="checkout-delivery" tabindex="-1">交付信息</h3>
+<button class="checkout-change" type="button" data-step-edit="delivery" aria-label="修改交付信息" hidden>修改</button>
+</div>
+<p class="checkout-step-summary" data-step-summary hidden></p>
+<div class="checkout-step-content" data-step-content hidden>
+<div class="checkout-email"><span>账号邮箱</span><strong data-checkout-email></strong></div>
+<p data-digital-delivery>线上商品将通过此邮箱交付。</p>
+<section class="address-card checkout-address" aria-labelledby="checkout-address-title" hidden>
+<div class="section-heading"><h4 id="checkout-address-title">收货地址</h4></div>
+<p class="shop-hint">请保存收货地址和联系电话，再继续核对订单。</p>
 <div data-address-editor></div>
 </section>
-<div class="checkout-delivery" hidden><h3>线上交付</h3><p>所选商品无需填写收货地址。</p></div>
-<div class="checkout-summary">
-<dl>
-<div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
-<div><dt>税费</dt><dd data-checkout-tax></dd></div>
-<div><dt>运费</dt><dd data-checkout-shipping></dd></div>
-<div class="checkout-total"><dt>应付合计</dt><dd data-checkout-total></dd></div>
+<button class="shop-primary checkout-next" type="button" data-step-next="review">继续核对订单</button></div>
+</li>
+<li class="checkout-step" data-step="review">
+<div class="checkout-step-heading">
+<h3 id="checkout-review" tabindex="-1">核对订单</h3>
+<button class="checkout-change" type="button" data-step-edit="review" aria-label="修改核对订单" hidden>修改</button>
+</div>
+<p class="checkout-step-summary" data-step-summary hidden></p>
+<div class="checkout-step-content" data-step-content hidden>
+<dl class="checkout-review">
+<div class="checkout-review-products"><dt>所选商品</dt><dd><ul data-review-items></ul><small data-review-fees></small></dd></div>
+<div><dt>付款方式</dt><dd data-review-method></dd></div>
+<div><dt>交付邮箱</dt><dd data-review-email></dd></div>
+<div data-review-shipping-row hidden><dt>收货地址</dt><dd data-review-shipping></dd></div>
+<div><dt>应付合计</dt><dd data-review-total></dd></div>
 </dl>
-<p class="shop-hint" data-checkout-note></p>
-<div class="checkout-order" data-checkout-order hidden>
-<p data-order-reference hidden>订单编号 <strong data-order-id></strong></p>
-<ul aria-label="所选商品"></ul>
-</div>
-</div>
-</div>
-<div class="checkout-payment" data-payment-root>
-<section class="support-panel" data-order-create hidden aria-labelledby="order-create-title">
-<h3 id="order-create-title">确认下单</h3>
-<p>保存商品清单与交付信息后，即可查看订单编号和付款信息。</p>
-<form class="support-form" data-order-form method="post">
-<label class="support-field">接收商品或回复的邮箱<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-<label class="support-field">USDT 付款网络<select name="network" required><option value="trc20">TRON（TRC20）</option><option value="erc20">Ethereum（ERC20）</option></select></label>
-<div data-shipping-details hidden><label class="support-field">收件人、电话和完整收货地址<textarea name="shipping" maxlength="600" rows="3" disabled></textarea></label><button type="button" data-use-saved-address>使用已保存的地址</button></div>
-<div class="support-actions"><button type="submit" class="shop-primary">生成订单</button></div>
-</form>
-</section>
+<p data-review-instructions>生成订单后，在本页查看收款信息。转账后提交 TxID。</p>
+<form data-order-form method="post">
+<button class="shop-primary checkout-next" type="submit">确认下单</button>
+</form></div>
+</li>
+</ol>
 <p class="shop-status" role="status" data-order-status></p>
+<div class="checkout-payment" data-payment-root>
+<section class="support-panel checkout-confirmed" data-order-reference hidden>
+<h3 tabindex="-1">订单已生成</h3>
+<p>订单编号 <strong data-order-id></strong></p>
+<p data-confirmation-status></p>
+<a href="account.html#account-orders">查看我的订单</a>
+</section>
 <section class="support-panel support-payment" data-payment hidden aria-labelledby="payment-title">
-<h3 id="payment-title">选择付款方式</h3>
+<h3 id="payment-title">完成付款</h3>
 <p class="shop-hint" data-payment-hint></p>
 <div class="support-methods">
-<details class="support-method" name="payment-method" data-method="wechat">
-<summary><span>微信支付</span><small data-coming-soon hidden>敬请期待</small></summary>
-<div class="support-method-content">
-<p>转账金额 <strong data-method-amount></strong></p>
-<div data-qr></div>
-</div>
-</details>
-<details class="support-method" name="payment-method" data-method="alipay">
-<summary><span>支付宝</span><small data-coming-soon hidden>敬请期待</small></summary>
-<div class="support-method-content">
-<p>转账金额 <strong data-method-amount></strong></p>
-<div data-qr></div>
-</div>
-</details>
 <details class="support-method" name="payment-method" data-method="usdt">
 <summary><span>USDT</span><small data-coming-soon hidden>敬请期待</small></summary>
 <div class="support-method-content">
@@ -157,15 +192,28 @@
 </div>
 </section>
 <section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
-<h3 id="receipt-title">提交交易凭证</h3>
-<p>转账后填写完整 TxID。本站核对到账后安排交付。</p>
+<h3 id="receipt-title">提交付款凭证</h3>
+<p>转账后，在钱包或交易所的交易记录中复制完整 TxID，粘贴到这里并提交。本站核对到账后安排交付。</p>
 <form class="support-form" data-order-proof-form method="post">
 <label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
-<div class="support-actions"><button type="submit" class="shop-primary">提交付款凭证</button></div>
+<div class="support-actions"><button type="submit" class="shop-primary">提交 TxID</button></div>
 </form>
 <p class="shop-status" role="status" data-proof-status></p>
-<p class="shop-hint">需要协助时，请通过<a href="contact.html">联系页面</a>提供订单号。</p>
 </section>
+</div>
+</div>
+<aside class="checkout-summary" aria-labelledby="checkout-summary-title" data-checkout-summary>
+<h3 id="checkout-summary-title">订单摘要</h3>
+<div class="checkout-order" data-checkout-order hidden>
+<ul aria-label="所选商品"></ul>
+</div>
+<dl>
+<div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
+<div><dt>税费</dt><dd data-checkout-tax></dd></div>
+<div><dt>运费</dt><dd data-checkout-shipping></dd></div>
+<div class="checkout-total"><dt>应付合计</dt><dd data-checkout-total></dd></div>
+</dl>
+</aside>
 </div>
 </section>
 </div>

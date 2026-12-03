@@ -541,10 +541,10 @@ const networkOptions = () => Object.entries(paymentConfig.usdtNetworks).map(([va
 
 function paymentPanel(order = false) {
   return `<section class="support-panel support-payment" data-payment hidden aria-labelledby="payment-title">
-<h${order ? '3' : '2'} id="payment-title">选择付款方式</h${order ? '3' : '2'}>
+<h${order ? '3' : '2'} id="payment-title">${order ? '完成付款' : '选择付款方式'}</h${order ? '3' : '2'}>
 <p class="shop-hint" data-payment-hint></p>
 <div class="support-methods">
-${[['wechat', order ? '微信支付' : '微信赞赏码'], ['alipay', '支付宝'], ['usdt', 'USDT']].map(([id, title]) => `<details class="support-method" name="payment-method" data-method="${id}">
+${(order ? [['usdt', 'USDT']] : [['wechat', '微信赞赏码'], ['alipay', '支付宝'], ['usdt', 'USDT']]).map(([id, title]) => `<details class="support-method" name="payment-method" data-method="${id}">
 <summary><span>${title}</span><small data-coming-soon hidden>敬请期待</small></summary>
 <div class="support-method-content">
 <p>转账金额 <strong data-method-amount></strong></p>
@@ -565,36 +565,15 @@ ${id === 'usdt' ? `${order ? '<p>付款网络 <strong data-active-network></stro
 </section>`;
 }
 
-function donationReceipt() {
-  return `<section class="support-panel support-receipt" data-payment-receipt hidden aria-labelledby="receipt-title">
-<div class="support-receipt-intro">
-<h2 id="receipt-title">赞赏后登记（选填）</h2>
-<p data-receipt-note></p>
-<p class="shop-hint">赞赏疑问可联系 <a data-payment-email></a>。</p>
+function checkoutStep(id, title, markup) {
+  return `<li class="checkout-step" data-step="${id}">
+<div class="checkout-step-heading">
+<h3 id="checkout-${id}" tabindex="-1">${title}</h3>
+<button class="checkout-change" type="button" data-step-edit="${id}" aria-label="修改${title}" hidden>修改</button>
 </div>
-<form class="support-form" id="payment-receipt" method="dialog">
-<label class="support-field"><span data-email-label></span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-<div class="support-receipt-fields" data-receipt-fields>
-<label class="support-field">使用的支付方式
-<select name="method" required>
-<option value="">请选择</option>
-<option value="wechat">微信</option>
-<option value="alipay">支付宝</option>
-<option value="usdt">USDT</option>
-</select>
-</label>
-<label class="support-field">付款时间或完整交易单号 / TxID（选填）
-<input type="text" name="reference" maxlength="100">
-</label>
-</div>
-<div class="support-actions">
-<a class="pill shop-primary" data-email-draft>打开邮件草稿</a>
-<button type="button" data-copy-receipt>复制付款凭证</button>
-</div>
-<p class="shop-hint" role="status" data-receipt-status></p>
-<label class="support-field" data-manual-copy hidden>邮件正文<textarea rows="5" readonly></textarea></label>
-</form>
-</section>`;
+<p class="checkout-step-summary" data-step-summary hidden></p>
+<div class="checkout-step-content" data-step-content hidden>${markup}</div>
+</li>`;
 }
 
 function cartPage(shell, products, fees) {
@@ -630,50 +609,83 @@ function cartPage(shell, products, fees) {
 </dialog>
 <p class="shop-status" role="status" data-cart-status></p>
 <section class="checkout" aria-labelledby="checkout-title" data-tax-rate="${fees.taxRate}" data-tax-promo="${fees.taxPromo}" data-shipping-usd="${fees.shippingUsd}" hidden>
-<h2 id="checkout-title">结算</h2>
+<h2 id="checkout-title" tabindex="-1">结算</h2>
+<p class="shop-hint" data-checkout-note></p>
 <div class="checkout-grid">
-<section class="address-card" aria-labelledby="checkout-address-title">
-<div class="section-heading"><h3 id="checkout-address-title">收货地址</h3><a href="account.html#shipping-address">地址管理</a></div>
+<div class="checkout-flow">
+<section class="checkout-login" aria-labelledby="checkout-login-title" data-checkout-login hidden>
+<h3 id="checkout-login-title">登录后继续结算</h3>
+<p>登录后可使用账号邮箱结账和查看订单。购物车会为你保留。</p>
+<a class="pill shop-primary" href="index.html?next=checkout#login" data-checkout-sign-in hidden>登录</a>
+</section>
+<ol class="checkout-steps" aria-label="结算步骤" data-order-create hidden>
+${checkoutStep('method', '付款方式', `
+<fieldset class="checkout-choices" aria-labelledby="checkout-method" disabled data-method-options>
+<label class="checkout-choice"><input type="radio" name="checkout-method" value="usdt"><span><strong>USDT</strong><small>通过钱包或交易所转账</small></span></label>
+<label class="checkout-choice"><input type="radio" name="checkout-method" value="wechat" disabled><span><strong>微信支付</strong></span><small>敬请期待</small></label>
+<label class="checkout-choice"><input type="radio" name="checkout-method" value="alipay" disabled><span><strong>支付宝</strong></span><small>敬请期待</small></label>
+</fieldset>
+<button class="shop-primary checkout-next" type="button" data-step-next="network" disabled>继续选择网络</button>`)}
+${checkoutStep('network', '转账网络', `
+<p>选择钱包或交易所支持的 USDT 网络。</p>
+<fieldset class="checkout-choices" aria-labelledby="checkout-network">
+${Object.entries(paymentConfig.usdtNetworks).map(([id, { label }]) => `<label class="checkout-choice"><input type="radio" name="checkout-network" value="${escape(id)}"><span><strong>${escape(label)}</strong></span></label>`).join('\n')}
+</fieldset>
+<button class="shop-primary checkout-next" type="button" data-step-next="delivery" disabled>继续确认交付信息</button>`)}
+${checkoutStep('delivery', '交付信息', `
+<div class="checkout-email"><span>账号邮箱</span><strong data-checkout-email></strong></div>
+<p data-digital-delivery>线上商品将通过此邮箱交付。</p>
+<section class="address-card checkout-address" aria-labelledby="checkout-address-title" hidden>
+<div class="section-heading"><h4 id="checkout-address-title">收货地址</h4></div>
+<p class="shop-hint">请保存收货地址和联系电话，再继续核对订单。</p>
 <div data-address-editor></div>
 </section>
-<div class="checkout-delivery" hidden><h3>线上交付</h3><p>所选商品无需填写收货地址。</p></div>
-<div class="checkout-summary">
+<button class="shop-primary checkout-next" type="button" data-step-next="review">继续核对订单</button>`)}
+${checkoutStep('review', '核对订单', `
+<dl class="checkout-review">
+<div class="checkout-review-products"><dt>所选商品</dt><dd><ul data-review-items></ul><small data-review-fees></small></dd></div>
+<div><dt>付款方式</dt><dd data-review-method></dd></div>
+<div><dt>交付邮箱</dt><dd data-review-email></dd></div>
+<div data-review-shipping-row hidden><dt>收货地址</dt><dd data-review-shipping></dd></div>
+<div><dt>应付合计</dt><dd data-review-total></dd></div>
+</dl>
+<p data-review-instructions>生成订单后，在本页查看收款信息。转账后提交 TxID。</p>
+<form data-order-form method="post">
+<button class="shop-primary checkout-next" type="submit">确认下单</button>
+</form>`)}
+</ol>
+<p class="shop-status" role="status" data-order-status></p>
+<div class="checkout-payment" data-payment-root>
+<section class="support-panel checkout-confirmed" data-order-reference hidden>
+<h3 tabindex="-1">订单已生成</h3>
+<p>订单编号 <strong data-order-id></strong></p>
+<p data-confirmation-status></p>
+<a href="account.html#account-orders">查看我的订单</a>
+</section>
+${paymentPanel(true)}
+<section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
+<h3 id="receipt-title">提交付款凭证</h3>
+<p>转账后，在钱包或交易所的交易记录中复制完整 TxID，粘贴到这里并提交。本站核对到账后安排交付。</p>
+<form class="support-form" data-order-proof-form method="post">
+<label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
+<div class="support-actions"><button type="submit" class="shop-primary">提交 TxID</button></div>
+</form>
+<p class="shop-status" role="status" data-proof-status></p>
+</section>
+</div>
+</div>
+<aside class="checkout-summary" aria-labelledby="checkout-summary-title" data-checkout-summary>
+<h3 id="checkout-summary-title">订单摘要</h3>
+<div class="checkout-order" data-checkout-order hidden>
+<ul aria-label="所选商品"></ul>
+</div>
 <dl>
 <div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
 <div><dt>税费</dt><dd data-checkout-tax></dd></div>
 <div><dt>运费</dt><dd data-checkout-shipping></dd></div>
 <div class="checkout-total"><dt>应付合计</dt><dd data-checkout-total></dd></div>
 </dl>
-<p class="shop-hint" data-checkout-note></p>
-<div class="checkout-order" data-checkout-order hidden>
-<p data-order-reference hidden>订单编号 <strong data-order-id></strong></p>
-<ul aria-label="所选商品"></ul>
-</div>
-</div>
-</div>
-<div class="checkout-payment" data-payment-root>
-<section class="support-panel" data-order-create hidden aria-labelledby="order-create-title">
-<h3 id="order-create-title">确认下单</h3>
-<p>保存商品清单与交付信息后，即可查看订单编号和付款信息。</p>
-<form class="support-form" data-order-form method="post">
-<label class="support-field">接收商品或回复的邮箱<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-<label class="support-field">USDT 付款网络<select name="network" required>${networkOptions()}</select></label>
-<div data-shipping-details hidden><label class="support-field">收件人、电话和完整收货地址<textarea name="shipping" maxlength="600" rows="3" disabled></textarea></label><button type="button" data-use-saved-address>使用已保存的地址</button></div>
-<div class="support-actions"><button type="submit" class="shop-primary">生成订单</button></div>
-</form>
-</section>
-<p class="shop-status" role="status" data-order-status></p>
-${paymentPanel(true)}
-<section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
-<h3 id="receipt-title">提交交易凭证</h3>
-<p>转账后填写完整 TxID。本站核对到账后安排交付。</p>
-<form class="support-form" data-order-proof-form method="post">
-<label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
-<div class="support-actions"><button type="submit" class="shop-primary">提交付款凭证</button></div>
-</form>
-<p class="shop-status" role="status" data-proof-status></p>
-<p class="shop-hint">需要协助时，请通过<a href="contact.html">联系页面</a>提供订单号。</p>
-</section>
+</aside>
 </div>
 </section>
 </div>
@@ -745,7 +757,7 @@ export function render(data, read) {
   pages.set('index.html', slot(home, 'home-articles', grid(researchArticles.slice(0, 6), articleCard, 'article-list home-article-list', '<p>暂无已发布文章。</p>')));
   pages.set('products.html', slot(productsShell, 'catalog', [filters(products, 'region', '使用地区'), filters(products, 'category', '产品分类'), grid(products, productCard, 'grid'), `<p id="empty"${products.length ? ' hidden' : ''}>当前组合暂无产品。</p>`].join('\n')));
   pages.set('cart.html', cartPage(productsShell, products, normalizeCheckoutFees(data.checkoutFees)));
-  pages.set('donate.html', slot(slot(read('donate.html'), 'payment-methods', paymentPanel()), 'payment-receipt', donationReceipt()));
+  pages.set('donate.html', slot(read('donate.html'), 'payment-methods', paymentPanel()));
   pages.set('favorite-products.html', favoritesPage(productsShell, 'products', products));
   pages.set('favorite-articles.html', favoritesPage(researchShell, 'articles', articles));
   pages.set('catalog.js', `// Generated by tools/admin/content.mjs.\nexport const catalog = ${JSON.stringify(webCatalog(products), null, 2)};\n`);

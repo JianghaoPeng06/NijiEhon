@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collections, compareArticles, detail, imagePath, normalizeCheckoutFees, normalizePoster, normalizeRecord, pageRedirects, recordImages, render, snapshot, verifyArticleCover, webCatalog } from './content.mjs';
 import { ordersApi } from '../../orders/api.js';
+import { verifiedOrderUser } from '../../orders/session.js';
 import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route } from './public/slug.js';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
@@ -31,6 +32,10 @@ function previewOrderDatabase() {
   if (previewOrders) return previewOrders;
   mkdirSync(local, { recursive: true });
   const sqlite = new DatabaseSync(path.join(local, 'preview-orders.sqlite'));
+  const columns = sqlite.prepare('PRAGMA table_info(orders)').all();
+  if (columns.length && !columns.some(column => column.name === 'user_id')) {
+    sqlite.exec(readSite('orders/migrations/0001-account-checkout.sql'));
+  }
   sqlite.exec(readSite('orders/schema.sql'));
   previewOrders = {
     prepare(sql) {
@@ -216,7 +221,8 @@ async function handle(request, response) {
   if (request.headers.host !== `127.0.0.1:${port}`) return sendJson(response, 403, { error: '请使用后台打印的本机地址。' });
   const url = new URL(request.url, origin);
   const endpoint = url.pathname;
-  if (['/preview/api/orders', '/preview/api/orders/proof', '/preview/api/orders/lookup', '/api/orders/admin', '/api/orders/status'].includes(endpoint)) {
+  if (/^\/preview\/api\/orders(?:\/(?:proof|lookup|mine|shipping|donation))?$/.test(endpoint) ||
+    ['/api/orders/admin', '/api/orders/status'].includes(endpoint)) {
     const localAdmin = !endpoint.startsWith('/preview/');
     if (request.method !== 'GET' && request.headers.origin !== origin) {
       return sendJson(response, 403, { error: '请从本站页面操作。' });
@@ -240,7 +246,7 @@ async function handle(request, response) {
     } else {
       const getSnapshot = () => snapshot(state().data, published().data);
       result = await ordersApi(new Request(url, { method: request.method, body, headers: request.headers }), {
-        db: previewOrderDatabase(), localAdmin, preview: true,
+        db: previewOrderDatabase(), localAdmin, preview: true, getUser: verifiedOrderUser,
         getCatalog: () => webCatalog(getSnapshot().products), getFees: () => getSnapshot().checkoutFees
       });
     }

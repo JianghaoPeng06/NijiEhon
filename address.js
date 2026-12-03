@@ -1,9 +1,11 @@
+import { observeOrderSession, orderRequest } from './order-client.js';
+
 const editor = document.querySelector('[data-address-editor]');
 const prefix = 'nijiehon.shipping-address.v1.';
 editor.innerHTML = `
-<p data-address-guest class="shop-hint">登录后即可保存收货地址。<a class="shop-link" href="index.html#login">前往登录</a></p>
+<p data-address-guest class="shop-hint" hidden>登录后即可管理收货地址。<a class="shop-link" href="index.html#login">前往登录</a></p>
 <div data-address-member hidden>
-<p class="shop-hint">地址仅保存在当前浏览器。</p>
+<p class="shop-hint" data-address-contact>订单联系邮箱 <strong data-address-email></strong></p>
 <div data-address-saved hidden>
 <address></address>
 <div class="shop-actions">
@@ -21,8 +23,8 @@ editor.innerHTML = `
 <label class="address-street">详细地址<input name="street" autocomplete="shipping address-line1" maxlength="200" required></label>
 <div class="shop-actions"><button class="dark" type="submit">保存地址</button><button type="button" data-cancel-address hidden>取消</button></div>
 </form>
-<p class="shop-status" role="status"></p>
-</div>`;
+</div>
+<p class="shop-status" role="status"></p>`;
 
 const member = editor.querySelector('[data-address-member]');
 const guest = editor.querySelector('[data-address-guest]');
@@ -34,84 +36,118 @@ const edit = editor.querySelector('[data-edit-address]');
 const remove = editor.querySelector('[data-remove-address]');
 const status = editor.querySelector('[role="status"]');
 const fields = [...form.querySelectorAll('input')];
-let account;
+let session;
 let address;
+let revision = '';
+let request = 0;
+let editing = false;
+let loading = false;
 
-function showForm(editing) {
-  saved.hidden = editing;
-  form.hidden = !editing;
+function report() {
+  document.dispatchEvent(new CustomEvent('nijiehon:shipping-address', { detail: {
+    id: session?.account?.id, address, revision, ready: !loading, editing
+  } }));
+}
+document.addEventListener('nijiehon:request-shipping-address', report);
+
+function renderForm() {
+  const showForm = editing && !loading;
+  saved.hidden = showForm || !address || loading;
+  form.hidden = !showForm;
   cancel.hidden = !address;
-  if (editing) fields.forEach(field => { field.value = address?.[field.name] || ''; });
+  summary.textContent = address ? [address.recipient, [address.country, address.region, address.city, address.postal].filter(Boolean).join(' '),
+    address.street, address.phone].join('\n') : '';
+  report();
 }
 
-function renderSaved() {
-  summary.textContent = address ? [
-    address.recipient,
-    [address.country, address.region, address.city, address.postal].filter(Boolean).join(' '),
-    address.street,
-    address.phone
-  ].join('\n') : '';
-  showForm(!address);
+function startEdit(initial = address) {
+  fields.forEach(field => { field.value = initial?.[field.name] || ''; });
+  editing = true;
+  renderForm();
 }
 
-function loadAddress() {
+async function load() {
+  const version = ++request;
   address = null;
-  status.textContent = '';
-  if (account) {
-    try {
-      const stored = JSON.parse(localStorage.getItem(prefix + account) || 'null');
-      if (stored && fields.every(field => typeof stored[field.name] === 'string')) address = stored;
-    } catch { status.textContent = '暂时无法读取收货地址。'; }
+  revision = '';
+  loading = true;
+  editing = false;
+  status.textContent = '正在读取收货地址…';
+  renderForm();
+  try {
+    const data = await orderRequest(session, '/shipping');
+    if (version !== request) return;
+    address = data.address;
+    revision = data.revision;
+    loading = false;
+    status.textContent = '';
+    if (!address) {
+      let legacy;
+      try { legacy = JSON.parse(localStorage.getItem(prefix + session.account.id)); } catch {}
+      startEdit(legacy);
+      if (legacy) status.textContent = '已带入此浏览器中的地址。保存后可在其他设备使用。';
+    } else renderForm();
+  } catch (error) {
+    if (version !== request) return;
+    loading = false;
+    status.textContent = error.message;
+    renderForm();
   }
-  renderSaved();
+}
+
+async function update(payload) {
+  const version = request;
+  if (!session?.account || loading) return;
+  loading = true;
+  renderForm();
+  try {
+    const data = await orderRequest(session, '/shipping', payload);
+    if (version !== request) return;
+    address = data.address;
+    revision = data.revision;
+    editing = !address;
+    if (!address) form.reset();
+    try { localStorage.removeItem(prefix + session.account.id); } catch {}
+    status.textContent = address ? '已保存到你的账号。' : '收货地址已移除。';
+  } catch (error) {
+    if (version === request) status.textContent = error.message;
+  } finally {
+    if (version === request) {
+      loading = false;
+      renderForm();
+      (address && !editing ? edit : fields[0]).focus();
+    }
+  }
 }
 
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (!account) return;
   const values = Object.fromEntries(fields.map(field => [field.name, field.value.trim()]));
   const missing = fields.find(field => field.required && !values[field.name]);
-  if (missing) {
-    status.textContent = '请填写必填项。';
-    missing.focus();
+  if (missing) { status.textContent = '请填写必填项。'; missing.focus(); return; }
+  update({ address: values });
+});
+edit.addEventListener('click', () => { startEdit(); fields[0].focus(); });
+cancel.addEventListener('click', () => { editing = false; renderForm(); edit.focus(); });
+remove.addEventListener('click', () => update({ remove: true }));
+
+observeOrderSession(next => {
+  const previous = session;
+  session = next;
+  if (previous?.ready === next.ready && previous?.account?.id === next.account?.id) return;
+  member.hidden = !next.account;
+  guest.hidden = !!next.account || !next.ready;
+  if (!next.account) {
+    request++;
+    loading = !next.ready;
+    address = null;
+    revision = '';
+    editing = false;
+    status.textContent = next.ready ? '' : '正在确认登录状态…';
+    form.reset();
+    renderForm();
     return;
   }
-  try {
-    localStorage.setItem(prefix + account, JSON.stringify(values));
-    address = values;
-    renderSaved();
-    status.textContent = '收货地址已保存。';
-    edit.focus();
-  } catch { status.textContent = '收货地址未能保存，请检查浏览器的站点存储设置。'; }
+  editor.querySelector('[data-address-email]').textContent = next.account.email;
+  load();
 });
-edit.addEventListener('click', () => {
-  status.textContent = '';
-  showForm(true);
-  fields[0].focus();
-});
-cancel.addEventListener('click', () => {
-  loadAddress();
-  (address ? edit : fields[0]).focus();
-});
-remove.addEventListener('click', () => {
-  if (!account) return;
-  try {
-    localStorage.removeItem(prefix + account);
-    address = null;
-    renderSaved();
-    status.textContent = '收货地址已移除。';
-    fields[0].focus();
-  } catch { status.textContent = '收货地址未能移除，请稍后再试。'; }
-});
-
-document.addEventListener('nijiehon:address-session', event => {
-  if (account === event.detail) return;
-  account = event.detail;
-  member.hidden = !account;
-  guest.hidden = !!account;
-  loadAddress();
-});
-window.addEventListener('storage', event => {
-  if (account && (event.key === prefix + account || event.key === null) && !form.contains(document.activeElement)) loadAddress();
-});
-document.dispatchEvent(new Event('nijiehon:request-address-session'));

@@ -56,6 +56,7 @@
 <h1>赞赏支持</h1>
 <p data-donation-intro hidden>支持 NijiEhon 持续创作与指南更新。</p>
 </div>
+<section class="support-panel" data-donation-login hidden><h2>登录后继续赞赏</h2><p>登录后选择金额和转账网络。</p><a class="pill shop-primary" href="index.html?next=donate#login">登录</a></section>
 <div class="support-workflow">
 <section class="support-panel support-donation" data-donation hidden aria-labelledby="donation-title">
 <h2 id="donation-title">选择支持金额</h2>
@@ -110,39 +111,9 @@
 </section>
 <!-- END ADMIN: payment-methods -->
 </div>
-<!-- BEGIN ADMIN: payment-receipt -->
-<section class="support-panel support-receipt" data-payment-receipt hidden aria-labelledby="receipt-title">
-<div class="support-receipt-intro">
-<h2 id="receipt-title">赞赏后登记（选填）</h2>
-<p data-receipt-note></p>
-<p class="shop-hint">赞赏疑问可联系 <a data-payment-email></a>。</p>
-</div>
-<form class="support-form" id="payment-receipt" method="dialog">
-<label class="support-field"><span data-email-label></span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-<div class="support-receipt-fields" data-receipt-fields>
-<label class="support-field">使用的支付方式
-<select name="method" required>
-<option value="">请选择</option>
-<option value="wechat">微信</option>
-<option value="alipay">支付宝</option>
-<option value="usdt">USDT</option>
-</select>
-</label>
-<label class="support-field">付款时间或完整交易单号 / TxID（选填）
-<input type="text" name="reference" maxlength="100">
-</label>
-</div>
-<div class="support-actions">
-<a class="pill shop-primary" data-email-draft>打开邮件草稿</a>
-<button type="button" data-copy-receipt>复制付款凭证</button>
-</div>
-<p class="shop-hint" role="status" data-receipt-status></p>
-<label class="support-field" data-manual-copy hidden>邮件正文<textarea rows="5" readonly></textarea></label>
-</form>
-</section>
-<!-- END ADMIN: payment-receipt -->
+
 <p class="support-statement"><a href="statement.html">赞赏与交付声明</a></p>
-<noscript><p>请启用 JavaScript 后使用赞赏和付款登记。</p></noscript>
+<noscript><p>请启用 JavaScript 后使用赞赏。</p></noscript>
 </div>
 </main>
 <footer id="footer" aria-label="页脚">

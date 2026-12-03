@@ -4,6 +4,7 @@ import { paymentConfig } from '../payment-config.js';
 const hex64 = /^[a-f0-9]{64}$/i;
 const orderNumber = /^NJ-\d{8}-[0-9A-F]{16}$/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const addressFields = { recipient: 100, phone: 40, country: 80, region: 80, city: 80, postal: 24, street: 200 };
 
 function response(payload, status = 200) {
   return Response.json(payload, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -58,7 +59,7 @@ function publicOrder(row) {
   return {
     orderId: row.order_id, items: JSON.parse(row.items), subtotal: row.subtotal, tax: row.tax,
     shippingFee: row.shipping_fee, cents: row.total, network: row.network, networkLabel: paymentConfig.usdtNetworks[row.network]?.label,
-    address: row.receiver, status: row.status, txid: row.txid
+    address: row.receiver, status: row.status, txid: row.txid, createdAt: row.created_at
   };
 }
 
@@ -85,7 +86,21 @@ async function readBody(request) {
   }
 }
 
-export async function ordersApi(request, { db, getCatalog, getFees, adminToken, localAdmin = false, preview = false }) {
+function normalizeAddress(values) {
+  requireValue(values && typeof values === 'object', '请填写收货地址。');
+  return Object.fromEntries(Object.entries(addressFields).map(([name, limit]) => {
+    const value = text(values[name]);
+    requireValue(value.length <= limit && (value || name === 'region' || name === 'postal'), '请完整填写收件人、电话和地址。');
+    return [name, value];
+  }));
+}
+
+function formatShipping(address) {
+  return [address.recipient, [address.country, address.region, address.city, address.postal].filter(Boolean).join(' '),
+    address.street, address.phone].join('\n');
+}
+
+export async function ordersApi(request, { db, getCatalog, getFees, getUser, adminToken, localAdmin = false, preview = false }) {
   try {
     const url = new URL(request.url);
     const route = url.pathname.replace(/^\/(?:preview\/)?api\/orders\/?/, '');
@@ -106,10 +121,40 @@ export async function ordersApi(request, { db, getCatalog, getFees, adminToken, 
       })) });
     }
 
-    if (request.method !== 'POST' || !['', 'proof', 'lookup', 'status'].includes(route)) return response({ error: '找不到此订单操作。' }, 404);
-    if (!admin) requireValue(request.headers.get('Origin') === url.origin, '请从本站结算页操作。', 403);
-    const payload = await readBody(request);
+    const get = request.method === 'GET' && ['mine', 'shipping'].includes(route);
+    const post = request.method === 'POST' && ['', 'proof', 'lookup', 'status', 'shipping', 'donation'].includes(route);
+    if (!get && !post) return response({ error: '找不到此订单操作。' }, 404);
+    if (post && !admin) requireValue(request.headers.get('Origin') === url.origin, '请从本站页面操作。', 403);
+    const user = admin ? null : await getUser(request);
+    if (!admin) requireValue(user, '请先登录已验证邮箱的账号。', 401);
+    const payload = post ? await readBody(request) : null;
     const now = new Date().toISOString();
+
+    if (route === 'mine') {
+      const result = await db.prepare(`SELECT * FROM orders WHERE user_id = ? OR
+        (user_id IS NULL AND email = ? COLLATE NOCASE) ORDER BY created_at DESC LIMIT 50`).bind(user.id, user.email).all();
+      return response({ orders: result.results.map(publicOrder) });
+    }
+
+    const savedAddress = () => db.prepare('SELECT address, updated_at FROM shipping_addresses WHERE user_id = ?').bind(user.id).first();
+    if (route === 'shipping') {
+      if (post && payload.remove === true) {
+        await db.prepare('DELETE FROM shipping_addresses WHERE user_id = ?').bind(user.id).run();
+      } else if (post) {
+        const address = normalizeAddress(payload.address);
+        await db.prepare(`INSERT INTO shipping_addresses (user_id, address, updated_at) VALUES (?, ?, ?)
+          ON CONFLICT(user_id) DO UPDATE SET address = excluded.address, updated_at = excluded.updated_at`)
+          .bind(user.id, JSON.stringify(address), now).run();
+      }
+      const row = await savedAddress();
+      return response({ address: row ? JSON.parse(row.address) : null, revision: row?.updated_at || '' });
+    }
+
+    if (route === 'donation') {
+      const network = text(payload.network);
+      requireValue(Object.hasOwn(paymentConfig.usdtNetworks, network), '请选择本站支持的 USDT 网络。');
+      return response({ network, address: paymentConfig.usdtNetworks[network].address });
+    }
 
     if (route === 'status') {
       const orderId = text(payload.orderId);
@@ -131,40 +176,44 @@ export async function ordersApi(request, { db, getCatalog, getFees, adminToken, 
       return response({ status: payload.status });
     }
 
-    const token = text(payload.key).toLowerCase();
-    requireValue(hex64.test(token), '结算会话无效，请重新下单。');
-    const key = await hash(token);
-    const existing = await findByKey(key);
-    if (route === 'lookup') {
-      requireValue(existing?.order_id === payload.orderId, '找不到此订单或结算会话已变更。', 404);
-      return response(publicOrder(existing));
-    }
-    if (route === 'proof') {
-      requireValue(existing?.order_id === payload.orderId, '找不到此订单或结算会话已变更。', 404);
+    if (route === 'lookup' || route === 'proof') {
+      const id = text(payload.orderId);
+      requireValue(orderNumber.test(id), '订单号格式无效。');
+      const matchOrder = () => db.prepare(`SELECT * FROM orders WHERE order_id = ? AND
+        (user_id = ? OR (user_id IS NULL AND email = ? COLLATE NOCASE))`).bind(id, user.id, user.email).first();
+      const existing = await matchOrder();
+      requireValue(existing, '找不到此账号的订单。', 404);
+      if (route === 'lookup') return response(publicOrder(existing));
       const txid = text(payload.txid).replace(/^0x/i, '').toLowerCase();
       requireValue(hex64.test(txid), '请输入完整的交易哈希。');
       if (existing.txid === txid) return response(publicOrder(existing));
       requireValue(['awaiting_payment', 'pending_review'].includes(existing.status), '此订单已完成付款核对。', 409);
       const result = await db.prepare(`UPDATE orders SET status = 'pending_review', txid = ?, updated_at = ?
-        WHERE checkout_key = ? AND status IN ('awaiting_payment', 'pending_review')`).bind(txid, now, key).run();
+        WHERE order_id = ? AND status IN ('awaiting_payment', 'pending_review')`).bind(txid, now, id).run();
       requireValue(result.meta.changes, '订单状态已更新。', 409);
-      return response(publicOrder(await findByKey(key)));
+      return response(publicOrder(await matchOrder()));
     }
 
-    const email = text(payload.email);
-    const shipping = text(payload.shipping);
-    requireValue(email.length <= 254 && emailPattern.test(email), '请输入有效的交付邮箱。');
-    requireValue(shipping.length <= 600, '收货地址太长。');
+    const token = text(payload.key).toLowerCase();
+    requireValue(hex64.test(token), '结算会话无效，请重新下单。');
+    const key = await hash(`${user.id}:${token}`);
+    const existing = await findByKey(key);
+    const email = text(user.email);
+    requireValue(email.length <= 254 && emailPattern.test(email), '请为账号设置已验证的邮箱。');
     const network = text(payload.network);
+    requireValue(payload.method === 'usdt', '请选择已开放的付款方式。');
     requireValue(Object.hasOwn(paymentConfig.usdtNetworks, network), '请选择本站支持的 USDT 网络。');
-    const fingerprint = await hash(JSON.stringify([payload.lines, email, shipping, payload.expectedCents, network]));
+    const fingerprint = await hash(JSON.stringify([payload.lines, email, payload.addressRevision, payload.expectedCents, network]));
     if (existing) {
       requireValue(existing.request_fingerprint === fingerprint, '清单已变更，请重新下单。', 409);
       return response(publicOrder(existing));
     }
     const items = getItems(payload.lines, await getCatalog());
     const physical = items.some(item => item.fulfillment === 'physical');
-    requireValue(!physical || shipping, '请填写收件人、电话和完整收货地址。');
+    const saved = physical ? await savedAddress() : null;
+    requireValue(!physical || saved?.address, '请先保存收件人、电话和完整收货地址。');
+    requireValue(!physical || saved.updated_at === payload.addressRevision, '收货地址已更新，请返回交付信息重新核对。', 409);
+    const shipping = saved ? formatShipping(JSON.parse(saved.address)) : '';
     const { taxRate, shippingUsd } = await getFees();
     const subtotal = items.reduce((sum, item) => sum + item.cents * item.quantity, 0);
     const tax = Math.round(subtotal * Math.round(taxRate * 100) / 10000);
@@ -175,10 +224,10 @@ export async function ordersApi(request, { db, getCatalog, getFees, adminToken, 
     requireValue(preview || total === 0 || receiver, '所选网络暂不可用，请联系本站。', 503);
     const orderId = newOrderId();
     await db.prepare(`INSERT INTO orders
-      (order_id, checkout_key, request_fingerprint, email, shipping, items, subtotal, tax, shipping_fee, total, network, receiver,
-       status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      (order_id, checkout_key, request_fingerprint, user_id, email, shipping, items, subtotal, tax, shipping_fee, total, network, receiver,
+       status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(checkout_key) DO NOTHING`).bind(
-      orderId, key, fingerprint, email, physical ? shipping : '', JSON.stringify(items), subtotal, tax, shippingFee,
+      orderId, key, fingerprint, user.id, email, shipping, JSON.stringify(items), subtotal, tax, shippingFee,
       total, network, receiver, total > 0 ? 'awaiting_payment' : 'paid', now, now
     ).run();
     const stored = await findByKey(key);

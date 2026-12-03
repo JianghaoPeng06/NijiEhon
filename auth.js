@@ -31,6 +31,15 @@
   let loginMode = 'password', recoveryUserId = '';
   let avatarObjectUrl, avatarRevision = 0, avatarSignature = '';
   let authRevision = 0;
+  const loginParams = new URLSearchParams(location.search);
+  const afterLogin = form && loginParams.get('next') === 'checkout'
+    ? new URL('cart.html#checkout-title', document.baseURI)
+    : form && loginParams.get('next') === 'orders'
+      ? new URL('account.html#account-orders', document.baseURI)
+      : form && loginParams.get('next') === 'donate' ? new URL('donate.html', document.baseURI) : null;
+  if (afterLogin && /^NJ-\d{8}-[0-9A-F]{16}$/.test(loginParams.get('order') || '') && afterLogin.pathname.endsWith('/cart.html')) {
+    afterLogin.searchParams.set('order', loginParams.get('order'));
+  }
 
   // Old demo data must never grant a real session.
   try {
@@ -175,7 +184,6 @@
     if ($('#password-account-email')) $('#password-account-email').value = user?.email || '';
     document.querySelectorAll('[data-sign-out]').forEach(node => { node.hidden = !user; });
     if ($('#account-login')) $('#account-login').hidden = !!user;
-    if ($('.orders')) $('.orders').textContent = user ? '订单功能即将开放' : '登录后查看订单';
     if ($('#avatar-settings')) $('#avatar-settings').hidden = !user;
     if ($('#avatar-login')) $('#avatar-login').hidden = !!user;
     const signature = user ? `${user.id}:${user.user_metadata?.avatar_version || ''}` : '';
@@ -186,12 +194,20 @@
       if (user) { const current = user; setTimeout(() => { if (user?.id === current.id) loadAvatar(current); }, 0); }
     }
     controls();
-    reportAddressSession();
+    reportOrderSession();
   }
-  function reportAddressSession() {
-    document.dispatchEvent(new CustomEvent('nijiehon:address-session', { detail: user && user.id !== recoveryUserId ? user.id : null }));
+  function reportOrderSession() {
+    const account = user?.email && user.id !== recoveryUserId ? { id: user.id, email: user.email } : null;
+    document.dispatchEvent(new CustomEvent('nijiehon:order-session', { detail: {
+      ready, account,
+      async accessToken() {
+        if (!account || user?.id !== account.id || user.id === recoveryUserId) return null;
+        const { data, error } = await client.auth.getSession();
+        return !error && user?.id === account.id && data.session?.user.id === account.id ? data.session.access_token : null;
+      }
+    } }));
   }
-  document.addEventListener('nijiehon:request-address-session', reportAddressSession);
+  document.addEventListener('nijiehon:request-order-session', reportOrderSession);
   async function action(task, report = status) {
     if (!ready || !client || busy) return;
     busy = true; controls(); report('');
@@ -206,6 +222,7 @@
     clearLogin();
     render(nextUser);
     status(message);
+    if (afterLogin) { location.replace(afterLogin); return; }
     $('#account-card a')?.focus();
   }
   function beginRecovery(nextUser) {
@@ -435,7 +452,9 @@
       }
       ready = true;
       if (revision === authRevision) render(verifiedUser);
+      if (afterLogin && user && user.id !== recoveryUserId) { location.replace(afterLogin); return; }
       controls(); status('');
+      reportOrderSession();
     } catch {
       ready = true; render(null); status('无法确认登录状态，请检查网络并刷新页面。');
     }
