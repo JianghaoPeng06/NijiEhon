@@ -45,6 +45,12 @@ test('verified checkout, order ownership, saved delivery details and payment mat
   assert.deepEqual((await api('/admin', undefined, true)).body.orders, []);
   assert.equal((await api('', request, false, 'https://shop.test', null)).status, 401);
   assert.equal((await api('/donation', { network: 'trc20' }, false, 'https://shop.test', null)).status, 401);
+  const donation = await api('/donation', { network: 'trc20' });
+  if (paymentConfig.donationsEnabled) assert.equal(donation.body.address, paymentConfig.usdtNetworks.trc20.address);
+  else {
+    assert.equal(donation.status, 503);
+    assert.equal(donation.body.address, undefined);
+  }
   assert.equal((await api('', request, false, 'https://other.test')).status, 403);
   assert.equal((await api('', request)).status, 400);
   const address = { recipient: '收件人', phone: '123', country: '国家', city: '城市', street: '街道' };

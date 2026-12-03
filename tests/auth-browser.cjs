@@ -129,16 +129,18 @@ async function connect(id) {
   await main.navigate('index.html');
   await main.run('sessionStorage.setItem("nijiehon.demoEmail","fake@example.com")');
   await main.navigate('index.html');
-  assert(await main.run('!document.querySelector("#login").hidden && document.querySelector("#account-card").hidden && !sessionStorage.getItem("nijiehon.demoEmail")'));
+  assert(await main.run('!document.querySelector("#login-dialog").open && document.querySelector("#account-card").hidden && !sessionStorage.getItem("nijiehon.demoEmail")'));
   assert(await main.run('!document.querySelector("#login-password").parentElement.hidden && document.querySelector("#email-code-step").hidden'));
   assert(await main.run(`(async () => {
-    const mark = document.querySelector(".brand-mark");
+    const mark = document.querySelector(".brand-home .brand-mark");
     const [font] = await document.fonts.load('400 22px "Noto Sans Cuneiform"', mark.textContent);
-    const name = document.createRange();
-    name.selectNode(mark.nextSibling);
-    return mark.textContent === "𒀭" && font?.status === "loaded"
-      && mark.getBoundingClientRect().right < name.getBoundingClientRect().left;
-  })()`), 'the locally hosted logo renders to the left of NijiEhon');
+    const name = mark.nextElementSibling;
+    const sunBox = mark.getBoundingClientRect();
+    const nameBox = name.getBoundingClientRect();
+    return mark.textContent === "𒀭" && font?.status === "loaded" && name.textContent === "NIJIEHON"
+      && sunBox.right < nameBox.left
+      && Math.abs(sunBox.top + sunBox.bottom - nameBox.top - nameBox.bottom) < 1;
+  })()`), 'the sun and uppercase homepage wordmark are centered on the same axis');
   const equalLoginControls = `(() => {
     const email = document.querySelector("#login-email");
     const submit = document.querySelector("#email-submit");
@@ -157,8 +159,22 @@ async function connect(id) {
     const box = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   })()`);
+  const openLogin = async () => {
+    await main.run('document.querySelector("header .login").click()');
+    await main.until('document.querySelector("#login-dialog").open');
+  };
+  await openLogin();
+  assert(await main.run('document.activeElement.id === "login-email" && document.querySelector("#login-dialog").matches(":modal")'));
   assert(await main.run(equalLoginControls), 'desktop form controls share pill dimensions');
   assert(await main.run(alignedLoginOptions), 'desktop login options fill the same width');
+  await main.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await main.until('!document.querySelector("#login-dialog").open && document.activeElement.matches("header .login")');
+  await main.navigate('index.html#login');
+  await main.until('document.querySelector("#login-dialog").open');
+  await main.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 8, y: 8, button: 'left', clickCount: 1 });
+  await main.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 8, y: 8, button: 'left', clickCount: 1 });
+  await main.until('!document.querySelector("#login-dialog").open && location.hash === ""');
   assert(await main.run(`(() => {
     const controls = [...document.querySelectorAll("header nav .nav-group summary")];
     const boxes = controls.map(node => node.getBoundingClientRect());
@@ -335,10 +351,16 @@ async function connect(id) {
   assert(await main.run('document.querySelector(".search-close").getBoundingClientRect().width === 44 && document.documentElement.scrollWidth <= innerWidth'));
   await tap('.search-close');
   await main.until('!document.querySelector("#site-search").open');
+  await tap('.nav-toggle');
+  await main.until('getComputedStyle(document.querySelector("#site-navigation")).clipPath === "inset(0px)"');
+  await tap('header .nav-login');
+  await main.until('document.querySelector("#login-dialog").open && !document.querySelector("main").inert');
   await main.run('document.querySelector(\'[data-login-mode="otp"]\').click()');
   assert(await main.run(equalLoginControls), 'mobile email field matches send-code button');
   assert(await main.run(alignedLoginOptions), 'mobile login options fill the same width');
   assert(await main.run('document.documentElement.scrollWidth <= innerWidth && document.querySelector(".back-to-top").hidden'));
+  await tap('[data-close-login]');
+  await main.until('!document.querySelector("#login-dialog").open && document.activeElement.matches(".nav-toggle")');
   await main.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   assert(await main.run('getComputedStyle(document.querySelector("header")).animationName === "none"'));
   await main.run('document.querySelector(".grid > .tile").scrollIntoView({ block: "center" })');
@@ -371,6 +393,7 @@ async function connect(id) {
   await main.send('Emulation.setEmulatedMedia', { features: [] });
   await main.send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await main.send('Emulation.clearDeviceMetricsOverride');
+  await openLogin();
   failOtp = true;
   await main.run('document.querySelector("#login-email").value="test@example.com";document.querySelector("#login").requestSubmit()');
   await main.until('document.querySelector("[data-auth-status]").textContent.includes("过于频繁")');
@@ -382,7 +405,7 @@ async function connect(id) {
   await main.until('document.querySelector("[data-auth-status]").textContent.includes("验证码无效")');
   assert(await main.run('document.querySelector("#account-card").hidden'));
   await main.run('document.querySelector("#login-code").value="123456";document.querySelector("#login").requestSubmit()');
-  await main.until('document.querySelector("#login").hidden && !document.querySelector("#account-card").hidden');
+  await main.until('!document.querySelector("#login-dialog").open && !document.querySelector("#account-card").hidden');
   const homeAvatarCentered = `(() => {
     const card = document.querySelector("#account-card").getBoundingClientRect();
     const avatar = document.querySelector(".account-card-avatar").getBoundingClientRect();
@@ -455,8 +478,9 @@ async function connect(id) {
   assert(await second.run('document.querySelector("#name").textContent === "访客" && document.querySelector(".portrait").getAttribute("src") === "assets/default-avatar.png"'));
   assert(await second.run('document.querySelector("[data-address-member]").hidden && !document.querySelector("#shipping-address address").textContent'));
   await main.navigate('index.html');
-  assert(await main.run('!document.querySelector("#login").hidden'));
+  assert(await main.run('!document.querySelector("#login-dialog").open'));
   await main.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await openLogin();
   assert(await main.run('document.documentElement.scrollWidth <= innerWidth'));
   fs.writeFileSync(path.join(os.tmpdir(),'nijiehon-login-mobile.png'),Buffer.from((await main.send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   await main.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -474,6 +498,7 @@ async function connect(id) {
   await second.until('document.querySelector("#account-login").hidden');
   await signOut();
   await main.until('!document.querySelector("#login").hidden && document.querySelector("#login").getAttribute("aria-busy") === "false"');
+  await openLogin();
 
   await main.run('document.querySelector(\'[data-login-mode="signup"]\').click();document.querySelector("#login-email").value="test@example.com";document.querySelector("#login-password").value="SignupPass123";document.querySelector("#login-password-confirm").value="MismatchPass123";document.querySelector("#login").requestSubmit()');
   await main.until('document.querySelector("[data-auth-status]").textContent.includes("不一致")');
@@ -493,6 +518,7 @@ async function connect(id) {
   await second.until('document.querySelector("#account-login").hidden');
   await signOut();
   await main.until('!document.querySelector("#login").hidden && document.querySelector("#login").getAttribute("aria-busy") === "false"');
+  await openLogin();
 
   await main.run('Date.now=()=>window.actualNow()+122000;document.querySelector(\'[data-login-mode="recovery"]\').click();document.querySelector("#login-email").value="test@example.com";document.querySelector("#login").requestSubmit()');
   await main.until('!document.querySelector("#email-code-step").hidden && document.querySelector("#login").getAttribute("aria-busy") === "false"');

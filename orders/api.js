@@ -157,6 +157,7 @@ export async function ordersApi(request, { db, getCatalog, getFees, getUser, adm
     }
 
     if (route === 'donation') {
+      requireValue(paymentConfig.donationsEnabled, '赞赏支付暂未开放。', 503);
       const network = text(payload.network);
       requireValue(Object.hasOwn(paymentConfig.usdtNetworks, network), '请选择本站支持的 USDT 网络。');
       return response({ network, address: paymentConfig.usdtNetworks[network].address });

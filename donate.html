@@ -54,7 +54,7 @@
 <div class="support-page" data-support>
 <div class="support-intro">
 <h1>赞赏支持</h1>
-<p data-donation-intro hidden>支持 NijiEhon 持续创作与指南更新。</p>
+<p>支持 NijiEhon 持续创作与指南更新。</p>
 </div>
 <section class="support-panel" data-donation-login hidden><h2>登录后继续赞赏</h2><p>登录后选择金额和转账网络。</p><a class="pill shop-primary" href="index.html?next=donate#login">登录</a></section>
 <div class="support-workflow">
@@ -72,48 +72,18 @@
 </label>
 </section>
 <!-- BEGIN ADMIN: payment-methods -->
-<section class="support-panel support-payment" data-payment hidden aria-labelledby="payment-title">
-<h2 id="payment-title">选择付款方式</h2>
-<p class="shop-hint" data-payment-hint></p>
-<div class="support-methods">
-<details class="support-method" name="payment-method" data-method="wechat">
-<summary><span>微信赞赏码</span><small data-coming-soon hidden>敬请期待</small></summary>
-<div class="support-method-content">
-<p>转账金额 <strong data-method-amount></strong></p>
-<div data-qr></div>
-</div>
-</details>
-<details class="support-method" name="payment-method" data-method="alipay">
-<summary><span>支付宝</span><small data-coming-soon hidden>敬请期待</small></summary>
-<div class="support-method-content">
-<p>转账金额 <strong data-method-amount></strong></p>
-<div data-qr></div>
-</div>
-</details>
-<details class="support-method" name="payment-method" data-method="usdt">
-<summary><span>USDT</span><small data-coming-soon hidden>敬请期待</small></summary>
-<div class="support-method-content">
-<p>转账金额 <strong data-method-amount></strong></p>
-<label class="support-field">付款网络<select data-usdt-network><option value="trc20">TRON（TRC20）</option><option value="erc20">Ethereum（ERC20）</option></select></label>
-<div data-wallet hidden>
-<p class="support-warning"><strong data-network-warning></strong></p>
-<div data-qr></div>
-<label class="support-field">收款地址<input type="text" readonly data-wallet-address></label>
-<button type="button" data-copy-wallet>复制钱包地址</button>
-<p class="shop-hint" role="status" data-copy-status></p>
-<p class="shop-hint">可使用支持所选网络的钱包或交易所账户。发送时请选择 USDT 和上方网络，核对收款地址及实际到账金额。</p>
-<p class="shop-hint">请勿分享私钥或签署未知授权。网络费由发送端显示，转账后请等待到账确认。</p>
-</div>
-<p class="shop-hint" data-no-wallet>USDT 收款地址暂未配置，请先勿转账。</p>
-</div>
-</details>
-</div>
+<section class="support-panel" aria-labelledby="donation-paused-title">
+<h2 id="donation-paused-title">赞赏支付暂未开放</h2>
+<ul class="support-methods support-paused-methods" role="list" aria-label="赞赏支付方式">
+<li><span>微信赞赏码</span><small>敬请期待</small></li>
+<li><span>支付宝</span><small>敬请期待</small></li>
+<li><span>USDT</span><small>敬请期待</small></li>
+</ul>
 </section>
 <!-- END ADMIN: payment-methods -->
 </div>
 
 <p class="support-statement"><a href="statement.html">赞赏与交付声明</a></p>
-<noscript><p>请启用 JavaScript 后使用赞赏。</p></noscript>
 </div>
 </main>
 <footer id="footer" aria-label="页脚">

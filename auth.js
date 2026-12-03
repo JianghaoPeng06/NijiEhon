@@ -3,6 +3,7 @@
   const $ = selector => document.querySelector(selector);
   const config = window.NIJI_AUTH_CONFIG || {};
   const form = $('#login');
+  const loginDialog = form?.closest('dialog');
   const card = $('#account-card');
   const loginEmail = $('#login-email');
   const loginPassword = $('#login-password');
@@ -22,7 +23,7 @@
   const footerLogin = $('footer a[href="index.html#login"]');
   const defaultAvatar = 'assets/default-avatar.png';
   const loginViews = {
-    password: { title: '登录以使用完整功能', hint: '使用邮箱和密码登录', submit: '登录' },
+    password: { title: '登录 NIJIEHON', hint: '使用邮箱和密码登录', submit: '登录' },
     signup: { title: '创建账号', hint: '使用邮箱注册，密码至少 8 个字符', submit: '注册并发送验证码' },
     otp: { title: '验证码登录', hint: '使用邮箱验证码登录，首次验证可创建账号', submit: '获取邮箱验证码' },
     recovery: { title: '找回密码', hint: '输入账号邮箱，获取重置验证码', submit: '发送重置验证码' }
@@ -161,12 +162,20 @@
       if ($('#avatar-status')) $('#avatar-status').textContent = '';
     }
     const name = user ? (user.user_metadata?.nickname || user.user_metadata?.full_name || user.email?.split('@')[0] || '我的账户') : '访客';
-    const href = user ? 'account.html' : 'index.html#login';
+    const member = !!user && !resetting;
+    const href = member ? 'account.html' : 'index.html#login';
     for (const link of [...document.querySelectorAll('header .login, header .nav-login'), footerLogin]) {
-      if (link) { link.textContent = user ? '个人中心' : '登录'; link.href = href; }
+      if (!link) continue;
+      link.textContent = member ? '个人中心' : '登录';
+      link.href = href;
+      if (loginDialog && !member) link.setAttribute('aria-haspopup', 'dialog');
+      else link.removeAttribute('aria-haspopup');
     }
     $('header .avatar')?.setAttribute('aria-label', user ? '个人中心' : '个人中心（未登录）');
-    if (form) form.hidden = !!user && !resetting;
+    if (form) {
+      form.hidden = member;
+      if (member && loginDialog?.open) loginDialog.close();
+    }
     if (card) card.hidden = !user || resetting;
     document.querySelectorAll('[data-account-name]').forEach(node => { node.textContent = name; });
     if ($('#name')) $('#name').textContent = name;
@@ -454,6 +463,7 @@
       if (revision === authRevision) render(verifiedUser);
       if (afterLogin && user && user.id !== recoveryUserId) { location.replace(afterLogin); return; }
       controls(); status('');
+      if (loginDialog?.open && document.activeElement.matches('[data-close-login]') && !loginEmail.disabled) loginEmail.focus();
       reportOrderSession();
     } catch {
       ready = true; render(null); status('无法确认登录状态，请检查网络并刷新页面。');

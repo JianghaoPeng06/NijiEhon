@@ -444,6 +444,41 @@ document.addEventListener("keydown", event => {
     else openSearch();
   }
 });
+const loginDialog = document.querySelector("#login-dialog");
+if (loginDialog) {
+  const loginForm = loginDialog.querySelector("form");
+  const closeLogin = loginDialog.querySelector("[data-close-login]");
+  let loginReturnFocus;
+  let loginBackdropDown = false;
+  function openLogin(trigger) {
+    if (loginForm.hidden || document.querySelector("dialog[open]")) return;
+    loginReturnFocus = trigger && navigation.contains(trigger) ? navToggle : trigger;
+    showNavigation(false);
+    loginDialog.showModal();
+    const input = loginForm.querySelector("input:enabled:not([hidden]):not([readonly])");
+    (input?.getClientRects().length ? input : closeLogin).focus();
+  }
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest('a[href="index.html#login"]');
+    if (!trigger || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openLogin(trigger);
+  });
+  const openLoginFromHash = () => { if (location.hash === "#login") openLogin(); };
+  window.addEventListener("hashchange", openLoginFromHash);
+  closeLogin.addEventListener("click", () => loginDialog.close());
+  loginDialog.addEventListener("pointerdown", event => { loginBackdropDown = event.target === loginDialog; });
+  loginDialog.addEventListener("click", event => {
+    if (event.target === loginDialog && loginBackdropDown) loginDialog.close();
+  });
+  loginDialog.addEventListener("close", () => {
+    if (location.hash === "#login") history.replaceState(history.state, "", location.pathname + location.search);
+    if (loginForm.hidden) return;
+    if (loginReturnFocus?.getClientRects().length) loginReturnFocus.focus({ preventScroll: true });
+    else (header.querySelector(".login").getClientRects().length ? header.querySelector(".login") : navToggle).focus({ preventScroll: true });
+  });
+  openLoginFromHash();
+}
 if (new URLSearchParams(location.search).has("search")) openSearch();
 
 

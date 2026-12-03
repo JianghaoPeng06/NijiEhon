@@ -170,6 +170,10 @@ header::after {
   letter-spacing: normal;
   text-align: center;
 }
+.brand-wordmark {
+  font-size: clamp(1.0625rem, .95rem + .55vw, 1.375rem);
+  letter-spacing: .025em;
+}
 header nav, .nav-group { display: flex; align-items: center }
 header nav { align-self: stretch }
 header :is(nav a, nav summary, .search, .avatar, .nav-toggle, .nav-back) {
@@ -352,16 +356,34 @@ header :is(.nav-toggle, .nav-back, .nav-login) { display: none }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: var(--space-large);
   margin-bottom: var(--space-large);
 }
+@media (min-width: 52rem) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+  .hero:has(#account-card:not([hidden])) { grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr) }
+}
+#account-card:not([hidden]) + .hero-orb { display: none }
 .hero h1 { font-size: clamp(2rem, 1.32rem + 2.8vw, 4.25rem); line-height: 1.12; letter-spacing: -.045em }
 .hero > div:first-child p { margin-block: var(--space-medium); color: var(--muted); font-size: clamp(1rem, .92rem + .42vw, 1.1875rem); max-width: 29em }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-small) }
 .hero-actions .pill { min-width: min(7.25rem, 100%) }
-main > section[id], #login { scroll-margin-top: calc(var(--site-header-height) + var(--space-medium)) }
+.hero-orb {
+  --e-io: cubic-bezier(.25, .1, .25, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.55;
+  isolation: isolate;
+}
+.hero-orb .star { width: min(55%, 320px) }
+@media (width < 52rem) {
+  .hero-orb .star { width: min(57%, 260px) }
+}
+main > section[id] { scroll-margin-top: calc(var(--site-header-height) + var(--space-medium)) }
 .auth-card {
   display: grid;
   gap: var(--space-small);
@@ -686,17 +708,21 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .cart-empty { display: grid; justify-items: center; gap: 1rem; padding: 3rem 1rem; margin-top: 1.5rem; border: 1px solid var(--line); border-radius: var(--card-radius); text-align: center }
 .checkout { border-top: 1px solid var(--line); padding-top: 1.75rem }
 .checkout-grid, .account-shop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .78fr); gap: var(--space-large); align-items: start; margin-block: var(--space-medium) }
-.checkout-grid { grid-template-columns: minmax(16rem, .48fr) minmax(0, 1fr); grid-template-areas: "summary flow" }
+.checkout-grid {
+  --checkout-panel-inset: clamp(1rem, .6rem + 1.7vw, 2rem);
+  grid-template-columns: minmax(16rem, .48fr) minmax(0, 1fr);
+  grid-template-areas: "summary flow";
+}
 .checkout h2 { font-size: clamp(2rem, 1.5rem + 2vw, 3.125rem) }
 .checkout h2, .checkout-step h3, .checkout-confirmed h3, #cart-title, #order-support { scroll-margin-block-start: calc(var(--site-header-height) + 1.5rem) }
 .checkout-summary {
   grid-area: summary;
   min-width: 0;
-  padding: clamp(1rem, .6rem + 1.7vw, 2rem);
+  padding: var(--checkout-panel-inset);
   border-radius: var(--card-radius);
   background: var(--field);
 }
-.checkout-summary h3, .checkout-address h4 { margin: 0; font-size: 1.125rem }
+.checkout-address h4 { margin: 0; font-size: 1.125rem }
 .checkout-address [data-address-contact] { display: none }
 .checkout-summary dl { margin: .875rem 0 0; border-top: 1px solid var(--line); padding-top: .75rem }
 .checkout-summary dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-block: .35rem }
@@ -764,7 +790,7 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .checkout-review-products small { color: var(--muted); font-size: .8125rem }
 .checkout-review div:last-child { padding-top: .5rem; border-top: 1px solid var(--line) }
 .checkout-review div:last-child dd { font-size: 1.2rem; font-weight: 700 }
-.order-delivery { margin-block: .75rem }
+.order-delivery { margin-block: .875rem; padding: 0; background: transparent }
 .order-delivery div:last-child { padding-top: 0; border-top: 0 }
 .order-delivery div:last-child dd { font-size: inherit; font-weight: 550 }
 .checkout-order-actions { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--line) }
@@ -783,7 +809,6 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
   max-width: 68rem;
   margin-inline: auto;
 }
-.checkout-payment:has(> :not([hidden])) { margin-block-start: var(--space-medium) }
 :is(.support-page, .checkout-payment) p { margin: 0 }
 .support-intro { padding-block: clamp(.75rem, 2.75vw, 2.75rem) clamp(1.125rem, 2.7vw, 2.75rem) }
 .support-intro h1 { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1.08 }
@@ -795,7 +820,8 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
   border-radius: clamp(1.375rem, 1rem + 1vw, 2rem);
   background: var(--field);
 }
-.support-panel :is(h2, h3) { margin: 0; font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem); line-height: 1.25; letter-spacing: -.024em }
+.checkout-payment .support-panel { padding: var(--checkout-panel-inset); border-radius: var(--card-radius) }
+.support-panel :is(h2, h3), .checkout-summary h3 { margin: 0; font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem); line-height: 1.25; letter-spacing: -.024em }
 .support-panel :is(h2, h3) + p { margin-top: .55rem; color: var(--muted) }
 .support-panel a:not(.pill), .support-statement a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em }
 .checkout-total dd { font-weight: 700; font-size: clamp(1.2rem, 1rem + .7vw, 1.65rem) }
@@ -823,8 +849,9 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 }
 .support-payment { background: var(--canvas); box-shadow: inset 0 0 0 1px var(--line) }
 .support-methods { margin-top: .75rem }
-.support-method + .support-method { border-top: 1px solid var(--line) }
-.support-method summary {
+.support-paused-methods { padding: 0; margin-block-end: 0; list-style: none }
+.support-method + .support-method, .support-paused-methods li + li { border-top: 1px solid var(--line) }
+.support-method summary, .support-paused-methods li {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -847,7 +874,7 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .support-method summary[aria-disabled="true"] { color: var(--muted); cursor: default; background: transparent }
 .support-method summary[aria-disabled="true"]::after { border-color: var(--muted) }
 .support-method summary:has([data-coming-soon]:not([hidden]))::after { display: none }
-.support-method [data-coming-soon] { font-weight: 400; flex-shrink: 0 }
+.support-method [data-coming-soon], .support-paused-methods small { color: var(--muted); font-weight: 400; flex-shrink: 0 }
 .support-method-content { display: grid; justify-items: start; gap: .75rem; padding: .375rem .5rem 1rem }
 .support-qr { display: block; width: 100%; max-width: 13rem; height: auto }
 .support-warning { color: #681c0d; background: #fff0ce; border-radius: .75rem; padding: .75rem }
@@ -1036,7 +1063,7 @@ main > .profile { display: flex; align-items: center; gap: var(--space-medium); 
 #account-action:has([hidden]) { display: none }
 #password-help { margin-bottom: 1.75rem }
 #password-help-message { margin: .875rem 0 1rem }
-.account-dialog, .cart-dialog, .search-dialog {
+.account-dialog, .cart-dialog, .search-dialog, .login-dialog {
   max-height: calc(100dvh - 2rem);
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
@@ -1047,7 +1074,7 @@ main > .profile { display: flex; align-items: center; gap: var(--space-medium); 
   overscroll-behavior: contain;
 }
 .account-dialog, .cart-dialog { width: min(27.5rem, calc(100% - 2rem)); padding: clamp(1rem, 3vw, 1.5rem) }
-:is(.account-dialog, .cart-dialog, .search-dialog)::backdrop { background: rgb(20 20 30 / .32); backdrop-filter: blur(6px) }
+:is(.account-dialog, .cart-dialog, .search-dialog, .login-dialog)::backdrop { background: rgb(20 20 30 / .32); backdrop-filter: blur(6px) }
 .account-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem }
 .account-dialog-heading h2 { font-size: 1.25rem }
 #settings-dialog .account-dialog-heading { margin-bottom: .5rem }
@@ -1093,15 +1120,18 @@ main > .profile { display: flex; align-items: center; gap: var(--space-medium); 
 .settings-section form > button { width: 100%; min-height: var(--form-size) }
 .settings-section label { font-size: .9375rem; font-weight: 550 }
 
-.search-open, html:has(:is(.account-dialog, .cart-dialog)[open]) { overflow: hidden }
-.search-dialog {
-  --search-top-gap: max(env(safe-area-inset-top, 0px), clamp(1rem, 12dvh, 8rem));
+.search-open, html:has(:is(.account-dialog, .cart-dialog, .login-dialog)[open]) { overflow: hidden }
+:is(.search-dialog, .login-dialog) {
+  --dialog-top-gap: max(env(safe-area-inset-top, 0px), clamp(1rem, 12dvh, 8rem));
   inset: 0 0 auto;
-  width: min(40rem, calc(100% - 2 * var(--page-gutter)));
-  max-height: calc(100dvh - var(--search-top-gap) - max(1rem, env(safe-area-inset-bottom, 0px)));
-  margin: var(--search-top-gap) auto 0;
+  width: min(var(--dialog-width, 40rem), calc(100% - 2 * var(--page-gutter)));
+  max-height: calc(100dvh - var(--dialog-top-gap) - max(1rem, env(safe-area-inset-bottom, 0px)));
+  margin: var(--dialog-top-gap) auto 0;
   padding: 0;
 }
+.login-dialog { --dialog-width: 30rem }
+.auth-form { display: grid; gap: var(--space-small); padding: clamp(1rem, .7rem + 2vw, 2rem); overflow-wrap: anywhere }
+.auth-form .account-dialog-heading h2 { font-size: clamp(1.25rem, 1.08rem + .75vw, 1.625rem) }
 .search-dialog[open] { display: flex; flex-direction: column }
 .search-bar { flex-shrink: 0; display: flex; align-items: center; gap: .5rem; padding: 1rem; border-bottom: 1px solid var(--line) }
 .search-field { position: relative; flex: 1; min-width: 0 }
@@ -1166,7 +1196,7 @@ footer .contact-link { display: flex; align-items: center; gap: .375rem }
 }
 
 @media (width < 52rem) {
-  .hero { grid-template-columns: minmax(0, 1fr); max-width: 39rem; margin-inline: auto }
+  .hero { max-width: 39rem; margin-inline: auto }
   .hero h1 { font-size: clamp(2rem, 1.3rem + 3.8vw, 3.375rem) }
   .auth-card { max-width: 100% }
 }
@@ -1184,10 +1214,13 @@ footer .contact-link { display: flex; align-items: center; gap: .375rem }
   .footer-language summary { gap: .3125rem; padding-inline: .375rem }
 }
 @media (width < 36rem), (height < 36rem) {
-  .search-dialog { --search-top-gap: max(1rem, env(safe-area-inset-top, 0px)) }
+  :is(.search-dialog, .login-dialog) { --dialog-top-gap: max(1rem, env(safe-area-inset-top, 0px)) }
 }
 @media (max-width: 360px) {
   .footer-bottom { gap: .25rem; font-size: .75rem }
+  .footer-home-copyright .copyright-mark { margin-inline: 0 }
+  .footer-home-copyright .footer-version { margin-inline-start: 0 }
+  .footer-home-copyright { letter-spacing: -.02em }
   .footer-language summary { gap: .25rem; padding-inline: .3125rem }
   .footer-language summary > svg { width: .875rem; height: .875rem }
   .footer-beta { padding-inline: .375em }
@@ -1196,7 +1229,7 @@ footer .contact-link { display: flex; align-items: center; gap: .375rem }
   .hero h1, .hero-actions, .auth-card { animation: settle 280ms var(--motion-ease) backwards }
   .hero-actions, .auth-card { animation-delay: 40ms }
   .nav-group details[open] > div { animation: menu-in var(--motion-panel) var(--header-panel-ease) }
-  :is(.account-dialog, .cart-dialog, .search-dialog)[open] { animation: settle var(--motion-panel) var(--motion-ease) }
+  :is(.account-dialog, .cart-dialog, .search-dialog, .login-dialog)[open] { animation: settle var(--motion-panel) var(--motion-ease) }
   .scroll-reveal { animation: reveal-in var(--reveal-duration, 520ms) var(--motion-ease) var(--reveal-delay, 0ms) backwards }
   .banner.scroll-reveal { --reveal-duration: 640ms }
   .scroll-reveal:is(h2, .section-heading) { --reveal-duration: 400ms }

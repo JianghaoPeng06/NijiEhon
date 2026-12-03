@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>国际数字生活 · NijiEhon</title>
+<title>国际数字生活 · NIJIEHON</title>
 <!-- BEGIN ADMIN: seo -->
 <meta name="description" content="NijiEhon 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。">
 <link rel="canonical" href="https://nijiehon.com/">
@@ -12,16 +12,18 @@
 <link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hero-orb.css">
 <script defer src="auth-config.js"></script>
 <script defer src="assets/vendor/supabase-2.119.2.js"></script>
 <script defer src="auth.js"></script>
 <script defer src="favorites.js"></script>
 <script defer src="site.js">
 </script>
+<script type="module" src="hero-orb.js"></script>
 </head>
 <body>
 <header>
-<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span>NijiEhon</a>
+<a class="brand brand-home" href="index.html"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></a>
 <nav id="site-navigation" aria-label="主导航">
 <button class="nav-back" type="button" aria-label="返回主导航" hidden></button>
 <div class="nav-group"><details id="research-menu"><summary>研究</summary><div>
@@ -61,8 +63,28 @@
 <a class="pill" href="#contact-menu" data-open-contact>和我聊聊</a>
 </div>
 </div>
-<form id="login" class="auth-card" method="post" aria-busy="true">
-<h2 id="login-title">登录以使用完整功能</h2>
+<div id="account-card" class="auth-card" hidden>
+<h2>欢迎回来，<span data-account-name></span></h2>
+<img class="account-card-avatar" data-user-avatar src="assets/default-avatar.png" width="72" height="72" alt="我的头像">
+<a class="pill dark" href="account.html">进入个人中心</a>
+<p class="auth-status" data-auth-status role="status"></p>
+</div>
+<div class="hero-orb" data-star>
+<div class="star" aria-hidden="true">
+<span class="star__glow"></span>
+<span class="star__body"><i></i><i></i><i></i><i></i><i></i></span>
+<span class="star__gloss"></span>
+</div>
+</div>
+</section>
+<dialog id="login-dialog" class="login-dialog" aria-labelledby="login-title">
+<form id="login" class="auth-form" method="post" aria-busy="true">
+<div class="account-dialog-heading">
+<h2 id="login-title">登录 NIJIEHON</h2>
+<button class="icon-button" type="button" data-close-login aria-label="关闭登录">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+</button>
+</div>
 <div id="email-login" hidden>
 <p id="login-hint" class="login-hint">使用邮箱和密码登录</p>
 <input id="login-email" name="email" type="email" required autocomplete="username" aria-label="电子邮箱" placeholder="输入您的电子邮箱" data-auth-control disabled>
@@ -90,16 +112,10 @@
 </div>
 </div>
 <p class="auth-status" data-auth-status role="status" aria-live="polite">正在确认登录状态…</p>
-<small class="login-privacy">继续即表示您确认已知悉 NijiEhon 的<a href="privacy.html">隐私政策</a>。</small>
-<noscript><p>请开启 JavaScript 后登录。</p></noscript>
+<small class="login-privacy">继续即表示您确认已知悉 NIJIEHON 的<a href="privacy.html">隐私政策</a>。</small>
 </form>
-<div id="account-card" class="auth-card" hidden>
-<h2>欢迎回来，<span data-account-name></span></h2>
-<img class="account-card-avatar" data-user-avatar src="assets/default-avatar.png" width="72" height="72" alt="我的头像">
-<a class="pill dark" href="account.html">进入个人中心</a>
-<p class="auth-status" data-auth-status role="status"></p>
-</div>
-</section>
+</dialog>
+<noscript><p>请开启 JavaScript 后登录。</p></noscript>
 <!-- BEGIN ADMIN: poster -->
 <img class="banner" src="assets/content/5a35a4b6278668241c6d7b194bb35bdf95fb778fa619ca4e3bc2e5bba9ee694e.jpg" alt="2">
 <!-- END ADMIN: poster -->
@@ -161,7 +177,7 @@
 </section>
 <section class="statement">
 <h2>声明</h2>
-<p>NijiEhon 为留学生整理海外通信和数字服务的使用指南，仅供学习参考。适用的国家或地区、开通条件及费用以服务商官网为准。站内商品、价格和购物车均为演示，提交订单功能未开放，本站不销售、不收款。<a class="statement-link" href="statement.html">查看完整声明</a></p>
+<p>NIJIEHON 为留学生整理海外通信和数字服务的使用指南，仅供学习参考。适用的国家或地区、开通条件及费用以服务商官网为准。站内商品、价格和购物车均为演示，提交订单功能未开放，本站不销售、不收款。<a class="statement-link" href="statement.html">查看完整声明</a></p>
 </section>
 </main>
 <footer id="footer" aria-label="页脚">
@@ -198,7 +214,7 @@
 </div>
 </div>
 <div class="footer-bottom">
-<p class="footer-copyright">NijiEhon <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.0.0">v1.0.0</span> <span class="footer-beta">Beta</span></span></p>
+<p class="footer-copyright footer-home-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.0.0">v1.0.0</span> <span class="footer-beta">Beta</span></span></p>
 <details class="footer-language">
 <summary aria-label="选择语言，当前：简体中文 中国">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>

@@ -2,6 +2,7 @@
 export const paymentConfig = {
   contactEmail: 'pengjasper@icloud.com',
   cnyPerUsd: 7.25,
+  donationsEnabled: false,
   wechatEnabled: false,
   alipayEnabled: false,
   wechatQr: 'assets/pay/wechat-reward.png',
