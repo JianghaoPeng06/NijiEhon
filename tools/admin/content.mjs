@@ -545,7 +545,7 @@ function paymentPanel(order = false) {
 <p class="shop-hint" data-payment-hint></p>
 <div class="support-methods">
 ${(order ? [['usdt', 'USDT']] : [['wechat', '微信赞赏码'], ['alipay', '支付宝'], ['usdt', 'USDT']]).map(([id, title]) => `<details class="support-method" name="payment-method" data-method="${id}">
-<summary><span>${title}</span><small data-coming-soon hidden>敬请期待</small></summary>
+<summary><span>${order ? '查看 USDT 收款信息' : title}</span><small data-coming-soon hidden>敬请期待</small></summary>
 <div class="support-method-content">
 <p>转账金额 <strong data-method-amount></strong></p>
 ${id === 'usdt' ? `${order ? '<p>付款网络 <strong data-active-network></strong></p>' : `<label class="support-field">付款网络<select data-usdt-network>${networkOptions()}</select></label>`}
@@ -578,7 +578,8 @@ function checkoutStep(id, title, markup) {
 
 function cartPage(shell, products, fees) {
   return pageShell(shell, '购物车', `<div class="cart-page" data-cart>
-<h1>购物车</h1>
+<div data-cart-bag>
+<h1 id="cart-title" tabindex="-1">购物车</h1>
 <section class="cart-empty" aria-labelledby="cart-empty-title" hidden>
 <h2 id="cart-empty-title">你的购物车是空的</h2>
 <a class="pill shop-primary" href="products.html">浏览产品</a>
@@ -608,11 +609,17 @@ function cartPage(shell, products, fees) {
 </form>
 </dialog>
 <p class="shop-status" role="status" data-cart-status></p>
+</div>
 <section class="checkout" aria-labelledby="checkout-title" data-tax-rate="${fees.taxRate}" data-tax-promo="${fees.taxPromo}" data-shipping-usd="${fees.shippingUsd}" hidden>
 <h2 id="checkout-title" tabindex="-1">结算</h2>
 <p class="shop-hint" data-checkout-note></p>
 <div class="checkout-grid">
 <div class="checkout-flow">
+<div data-checkout-start hidden>
+<p>核对所选商品、规格和金额。准备好后继续结算。</p>
+<a class="pill shop-primary" href="#checkout-title">继续结算</a>
+</div>
+<a href="#cart-title" data-checkout-back hidden>返回购物车修改商品</a>
 <section class="checkout-login" aria-labelledby="checkout-login-title" data-checkout-login hidden>
 <h3 id="checkout-login-title">登录后继续结算</h3>
 <p>登录后可使用账号邮箱结账和查看订单。购物车会为你保留。</p>
@@ -655,12 +662,32 @@ ${checkoutStep('review', '核对订单', `
 </form>`)}
 </ol>
 <p class="shop-status" role="status" data-order-status></p>
+<div data-existing-order hidden>
+<p>这份清单已有一笔待处理订单。</p>
+<a class="pill shop-primary" data-existing-order-link>查看并管理订单</a>
+</div>
 <div class="checkout-payment" data-payment-root>
 <section class="support-panel checkout-confirmed" data-order-reference hidden>
-<h3 tabindex="-1">订单已生成</h3>
+<h3 data-confirmation-status tabindex="-1"></h3>
 <p>订单编号 <strong data-order-id></strong></p>
-<p data-confirmation-status></p>
-<a href="account.html#account-orders">查看我的订单</a>
+<p data-order-instructions></p>
+<dl class="checkout-review order-delivery">
+<div><dt>付款方式</dt><dd data-order-method></dd></div>
+<div><dt>交付邮箱</dt><dd data-order-email></dd></div>
+<div data-order-shipping-row hidden><dt>收货地址</dt><dd data-order-shipping></dd></div>
+<div data-order-txid-row hidden><dt>交易哈希（TxID）</dt><dd data-order-txid></dd></div>
+</dl>
+<div class="support-actions">
+<a class="pill" href="account.html#account-orders">查看我的订单</a>
+<a class="pill" href="cart.html#cart-title">返回购物车</a>
+</div>
+<div class="checkout-order-actions" data-order-actions hidden>
+<div data-can-cancel hidden>
+<p data-cancel-hint></p>
+<button type="button" data-cancel-order>取消订单</button>
+</div>
+<a href="statement.html#order-support" data-order-help>联系订单支持</a>
+</div>
 </section>
 ${paymentPanel(true)}
 <section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
@@ -673,6 +700,15 @@ ${paymentPanel(true)}
 <p class="shop-status" role="status" data-proof-status></p>
 </section>
 </div>
+<dialog class="cart-dialog" data-cancel-dialog aria-labelledby="cancel-order-title" aria-describedby="cancel-order-hint">
+<h3 id="cancel-order-title">确认取消订单？</h3>
+<p id="cancel-order-hint" data-cancel-description></p>
+<form class="support-actions" data-cancel-form>
+<button type="button" data-keep-order autofocus>保留订单</button>
+<button type="submit" class="shop-primary">确认取消订单</button>
+</form>
+<p class="shop-status" role="status" data-cancel-status></p>
+</dialog>
 </div>
 <aside class="checkout-summary" aria-labelledby="checkout-summary-title" data-checkout-summary>
 <h3 id="checkout-summary-title">订单摘要</h3>
@@ -683,7 +719,7 @@ ${paymentPanel(true)}
 <div><dt>商品小计</dt><dd data-checkout-subtotal></dd></div>
 <div><dt>税费</dt><dd data-checkout-tax></dd></div>
 <div><dt>运费</dt><dd data-checkout-shipping></dd></div>
-<div class="checkout-total"><dt>应付合计</dt><dd data-checkout-total></dd></div>
+<div class="checkout-total"><dt data-checkout-total-label>应付合计</dt><dd data-checkout-total></dd></div>
 </dl>
 </aside>
 </div>

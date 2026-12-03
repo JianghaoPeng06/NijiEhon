@@ -36,6 +36,9 @@ function previewOrderDatabase() {
   if (columns.length && !columns.some(column => column.name === 'user_id')) {
     sqlite.exec(readSite('orders/migrations/0001-account-checkout.sql'));
   }
+  if (columns.length && !columns.some(column => column.name === 'cancelled_at')) {
+    sqlite.exec(readSite('orders/migrations/0002-order-cancellation.sql'));
+  }
   sqlite.exec(readSite('orders/schema.sql'));
   previewOrders = {
     prepare(sql) {
@@ -221,7 +224,7 @@ async function handle(request, response) {
   if (request.headers.host !== `127.0.0.1:${port}`) return sendJson(response, 403, { error: '请使用后台打印的本机地址。' });
   const url = new URL(request.url, origin);
   const endpoint = url.pathname;
-  if (/^\/preview\/api\/orders(?:\/(?:proof|lookup|mine|shipping|donation))?$/.test(endpoint) ||
+  if (/^\/preview\/api\/orders(?:\/(?:proof|lookup|cancel|mine|shipping|donation))?$/.test(endpoint) ||
     ['/api/orders/admin', '/api/orders/status'].includes(endpoint)) {
     const localAdmin = !endpoint.startsWith('/preview/');
     if (request.method !== 'GET' && request.headers.origin !== origin) {

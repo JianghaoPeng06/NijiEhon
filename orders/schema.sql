@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status TEXT NOT NULL CHECK (status IN ('awaiting_payment', 'pending_review', 'paid', 'fulfilled')),
   txid TEXT,
   settled_txid TEXT,
+  cancelled_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

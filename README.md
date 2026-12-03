@@ -50,7 +50,7 @@ Windows 双击 [打开后台.cmd](tools/admin/打开后台.cmd) 或桌面上的 
 - terms.html、privacy.html、statement.html 分别为服务条款、隐私政策、声明的独立文章页。about.html 的旧锚点跳转到相应文章。
 - 顶栏和页脚联系区提供 X、Telegram、邮箱和站内「赞赏支持」入口。contact.html 兼容旧链接，打开首页联系菜单。
 - 顶栏搜索在当前页打开横向居中的圆角浮层，支持即时筛选、方向键选择、Esc 关闭和 Ctrl/Cmd+K。search.html 兼容旧链接并转到首页搜索浮层。account.html 根据真实会话展示名称、邮箱、头像与退出按钮，访客显示登录提示。
-- donate.html（线上 /donate）用于独立的自愿赞赏。订单结账需登录，按付款方式、网络、交付信息、核对订单的顺序完成。下单后同页显示收款码及 TxID 提交入口，个人中心可继续付款和查看进度。订单由站点维护者人工核账和交付。
+- donate.html（线上 /donate）用于独立的自愿赞赏。顾客先在购物车核对商品，再登录结算，依次选付款方式和网络、确认交付信息、核对并下单。订单详情提供收款信息、TxID 提交和订单管理。尚未转账的订单及交付前的免费订单可取消。转账后由站点维护者人工核账和交付。
 
 ## 订单与赞赏收款配置
 
@@ -67,6 +67,7 @@ Windows 双击 [打开后台.cmd](tools/admin/打开后台.cmd) 或桌面上的 
 本地预览使用 `tools/admin/.local/preview-orders.sqlite`。预览订单只用于测试，付款区可显示网络和金额、提交模拟 TxID，其数据源与正式站独立。
 
 已有订单库升级至账号结账时，若 `orders` 仍缺少 `user_id`，先运行 [账号结账迁移](orders/migrations/0001-account-checkout.sql)。
+发布订单取消功能前，若 `orders` 仍缺少 `cancelled_at`，运行 [订单取消迁移](orders/migrations/0002-order-cancellation.sql)。取消时间与原订单一并保留，便于在后台查单。
 
 ## 维护
 

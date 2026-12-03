@@ -22,7 +22,8 @@ function orderItem(order) {
   goods.textContent = order.items.map(item => `${item.name} × ${item.quantity}`).join('、');
   link.href = 'cart.html?' + new URLSearchParams({ order: order.orderId }) + '#checkout-title';
   link.className = 'pill';
-  link.textContent = order.status === 'awaiting_payment' ? '继续付款' : '查看订单';
+  link.textContent = order.status === 'awaiting_payment' || (order.status === 'paid' && order.cents === 0)
+    ? '管理订单' : '查看订单';
   body.append(title, details, goods);
   row.append(body, link);
   return row;

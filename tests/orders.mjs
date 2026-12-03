@@ -19,7 +19,10 @@ test('verified checkout, order ownership, saved delivery details and payment mat
     }
   };
   const paidToken = 'test-admin-session-00000000000000000000';
-  const options = [{ id: 'ship', name: '实体', channelLabel: '寄送', fulfillment: 'physical', cents: 300, stock: 'available' }];
+  const options = [
+    { id: 'ship', name: '实体', channelLabel: '寄送', fulfillment: 'physical', cents: 300, stock: 'available' },
+    { id: 'free', name: '免费', channelLabel: '线上', fulfillment: 'digital', cents: 0, stock: 'available' }
+  ];
   const email = 'test@example.com';
   const api = async (route = '', body, admin = false, origin = 'https://shop.test', identity = 'alice') => {
     const request = new Request('https://shop.test/api/orders' + route, {
@@ -70,6 +73,7 @@ test('verified checkout, order ownership, saved delivery details and payment mat
   const txid = '9'.repeat(64);
   const proof = { key: request.key, orderId: created.body.orderId, txid: '0x' + txid };
   assert.equal((await api('/proof', proof)).body.status, 'pending_review');
+  assert.equal((await api('/cancel', { orderId: created.body.orderId })).status, 409);
   const adminOrder = (await api('/admin?q=' + txid, undefined, true)).body.orders[0];
   assert.equal(adminOrder.email, email);
   assert(adminOrder.shipping.includes(address.phone));
@@ -77,11 +81,43 @@ test('verified checkout, order ownership, saved delivery details and payment mat
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'fulfilled' }, true)).status, 409);
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'paid', txid: '7'.repeat(64) }, true)).status, 409);
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'paid', txid }, true)).status, 200);
+  assert.equal((await api('/cancel', { orderId: created.body.orderId })).status, 409);
   assert.equal((await api('/status', { orderId: created.body.orderId, status: 'fulfilled' }, true)).status, 200);
+  assert.equal((await api('/cancel', { orderId: created.body.orderId })).status, 409);
   const second = await api('', { ...request, key: 'b'.repeat(64) });
   await api('/proof', { key: 'b'.repeat(64), orderId: second.body.orderId, txid });
   assert.equal((await api('/status', { orderId: second.body.orderId, status: 'paid', txid }, true)).status, 409);
   const trc = await api('', { ...request, key: 'd'.repeat(64), network: 'trc20' });
   assert.equal(trc.body.address, paymentConfig.usdtNetworks.trc20.address);
+  const cancel = { orderId: trc.body.orderId };
+  assert.equal((await api('/cancel', cancel, false, 'https://shop.test', 'bob')).status, 404);
+  assert.equal((await api('/cancel', cancel, false, 'https://shop.test', null)).status, 401);
+  assert.equal((await api('/cancel', cancel, false, 'https://other.test')).status, 403);
+  const cancelled = await api('/cancel', cancel);
+  assert.equal(cancelled.status, 200);
+  assert.equal(cancelled.body.status, 'cancelled');
+  assert.equal(cancelled.body.address, '');
+  assert.equal(cancelled.body.email, email);
+  assert(cancelled.body.cancelledAt);
+  assert.deepEqual((await api('/cancel', cancel)).body, cancelled.body);
+  assert.equal((await api('/lookup', cancel)).body.status, 'cancelled');
+  assert.equal((await api('/proof', { ...cancel, txid })).status, 409);
+  assert.equal((await api('/mine')).body.orders.find(order => order.orderId === cancel.orderId).status, 'cancelled');
+  const cancelledAdmin = (await api('/admin?q=' + cancel.orderId, undefined, true)).body.orders[0];
+  assert.equal(cancelledAdmin.status, 'cancelled');
+  assert.equal(cancelledAdmin.address, paymentConfig.usdtNetworks.trc20.address);
+  assert.equal((await api('', { ...request, key: 'd'.repeat(64), network: 'trc20' })).body.status, 'cancelled');
+
+  const free = await api('', { ...request, key: 'e'.repeat(64), expectedCents: 0,
+    lines: [{ slug: 'product', optionId: 'free', quantity: 1 }] });
+  assert.equal(free.body.status, 'paid');
+  assert.equal((await api('/cancel', { orderId: free.body.orderId })).body.status, 'cancelled');
+  assert.equal((await api('/status', { orderId: free.body.orderId, status: 'fulfilled' }, true)).status, 409);
+
+  const race = await api('', { ...request, key: 'f'.repeat(64) });
+  const raceOrder = { orderId: race.body.orderId };
+  const operations = await Promise.all([api('/cancel', raceOrder), api('/proof', { ...raceOrder, txid })]);
+  assert.deepEqual(operations.map(result => result.status).sort(), [200, 409]);
+  assert.equal((await api('/lookup', raceOrder)).body.status, operations[0].status === 200 ? 'cancelled' : 'pending_review');
   sqlite.close();
 });

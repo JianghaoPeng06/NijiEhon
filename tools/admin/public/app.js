@@ -465,7 +465,7 @@ function editorCard(title, contents) {
   return `<section class="panel editor-card fields">${title ? `<h2 class="editor-section-title">${title}</h2>` : ''}${contents}</section>`;
 }
 
-const orderStatuses = { awaiting_payment: '待付款', pending_review: '待核对', paid: '已付款 / 待交付', fulfilled: '已交付' };
+const orderStatuses = { awaiting_payment: '待付款', pending_review: '待核对', paid: '已付款 / 待交付', fulfilled: '已交付', cancelled: '已取消' };
 const orderMoney = cents => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'USD', currencyDisplay: 'code' }).format(cents / 100);
 
 function drawOrders() {
@@ -502,6 +502,7 @@ function drawOrders() {
     const content = document.createElement('dl');
     const rows = [
       ['创建时间', new Date(order.createdAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '（北京时间）'],
+      ['取消时间', order.cancelledAt && new Date(order.cancelledAt).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '（北京时间）'],
       ['交付邮箱', order.email], ['收货信息', order.shipping],
       ['商品清单', order.items.map(line => `${line.name} · ${line.option} · ${line.channel} × ${line.quantity} · ${orderMoney(line.cents * line.quantity)}`).join('\n')],
       ['费用', `商品 ${orderMoney(order.subtotal)} · 税费 ${orderMoney(order.tax)} · 运费 ${orderMoney(order.shippingFee)}`],

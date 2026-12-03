@@ -46,6 +46,7 @@ if (page) {
   const empty = page.querySelector('.cart-empty');
   const checkout = page.querySelector('.checkout');
   const resumedId = requestedOrderId();
+  page.querySelector('[data-cart-bag]').hidden = !!resumedId;
   const taxRate = Number(checkout.dataset.taxRate);
   const shippingCents = Math.round(Number(checkout.dataset.shippingUsd) * 100);
   const setCheckout = mountCheckout(checkout, resumedId);
@@ -94,6 +95,7 @@ if (page) {
   }
 
   function render() {
+    if (resumedId) { checkout.hidden = false; return; }
     let lines;
     try { lines = cartLines(); }
     catch {
@@ -109,8 +111,8 @@ if (page) {
     const focusIndex = active.closest('[data-index]')?.dataset.index;
     const focusControl = active.dataset.control;
     list.replaceChildren(...lines.map(renderItem));
-    empty.hidden = lines.length > 0 || !!resumedId;
-    checkout.hidden = !lines.length && !resumedId;
+    empty.hidden = lines.length > 0;
+    checkout.hidden = !lines.length;
     status.textContent = '';
     if (focusIndex !== undefined && focusControl) {
       const row = list.children[Math.min(Number(focusIndex), lines.length - 1)];
@@ -134,7 +136,7 @@ if (page) {
     }
     setCheckout(quote);
     const waiting = lines.some(item => item.retained && !item.available);
-    checkout.querySelector('[data-checkout-note]').textContent = selected.length || resumedId ? ''
+    checkout.querySelector('[data-checkout-note]').textContent = selected.length ? ''
       : waiting ? '待补货和筹备中的商品已保留，恢复可售后可计入结算。' : '请选择要结算的商品。';
   }
 

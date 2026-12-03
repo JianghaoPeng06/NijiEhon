@@ -59,8 +59,14 @@ function publicOrder(row) {
   return {
     orderId: row.order_id, items: JSON.parse(row.items), subtotal: row.subtotal, tax: row.tax,
     shippingFee: row.shipping_fee, cents: row.total, network: row.network, networkLabel: paymentConfig.usdtNetworks[row.network]?.label,
-    address: row.receiver, status: row.status, txid: row.txid, createdAt: row.created_at
+    address: row.cancelled_at ? '' : row.receiver,
+    status: row.cancelled_at ? 'cancelled' : row.status, txid: row.txid, createdAt: row.created_at,
+    cancelledAt: row.cancelled_at
   };
+}
+
+function customerOrder(row) {
+  return { ...publicOrder(row), email: row.email, shipping: row.shipping };
 }
 
 async function readBody(request) {
@@ -116,13 +122,13 @@ export async function ordersApi(request, { db, getCatalog, getFees, getUser, adm
             OR txid = lower(?) OR settled_txid = lower(?) ORDER BY created_at DESC LIMIT 50`).bind(term, term, term, term).all()
         : await db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 50').all();
       return response({ orders: result.results.map(row => ({
-        ...publicOrder(row), email: row.email, shipping: row.shipping,
+        ...customerOrder(row), address: row.receiver,
         settledTxid: row.settled_txid, createdAt: row.created_at, updatedAt: row.updated_at
       })) });
     }
 
     const get = request.method === 'GET' && ['mine', 'shipping'].includes(route);
-    const post = request.method === 'POST' && ['', 'proof', 'lookup', 'status', 'shipping', 'donation'].includes(route);
+    const post = request.method === 'POST' && ['', 'proof', 'lookup', 'cancel', 'status', 'shipping', 'donation'].includes(route);
     if (!get && !post) return response({ error: '找不到此订单操作。' }, 404);
     if (post && !admin) requireValue(request.headers.get('Origin') === url.origin, '请从本站页面操作。', 403);
     const user = admin ? null : await getUser(request);
@@ -159,15 +165,17 @@ export async function ordersApi(request, { db, getCatalog, getFees, getUser, adm
     if (route === 'status') {
       const orderId = text(payload.orderId);
       requireValue(orderNumber.test(orderId), '订单号格式无效。');
-      const row = await db.prepare('SELECT status, txid, total FROM orders WHERE order_id = ?').bind(orderId).first();
+      const row = await db.prepare('SELECT status, txid, cancelled_at FROM orders WHERE order_id = ?').bind(orderId).first();
       requireValue(row, '找不到此订单。', 404);
+      requireValue(!row.cancelled_at, '此订单已取消。', 409);
       if (payload.status === 'paid' && row.status === 'pending_review' && row.txid) {
         requireValue(payload.txid === row.txid, '交易凭证已更新，请刷新并重新核对。', 409);
         const result = await db.prepare(`UPDATE OR IGNORE orders SET status = 'paid', settled_txid = txid, updated_at = ?
-          WHERE order_id = ? AND status = 'pending_review' AND txid = ?`).bind(now, orderId, row.txid).run();
+          WHERE order_id = ? AND cancelled_at IS NULL AND status = 'pending_review' AND txid = ?`).bind(now, orderId, row.txid).run();
         requireValue(result.meta.changes, '此笔交易已核对给其他订单，或订单状态已更新。', 409);
       } else if (payload.status === 'fulfilled' && row.status === 'paid') {
-        const result = await db.prepare("UPDATE orders SET status = 'fulfilled', updated_at = ? WHERE order_id = ? AND status = 'paid'")
+        const result = await db.prepare(`UPDATE orders SET status = 'fulfilled', updated_at = ?
+          WHERE order_id = ? AND cancelled_at IS NULL AND status = 'paid'`)
           .bind(now, orderId).run();
         requireValue(result.meta.changes, '订单状态已更新，请刷新后重试。', 409);
       } else {
@@ -176,22 +184,33 @@ export async function ordersApi(request, { db, getCatalog, getFees, getUser, adm
       return response({ status: payload.status });
     }
 
-    if (route === 'lookup' || route === 'proof') {
+    if (['lookup', 'proof', 'cancel'].includes(route)) {
       const id = text(payload.orderId);
       requireValue(orderNumber.test(id), '订单号格式无效。');
-      const matchOrder = () => db.prepare(`SELECT * FROM orders WHERE order_id = ? AND
-        (user_id = ? OR (user_id IS NULL AND email = ? COLLATE NOCASE))`).bind(id, user.id, user.email).first();
+      const owned = 'order_id = ? AND (user_id = ? OR (user_id IS NULL AND email = ? COLLATE NOCASE))';
+      const bindings = [id, user.id, user.email];
+      const matchOrder = () => db.prepare(`SELECT * FROM orders WHERE ${owned}`).bind(...bindings).first();
       const existing = await matchOrder();
       requireValue(existing, '找不到此账号的订单。', 404);
-      if (route === 'lookup') return response(publicOrder(existing));
+      if (route === 'lookup') return response(customerOrder(existing));
+      if (route === 'cancel') {
+        if (existing.cancelled_at) return response(customerOrder(existing));
+        const result = await db.prepare(`UPDATE orders SET cancelled_at = ?, updated_at = ?
+          WHERE ${owned} AND cancelled_at IS NULL AND txid IS NULL
+          AND (status = 'awaiting_payment' OR (status = 'paid' AND total = 0))`).bind(now, now, ...bindings).run();
+        const updated = await matchOrder();
+        requireValue(result.meta.changes || updated?.cancelled_at, '此订单已进入付款核对或交付，请刷新订单详情。', 409);
+        return response(customerOrder(updated));
+      }
+      requireValue(!existing.cancelled_at, '此订单已取消。如已转账，请从订单详情联系支持。', 409);
       const txid = text(payload.txid).replace(/^0x/i, '').toLowerCase();
       requireValue(hex64.test(txid), '请输入完整的交易哈希。');
-      if (existing.txid === txid) return response(publicOrder(existing));
+      if (existing.txid === txid) return response(customerOrder(existing));
       requireValue(['awaiting_payment', 'pending_review'].includes(existing.status), '此订单已完成付款核对。', 409);
       const result = await db.prepare(`UPDATE orders SET status = 'pending_review', txid = ?, updated_at = ?
-        WHERE order_id = ? AND status IN ('awaiting_payment', 'pending_review')`).bind(txid, now, id).run();
-      requireValue(result.meta.changes, '订单状态已更新。', 409);
-      return response(publicOrder(await matchOrder()));
+        WHERE ${owned} AND cancelled_at IS NULL AND status IN ('awaiting_payment', 'pending_review')`).bind(txid, now, ...bindings).run();
+      requireValue(result.meta.changes, '订单状态已更新，请刷新订单详情。', 409);
+      return response(customerOrder(await matchOrder()));
     }
 
     const token = text(payload.key).toLowerCase();

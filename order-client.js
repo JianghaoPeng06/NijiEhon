@@ -2,7 +2,8 @@ export const orderStatusLabels = {
   awaiting_payment: '待付款',
   pending_review: '等待核对到账',
   paid: '待交付',
-  fulfilled: '已交付'
+  fulfilled: '已交付',
+  cancelled: '已取消'
 };
 
 export function observeOrderSession(listener) {
