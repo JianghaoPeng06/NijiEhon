@@ -1,7 +1,7 @@
 {
   "poster": {
-    "image": "assets/content/5a35a4b6278668241c6d7b194bb35bdf95fb778fa619ca4e3bc2e5bba9ee694e.jpg",
-    "alt": "金色晚霞笼罩云层和城市天际线",
+    "image": "assets/content/82196d33679537e70d2bd232f9afe13cdd6b75a5cacb7de1042a6335d4694782.png",
+    "alt": "海报",
     "position": "center"
   },
   "checkoutFees": {
@@ -545,7 +545,7 @@
       "slug": "why-avoid-mainland-china-phones",
       "title": "为什么不能买大陆版本的手机",
       "summary": "国际版 iPhone、Google 安卓、大陆定制安卓与鸿蒙有什么实质差别？按机型核对 eSIM、FaceTime 和 iCloud，并追查反诈和信息管控的公开证据。",
-      "image": "assets/content/d55695577fce750e75eaae58fca94727ca8907326b486abb6ff9a3dcea780366.jpg",
+      "image": "assets/content/cc121b7011af84903ff7809f30171f8a401f691bbd7c726d85cbef31c0fff76d.jpg",
       "imageAlt": "桌面上的三部手机、一张实体 SIM 卡和取卡针",
       "keywords": "大陆版 国行 国际版 手机 iPhone 苹果 eSIM FaceTime iCloud 云上贵州 Apple 智能 Pixel 谷歌 安卓 vivo OPPO 小米 澎湃 OS 华为 鸿蒙 EMUI 国家反诈中心 隐私 审查",
       "status": "published",
@@ -563,7 +563,7 @@
       "blocks": [
         {
           "type": "cover",
-          "caption": "手机与实体 SIM 卡。AI 生成示意图。"
+          "caption": ""
         },
         {
           "type": "text",
