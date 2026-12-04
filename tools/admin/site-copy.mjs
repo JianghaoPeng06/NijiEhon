@@ -3,7 +3,6 @@ import { parseFragment } from 'parse5';
 export const sitePages = {
   terms: { title: '服务条款', file: 'terms.html' },
   privacy: { title: '隐私政策', file: 'privacy.html' },
-  about: { title: '关于本站', file: 'tools/admin/about.html', fragment: true },
   statement: { title: '声明', file: 'statement.html' },
   design: { title: '设计规范', file: 'tools/admin/design.html', fragment: true, sections: ['h2', 'h3'] },
   'usage-guides': { title: '使用指南', file: 'tools/admin/usage-guides.html', fragment: true }
@@ -42,10 +41,10 @@ export function copyFields(page, content) {
   let chapter = { title: '页首', anchor: '', fields: [] };
   chapters.push(chapter);
 
-  function add(location, field, format) {
+  function add(location, field, format, attributeOffset) {
     const value = { id: fields.length, ...field };
     chapter.fields.push(value);
-    fields.push({ ...value, start: location.startOffset, end: location.endOffset, format });
+    fields.push({ ...value, start: location.startOffset, end: location.endOffset, format, attributeOffset });
   }
 
   function visit(node, label = '文案') {
@@ -66,7 +65,7 @@ export function copyFields(page, content) {
     }
     const alt = node.attrs?.find(item => item.name === 'alt');
     if (alt && location?.attrs?.alt) {
-      add(location.attrs.alt, { label: '图片替代文字', value: alt.value, required: false }, text => `alt="${escape(text)}"`);
+      add(location.attrs.alt, { label: '图片替代文字', value: alt.value, required: false }, text => `alt="${escape(text)}"`, location.attrs.alt.startOffset);
     }
     const day = node.tagName === 'time' && node.attrs.find(item => item.name === 'datetime')?.value;
     if (/^\d{4}-\d{2}-\d{2}$/.test(day || '') && location?.attrs?.datetime && node.childNodes.length === 1 && node.childNodes[0].nodeName === '#text') {
@@ -80,13 +79,24 @@ export function copyFields(page, content) {
         const [year, month, day] = text.split('-').map(Number);
         return content.slice(location.startOffset, startOffset) + `datetime="${text}"` +
           content.slice(endOffset, label.startOffset) + `${year} 年 ${month} 月 ${day} 日` + content.slice(label.endOffset, location.endOffset);
-      });
+      }, startOffset);
       return;
     }
     for (const child of node.childNodes || []) visit(child, fieldLabel[node.tagName] || label);
   }
   visit(parseFragment(content, { sourceCodeLocationInfo: true }));
   return { chapters: chapters.filter(item => item.fields.length), fields };
+}
+
+export function annotateCopy(page, content) {
+  const { fields } = copyFields(page, content);
+  const markers = fields.map(({ id, start, attributeOffset }) => attributeOffset === undefined
+    ? { offset: start, value: `<!--admin-copy:${id}-->` }
+    : { offset: attributeOffset, value: `data-admin-copy-attribute="${id}" ` });
+  for (const { offset, value } of markers.sort((a, b) => b.offset - a.offset)) {
+    content = content.slice(0, offset) + value + content.slice(offset);
+  }
+  return content;
 }
 
 export function editCopy(page, content, updates) {

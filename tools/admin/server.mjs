@@ -10,7 +10,7 @@ import { ordersApi } from '../../orders/api.js';
 import { verifiedOrderUser } from '../../orders/session.js';
 import { buildImageVariants, imageManifest, prepareImage, uploadRoles } from './images.mjs';
 import { contentSlug, contentSlugs, pageRoute, pageSlugs, route } from './public/slug.js';
-import { copyFields, editCopy, pageBody, pageFile, sitePages } from './site-copy.mjs';
+import { annotateCopy, copyFields, editCopy, pageBody, pageFile, sitePages } from './site-copy.mjs';
 import { runtimeVersion } from './runtime.mjs';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +25,7 @@ const hash = content => createHash('sha256').update(content).digest('hex');
 const json = data => `${JSON.stringify(data, null, 2)}\n`;
 const readSite = file => readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
-const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/slug.js', 'slug.js'], ['/purchase-options.js', 'purchase-options.js'], ['/variant-editor.js', 'variant-editor.js']]);
+const adminFiles = new Map([['/', 'index.html'], ['/app.js', 'app.js'], ['/admin.css', 'admin.css'], ['/slug.js', 'slug.js'], ['/purchase-options.js', 'purchase-options.js'], ['/variant-editor.js', 'variant-editor.js'], ['/site-copy-editor.js', 'site-copy-editor.js']]);
 const publicPath = /^(?:[a-z0-9-]+\.(?:html|css|js)|assets\/(?:[a-z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:js|css|jpg|png|webp|woff2))$/;
 const variantPath = /^assets\/responsive\/[a-f0-9]{24}-card-\d+\.webp$/;
 const retiredPath = /^(?:product|guide)-[a-z0-9]+(?:-[a-z0-9]+)*\.html$/;
@@ -128,7 +128,7 @@ function siteCopy(saved, id) {
 }
 
 function siteFiles(saved) {
-  return new Map(Object.keys(saved.siteDrafts || {}).map(id => {
+  return new Map(Object.keys(saved.siteDrafts || {}).filter(id => Object.hasOwn(sitePages, id)).map(id => {
     const { page, content } = siteCopy(saved, id);
     return [page.file, pageFile(page, content, readSite)];
   }));
@@ -269,7 +269,15 @@ function preview(response, url, file) {
   }
   if (trailingSlash) return previewNotFound(response);
   const revisedSources = siteFiles(saved);
-  const generated = render(data, file => revisedSources.get(file) ?? readSite(file), imageVariants(data)).get(file);
+  const id = file.slice(0, -5);
+  let editingRevision;
+  if (url.searchParams.get('edit') === 'copy' && Object.hasOwn(sitePages, id)) {
+    const { page, content } = siteCopy(saved, id);
+    revisedSources.set(page.file, pageFile(page, annotateCopy(page, content), readSite));
+    editingRevision = hash(content);
+  }
+  let generated = render(data, file => revisedSources.get(file) ?? readSite(file), imageVariants(data)).get(file);
+  if (generated && editingRevision) generated = generated.replace('<head>', `<head>\n<meta name="admin-copy-revision" content="${editingRevision}">`);
   if (generated !== undefined) return send(response, 200, types[path.extname(file)], generated);
   const target = path.join(root, file);
   if (retiredPath.test(file) || !existsSync(target)) return previewNotFound(response);

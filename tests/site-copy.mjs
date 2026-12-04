@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { copyFields, editCopy, pageBody, pageFile, sitePages } from '../tools/admin/site-copy.mjs';
+import { annotateCopy, copyFields, editCopy, pageBody, pageFile, sitePages } from '../tools/admin/site-copy.mjs';
 
 test('site copy changes text and dates without replacing links, layout or controls', () => {
   const page = sitePages.terms;
@@ -12,6 +12,10 @@ test('site copy changes text and dates without replacing links, layout or contro
   const { chapters, fields } = copyFields(page, content);
   assert.deepEqual(chapters.map(chapter => chapter.anchor), ['', 'refunds']);
   assert.equal(editCopy(page, content, {}), content);
+  const annotated = annotateCopy(page, content);
+  assert.equal(annotated.replaceAll(/<!--admin-copy:\d+-->|data-admin-copy-attribute="\d+" /g, ''), content);
+  assert.match(annotated, /data-admin-copy-attribute="\d+" datetime="2026-12-04"/);
+  assert.match(annotated, /data-admin-copy-attribute="\d+" alt="旧描述"/);
   const field = value => fields.find(item => item.value === value).id;
   const updates = {
     [field('联系 & 核对')]: '<客服> & 售后',

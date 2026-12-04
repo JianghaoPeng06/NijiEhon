@@ -1,5 +1,6 @@
 import { editVariants } from './variant-editor.js';
 import { contentSlug, contentSlugs, pageRoute, route, slugPattern } from './slug.js';
+import { mountCopyEditor } from './site-copy-editor.js';
 
 const get = selector => document.querySelector(selector);
 const main = get('#main');
@@ -504,8 +505,9 @@ for (const button of previewModes) {
   };
 }
 
-function showPreview(title, url, live) {
+function showPreview(title, url, live, frameUrl = url) {
   previewPanel.hidden = false;
+  get('#preview-title').textContent = tab === 'sitePages' ? '页面实样' : '页面预览';
   previewStage.hidden = !url && !live;
   get('.preview-note').hidden = !previewStage.hidden;
   get('.preview-modes').hidden = previewStage.hidden;
@@ -514,7 +516,7 @@ function showPreview(title, url, live) {
   if (url) link.href = url;
   else link.removeAttribute('href');
   previewFrame.title = `${title}预览`;
-  previewFrame.src = url || 'about:blank';
+  previewFrame.src = frameUrl || 'about:blank';
   previewFrame.removeAttribute('srcdoc');
 }
 
@@ -704,71 +706,95 @@ function drawCheckoutFees() {
   };
 }
 
-async function drawSiteCopy() {
+async function drawSiteCopy({ editing = false, scroll = 0 } = {}) {
   const page = sitePages.find(item => item.id === selected);
   const preview = `/preview/${page.id}`;
   const container = document.createElement('div');
-  container.className = 'editor';
+  container.className = 'site-copy-workspace';
   container.innerHTML = '<p class="placeholder">正在读取文案…</p>';
   main.replaceChildren(container);
-  main.scrollTop = 0;
   save.disabled = true;
-  showPreview(page.title, preview);
+  previewPanel.hidden = true;
   try {
     const { chapters, contentRevision } = await api(`site-page?page=${page.id}`);
     if (!container.isConnected) return;
     container.innerHTML = `
-      <form id="editor">
-        <div class="editor-header">
-          <div><h1></h1><p>编辑标题、正文、链接文字和图注。保存后可在右侧查看。</p></div>
+      <form id="editor" class="site-copy-toolbar">
+        <div class="site-copy-heading"><h1></h1><span id="site-copy-url" class="hint"></span></div>
+        <div class="site-copy-tools">
           <span id="editor-state" class="editor-state" hidden>未保存</span>
+          <select id="site-copy-chapter" aria-label="跳到章节" hidden></select>
+          <button id="site-copy-mode" class="secondary" type="button" aria-pressed="false" disabled>编辑文案</button>
         </div>
-        ${editorCard('', '<label>页面地址<input id="site-copy-url" readonly></label><label>章节<select id="site-copy-chapter"></select></label>')}
-        ${editorCard('', '<div id="site-copy-fields" class="fields"></div>')}
-      </form>`;
+        <p id="site-copy-hint" class="hint" role="status" hidden></p>
+      </form>
+      <dialog id="site-copy-dialog" class="site-copy-dialog" aria-labelledby="site-copy-dialog-title">
+        <form method="dialog" class="fields">
+          <h2 id="site-copy-dialog-title">编辑文案</h2>
+          <p class="site-copy-context" data-copy-context hidden></p>
+          <div class="fields" data-copy-inputs></div>
+          <div class="site-copy-dialog-actions">
+            <button class="secondary" value="cancel" formnovalidate>取消</button>
+            <button class="primary" value="apply">应用修改</button>
+          </div>
+        </form>
+      </dialog>`;
     container.querySelector('h1').textContent = page.title;
-    get('#site-copy-url').value = `/${page.id}`;
+    get('#site-copy-url').textContent = `/${page.id}`;
     const choice = get('#site-copy-chapter');
-    chapters.forEach(({ title }, index) => choice.add(new Option(title, String(index))));
-    choice.value = String(Math.min(copyChapter, chapters.length - 1));
-    const updates = {};
+    const mode = get('#site-copy-mode');
+    const hint = get('#site-copy-hint');
     const form = get('#editor');
-    function showChapter(jump = false) {
-      copyChapter = Number(choice.value);
-      const chapter = chapters[copyChapter];
-      const controls = chapter.fields.map(field => {
-        const label = document.createElement('label');
-        label.textContent = field.label;
-        const control = document.createElement(field.type === 'date' ? 'input' : 'textarea');
-        if (field.type === 'date') control.type = 'date';
-        else control.rows = Math.min(8, Math.max(1, Math.ceil(field.value.length / 32)));
-        control.name = `copy-${field.id}`;
-        control.required = field.required;
-        control.maxLength = 12000;
-        control.value = updates[field.id] ?? field.value;
-        control.oninput = () => {
-          if (control.value === field.value) delete updates[field.id];
-          else updates[field.id] = control.value;
-          dirty = Object.keys(updates).length > 0;
-          get('#editor-state').hidden = !dirty;
-        };
-        label.append(control);
-        return label;
-      });
-      get('#site-copy-fields').replaceChildren(...controls);
-      if (jump && chapter.anchor) previewFrame.contentDocument?.getElementById(chapter.anchor)?.scrollIntoView();
+    const dialog = get('#site-copy-dialog');
+    chapters.forEach(({ title }, index) => choice.add(new Option(title, String(index))));
+    choice.hidden = chapters.length < 2;
+    choice.value = String(Math.min(copyChapter, chapters.length - 1));
+    let editor;
+    function showMode(active) {
+      editing = active;
+      editor.setEditing(active);
+      mode.setAttribute('aria-pressed', String(active));
+      mode.textContent = active ? '结束编辑' : '编辑文案';
+      hint.textContent = '点击页面里的标题、段落或图注即可修改。';
+      hint.hidden = !active;
     }
-    choice.onchange = () => showChapter(true);
-    showChapter();
-    save.disabled = busy;
+    previewFrame.onload = () => {
+      const revision = previewFrame.contentDocument?.querySelector('meta[name="admin-copy-revision"]')?.content;
+      if (!container.isConnected || !revision) return;
+      if (revision !== contentRevision) {
+        hint.textContent = '此页面已更新，请刷新后台后继续编辑。';
+        hint.hidden = false;
+        return;
+      }
+      editor = mountCopyEditor(previewFrame, chapters, dialog, changed => {
+        dirty = changed;
+        form.querySelector('#editor-state').hidden = !dirty;
+      }, () => form.requestSubmit());
+      showMode(editing);
+      mode.disabled = false;
+      save.disabled = busy;
+      if (scroll) previewFrame.contentWindow.scrollTo(0, scroll);
+    };
+    if (matchMedia('(max-width: 680px)').matches && !scroll) {
+      previewWidth = Number(previewModes.at(-1).dataset.previewWidth);
+      previewModes.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.previewWidth) === previewWidth)));
+    }
+    showPreview(page.title, preview, false, `${preview}?edit=copy`);
+    mode.onclick = () => showMode(!editing);
+    choice.onchange = () => {
+      copyChapter = Number(choice.value);
+      editor?.showChapter(copyChapter);
+    };
     form.onsubmit = async event => {
       event.preventDefault();
-      if (busy || !dirty) return;
+      if (busy || !dirty || !editor) return;
       setBusy(true);
       try {
-        const { revision } = await post('save', { collection: 'sitePages', values: { id: page.id, contentRevision, updates } });
+        const currentScroll = previewFrame.contentWindow.scrollY;
+        const { revision } = await post('save', { collection: 'sitePages', values: { id: page.id, contentRevision, updates: editor.updates } });
         state.revision = revision;
-        draw();
+        dirty = false;
+        await drawSiteCopy({ editing, scroll: currentScroll });
         flash('文案已保存到本机。生成网站后更新站点文件。');
       } catch (error) {
         flash(error.message, true);
@@ -778,7 +804,7 @@ async function drawSiteCopy() {
     };
   } catch (error) {
     if (!container.isConnected) return;
-    container.querySelector('.placeholder').textContent = error.message;
+    flash(error.message, true);
   }
 }
 
@@ -794,6 +820,7 @@ function draw() {
   if (tab === 'sitePages') current.searchParams.set('site-page', selected);
   else if (sitePages.length) current.searchParams.delete('site-page');
   if (current.href !== location.href) history.replaceState(null, '', current);
+  previewFrame.onload = null;
   if (tab === 'sitePages') { drawSiteCopy(); return; }
   if (tab === 'accounts' || tab === 'checkoutFees') {
     previewPanel.hidden = true;

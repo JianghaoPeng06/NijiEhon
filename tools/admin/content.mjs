@@ -187,15 +187,13 @@ const publicDescriptions = {
   'products.html': '按使用地区和类别浏览海外电话卡、账号和数字工具，了解服务特点、开通条件及官方办理渠道。',
   'usage-guides.html': '查看 NIJIEHON 实体 SIM 与 eSIM 的激活、兼容性、保号和故障排查指南。',
   'research.html': '阅读 NIJIEHON 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
-  'about.html': '了解 NIJIEHON 的海外通信与数字服务指南、购买说明和联系渠道。',
   'terms.html': '查看 NIJIEHON 服务条款，了解本站账号、下单与付款、交付、取消订单及售后规则。',
   'privacy.html': '了解 NIJIEHON 如何处理账号、收货地址、订单与付款凭证，以及如何提交个人信息权利请求。',
   'statement.html': '了解 NIJIEHON 指南的适用范围、第三方服务核对方式，以及本站订单、交付和赞赏的说明。',
   'design.html': '查看 NIJIEHON 界面设计规范，涵盖品牌、版式、图片、页面组件、交互与无障碍。'
 };
-const utilityPages = ['account.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
+const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
 const aboutLinks = [
-  ['about', '关于本站'],
   ['terms', '服务条款'],
   ['privacy', '隐私政策'],
   ['statement', '声明'],
@@ -870,17 +868,7 @@ export function render(data, read, images) {
     grid(researchArticles.slice(3), item => articleCard(item, images), 'article-list')
   ].filter(Boolean).join('\n');
   pages.set('research.html', slot(researchShell, 'research', researchCards));
-  const aboutShell = read('statement.html');
-  const oldAbout = `<script>
-const aboutPages = {"#terms":"terms","#privacy":"privacy","#statement":"statement","#design":"design"};
-function openLegacyAbout() {
-  if (Object.hasOwn(aboutPages, location.hash)) location.replace(aboutPages[location.hash]);
-}
-openLegacyAbout();
-window.addEventListener('hashchange', openLegacyAbout);
-</script>\n`;
-  pages.set('about.html', pageShell(aboutShell.replace('<span>关于</span> / ', ''), '关于本站', read('tools/admin/about.html').trim(), oldAbout));
-  pages.set('design.html', pageShell(aboutShell, '设计规范', read('tools/admin/design.html').trim(), '<script type="module" src="design-demo.js"></script>\n'));
+  pages.set('design.html', pageShell(read('statement.html'), '设计规范', read('tools/admin/design.html').trim(), '<script type="module" src="design-demo.js"></script>\n'));
   pages.set('usage-guides.html', pageShell(productsShell, '使用指南', read('tools/admin/usage-guides.html').trim(), '', '<a href="products">产品</a> / '));
   const indexable = Object.keys(publicDescriptions);
   for (const collection of collections) {
