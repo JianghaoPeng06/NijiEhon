@@ -17,6 +17,7 @@ let configured = false, failOtp = false, expireUser = false, sends = 0, uploads 
 let signupSends = 0, signupResends = 0, recoverySends = 0, passwordUpdates = 0, savedPassword = '';
 let verificationType = 'email';
 let shippingAddress = null;
+let paymentFixture;
 const account = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', email_confirmed_at: new Date().toISOString(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [] };
 const token = () => [ { alg: 'HS256', typ: 'JWT' }, { sub: account.id, aud: 'authenticated', role: 'authenticated', exp: Math.floor(Date.now()/1000)+3600, iat: Math.floor(Date.now()/1000) } ].map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.')+'.test-signature';
 const session = () => ({ access_token: token(), refresh_token: 'test-refresh-token', expires_in: 3600, token_type: 'bearer', user: account });
@@ -42,6 +43,10 @@ async function connect(id) {
         if (request.method === 'POST') shippingAddress = JSON.parse(request.postData).address || null;
         body = { address: shippingAddress, revision: shippingAddress ? 'test-revision' : '' };
       } else if (url.pathname.endsWith('/api/orders/mine')) { body = { orders: [] }; }
+      else if (url.pathname.endsWith('/api/orders/lookup') && paymentFixture) { body = paymentFixture; }
+      else if (url.pathname.endsWith('/api/orders/proof') && paymentFixture) {
+        body = { ...paymentFixture, status: 'pending_review', txid: JSON.parse(request.postData).txid };
+      }
       else if (request.method === 'OPTIONS') { body = ''; }
       else if (url.pathname === '/auth/v1/otp') {
         sends++; verificationType = 'email';
@@ -97,7 +102,8 @@ async function connect(id) {
     }
   };
   await send('Fetch.enable', { patterns: [ { urlPattern: '*auth-config.js' }, { urlPattern: 'https://fixture.supabase.co/*' },
-    { urlPattern: '*/api/orders/shipping' }, { urlPattern: '*/api/orders/mine' } ] });
+    { urlPattern: '*/api/orders/shipping' }, { urlPattern: '*/api/orders/mine' },
+    { urlPattern: '*/api/orders/lookup' }, { urlPattern: '*/api/orders/proof' } ] });
   const run = async expression => { const value = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (value.exceptionDetails) throw Error(JSON.stringify(value.exceptionDetails)); return value.result.value; };
   const until = async expression => { for (let i=0; i<80; i++) { if (await run(expression)) return; await sleep(100); } throw Error('Timed out: '+expression+'; status='+await run('document.querySelector("[data-auth-status]")?.textContent')); };
   const navigate = async page => {
@@ -537,6 +543,7 @@ async function connect(id) {
     return cards.length > 3 && cards.every(card => card.clientWidth > 0 && Math.abs(card.clientWidth - card.clientHeight) < 1);
   })()`), 'research covers and thumbnails stay square');
   await main.navigate('product-1.html');
+  await main.send('Page.bringToFront');
   assert(await main.run(`(() => {
     const price = document.querySelector(".product-price").getBoundingClientRect();
     const button = document.querySelector(".product-offer .favorite-button").getBoundingClientRect();
@@ -548,14 +555,76 @@ async function connect(id) {
   })()`), 'the product gallery displays the original image');
   await main.run('document.querySelector(".gallery-stage .image-zoom").focus(); document.activeElement.click()');
   await main.until('document.querySelector(".image-lightbox").open && document.querySelector(".lightbox-canvas img").naturalWidth > 0');
-  await main.run(`document.querySelector('.lightbox-zoom [data-zoom="1"]').click()`);
-  await main.until(`(() => {
-    const viewport = document.querySelector('.lightbox-viewport');
-    return document.querySelector('.lightbox-zoom [role=status]').textContent === '150%' &&
-      (viewport.scrollWidth > viewport.clientWidth || viewport.scrollHeight > viewport.clientHeight);
-  })()`);
+  assert(await main.run('[...document.querySelectorAll(".image-lightbox button")].filter(button => button.getClientRects().length).length === 1'));
+  const viewer = '.lightbox-viewport';
+  const zoomed = `document.querySelector('${viewer}').hasAttribute('data-zoomed')`;
+  const imageBounds = () => main.run(`document.querySelector('.lightbox-canvas img').getBoundingClientRect().toJSON()`);
+  const initial = await imageBounds();
+  assert(initial.width > 0 && Math.abs(initial.width - initial.height) < 1, 'square image opens at its original ratio');
+  const mouse = { x: Math.round(initial.left + initial.width * .6), y: Math.round(initial.top + initial.height * .55) };
+  await main.send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...mouse, deltaX: 0, deltaY: -240 });
+  await main.until(zoomed);
+  const expanded = await imageBounds();
+  assert(expanded.width > initial.width * 1.8, 'wheel enlarges the image');
+  assert(Math.abs((mouse.x - initial.left) / initial.width - (mouse.x - expanded.left) / expanded.width) < .01 &&
+    Math.abs((mouse.y - initial.top) / initial.height - (mouse.y - expanded.top) / expanded.height) < .01, 'wheel keeps the image point under the cursor');
+  await main.send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...mouse, deltaX: 0, deltaY: 300 });
+  await main.until(`!${zoomed}`);
   await main.run('document.querySelector(".lightbox-close").click()');
   await main.until('document.activeElement.matches(".gallery-stage .image-zoom")');
-  console.log('PASS: password sign-in without email; OTP fallback; password help, setup and visibility; nickname and avatar settings; signup, resend and recovery; session restoration and logout; responsive controls, hover navigation, touch and back to top. Mock API only.');
+
+  await main.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await main.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  await main.navigate('guide-1');
+  await main.run('document.querySelector(".article-hero .image-zoom").click()');
+  await main.until('document.querySelector(".image-lightbox").open && document.querySelector(".lightbox-canvas img").naturalWidth > 0');
+  const center = await point(main, viewer);
+  const fit = await imageBounds();
+  const touchPair = distance => [-distance, distance].map((offset, id) => ({ x: center.x + offset, y: center.y, id }));
+  const touch = (type, touchPoints) => main.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', touchPair(32));
+  await touch('touchMove', touchPair(82));
+  await main.until(zoomed);
+  await touch('touchEnd', []);
+  const enlarged = await imageBounds();
+  assert(enlarged.width > fit.width * 2, 'two fingers spread to enlarge the article original');
+  assert(Math.abs(enlarged.width / enlarged.height - fit.width / fit.height) < .01);
+  const panStart = { x: center.x, y: center.y, id: 1 };
+  await touch('touchStart', [panStart]);
+  await touch('touchMove', [{ ...panStart, x: panStart.x - 40 }]);
+  await main.until(`document.querySelector('${viewer}').scrollLeft > ${center.x - enlarged.left - fit.width / 2 + 15}`);
+  await touch('touchEnd', []);
+  await touch('touchStart', touchPair(82));
+  await touch('touchMove', touchPair(24));
+  await main.until(`!${zoomed}`);
+  await touch('touchEnd', []);
+  await main.run('document.querySelector(".lightbox-close").click()');
+  await main.until('document.activeElement.matches(".article-hero .image-zoom")');
+
+  await main.navigate('product-2');
+  await main.run('document.querySelector(".gallery-stage [data-gallery-slide]:not([hidden])").click()');
+  await main.until('document.querySelector(".image-lightbox").open && !document.querySelector(".lightbox-steps").hidden');
+  await main.run('document.querySelector(".lightbox-steps [data-step=\\"1\\"]").click()');
+  await main.until(`document.querySelector('.lightbox-steps span').textContent.startsWith('2 /') && !${zoomed}`);
+
+  const orderId = 'NJ-20261204-1122334455667788';
+  await main.navigate('cart?order=' + orderId + '#checkout-title');
+  paymentFixture = {
+    orderId, items: [], subtotal: 4000, tax: 0, shippingFee: 0, cents: 4000,
+    network: 'trc20', networkLabel: 'TRON', address: 'test-address', status: 'awaiting_payment',
+    paymentDueAt: new Date(Date.now() + 3500).toISOString()
+  };
+  await main.run(`document.dispatchEvent(new CustomEvent('nijiehon:order-session', {
+    detail: { ready: true, account: { id: 'fixture' }, accessToken: async () => 'fixture-token' }
+  }))`);
+  await main.until(`!document.querySelector('[data-payment]').hidden &&
+    document.querySelector('[data-payment-deadline]').textContent.includes('北京时间')`);
+  await main.until(`document.querySelector('[data-confirmation-status]').textContent === '付款已超时' &&
+    document.querySelector('[data-payment]').hidden && !document.querySelector('[data-order-proof]').hidden &&
+    document.querySelector('[data-order-instructions]').textContent.includes('请勿再转账')`);
+  await main.run(`document.querySelector('[data-order-proof-form]').elements.txid.value = '8'.repeat(64);
+    document.querySelector('[data-order-proof-form]').requestSubmit()`);
+  await main.until('document.querySelector("[data-confirmation-status]").textContent === "等待核对到账"');
+  console.log('PASS: account and responsive navigation, genuine wheel and two-finger gesture input, gallery switching, payment deadline and late proof. Auth and payment API mocked.');
   await main.send('Browser.close');
 })().catch(error => { console.error(error); process.exitCode=1; }).finally(() => { sockets.forEach(socket=>socket.close()); browser.kill(); });

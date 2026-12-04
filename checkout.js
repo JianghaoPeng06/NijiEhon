@@ -8,8 +8,12 @@ import { recordCommerceEvent } from './commerce.js';
 const cacheKey = 'nijiehon.checkout-order.v3';
 const attemptKey = 'nijiehon.checkout-attempt';
 const steps = ['method', 'network', 'delivery', 'review'];
+const deadlineFormat = new Intl.DateTimeFormat('zh-CN', {
+  timeZone: 'Asia/Shanghai', dateStyle: 'medium', timeStyle: 'short'
+});
 const instructions = {
-  awaiting_payment: '请先核对付款网络与金额，再转账并提交完整 TxID。你可以稍后回来继续。',
+  awaiting_payment: '请在付款截止时间前核对网络与金额并转账，然后提交完整 TxID。',
+  expired: '付款入口已关闭，请勿再转账。如果已经转账，仍可在下方补交 TxID，等待人工核账。',
   pending_review: '我们已收到付款凭证，正在核对到账。请勿重复转账。',
   paid: '订单正在准备交付。你可以在这里查看进度。',
   fulfilled: '订单已交付。如需查询或补发，可联系订单支持。',
@@ -72,6 +76,7 @@ export function mountCheckout(checkout, requestedId) {
   let loadingOrder = false;
   let checkoutStarted = location.hash === '#checkout-title';
   let existingOrder;
+  let paymentTimer;
   let pending = readStorage(attemptKey);
   let stored = readStorage(cacheKey);
   if (requestedId) {
@@ -105,6 +110,17 @@ export function mountCheckout(checkout, requestedId) {
   }
 
   function render() {
+    clearTimeout(paymentTimer);
+    const unpaid = order || existingOrder;
+    if (unpaid?.status === 'awaiting_payment' && unpaid.paymentDueAt) {
+      const remaining = Date.parse(unpaid.paymentDueAt) - Date.now();
+      if (remaining > 0) paymentTimer = setTimeout(render, remaining);
+      else if (remaining <= 0) {
+        if (order) order = { ...order, status: 'expired', address: '' };
+        else existingOrder = null;
+        if (cancelDialog.open) cancelDialog.close();
+      }
+    }
     const account = session?.account;
     const free = quote?.cents === 0;
     const guest = !account;
@@ -153,7 +169,7 @@ export function mountCheckout(checkout, requestedId) {
     setText('[data-review-total]', quote ? money(quote.cents) : '');
     find('[data-review-shipping-row]').hidden = !quote?.physical;
     setText('[data-review-instructions]', free ? '确认后，你可以在「我的订单」查看交付进度。' :
-      '确认下单后，进入订单详情查看收款码和提交凭证。');
+      '付款入口在下单后开放 24 小时。到期后请勿再转账，已转账仍可在订单详情补交 TxID。');
     find('[data-order-reference]').hidden = !order;
     setText('[data-order-id]', order?.orderId || '');
     setText('[data-confirmation-status]', order ? orderStatusLabels[order.status] || '' : '');
@@ -162,13 +178,20 @@ export function mountCheckout(checkout, requestedId) {
     }[order.status] : '';
     setText('[data-order-instructions]', orderInstructions || instructions[order?.status] || '');
     setText('[data-order-method]', order ? order.cents ? `USDT · ${order.networkLabel}` : '无需付款' : '');
+    const showDeadline = order?.paymentDueAt && ['awaiting_payment', 'expired'].includes(order.status);
+    find('[data-payment-deadline-row]').hidden = !showDeadline;
+    setText('[data-payment-deadline]', showDeadline ? deadlineFormat.format(new Date(order.paymentDueAt)) + '（北京时间）' : '');
     setText('[data-order-email]', order?.email || '');
     setText('[data-order-shipping]', order?.shipping || '');
     setText('[data-order-txid]', order?.txid || '');
     find('[data-order-shipping-row]').hidden = !order?.shipping;
     find('[data-order-txid-row]').hidden = !order?.txid;
-    find('[data-order-proof]').hidden = !order || !['awaiting_payment', 'pending_review'].includes(order.status);
-    proofButton.textContent = order?.status === 'pending_review' ? '更新 TxID' : '提交 TxID';
+    find('[data-order-proof]').hidden = !order || !['awaiting_payment', 'expired', 'pending_review'].includes(order.status);
+    const lateProof = order?.status === 'expired';
+    setText('#receipt-title', lateProof ? '补交付款凭证' : '提交付款凭证');
+    setText('[data-order-proof-hint]', lateProof ? '仅在已转账时，填写钱包或交易所记录里的完整 TxID。本站将人工核查到账。' :
+      '转账后，在钱包或交易所的交易记录中复制完整 TxID，粘贴到这里并提交。本站核对到账后安排交付。');
+    proofButton.textContent = order?.status === 'pending_review' ? '更新 TxID' : lateProof ? '补交 TxID' : '提交 TxID';
     const canCancel = order && (order.status === 'awaiting_payment' || (order.status === 'paid' && order.cents === 0));
     find('[data-order-actions]').hidden = !order;
     find('[data-can-cancel]').hidden = !canCancel;
@@ -248,6 +271,7 @@ export function mountCheckout(checkout, requestedId) {
     }
   }
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
 
   observeOrderSession(next => {
     const previous = session;

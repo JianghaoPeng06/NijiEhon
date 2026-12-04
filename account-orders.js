@@ -23,7 +23,7 @@ function orderItem(order) {
   link.href = 'cart?' + new URLSearchParams({ order: order.orderId }) + '#checkout-title';
   link.className = 'pill';
   link.textContent = order.status === 'awaiting_payment' || (order.status === 'paid' && order.cents === 0)
-    ? '管理订单' : '查看订单';
+    ? '管理订单' : order.status === 'expired' ? '查看订单或补交凭证' : '查看订单';
   body.append(title, details, goods);
   row.append(body, link);
   return row;

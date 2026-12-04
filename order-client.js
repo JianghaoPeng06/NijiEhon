@@ -1,5 +1,6 @@
 export const orderStatusLabels = {
   awaiting_payment: '待付款',
+  expired: '付款已超时',
   pending_review: '等待核对到账',
   paid: '待交付',
   fulfilled: '已交付',

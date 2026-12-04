@@ -709,6 +709,7 @@ ${checkoutStep('review', '核对订单', `
 <p data-order-instructions></p>
 <dl class="checkout-review order-delivery">
 <div><dt>付款方式</dt><dd data-order-method></dd></div>
+<div data-payment-deadline-row hidden><dt>付款截止</dt><dd data-payment-deadline></dd></div>
 <div><dt>交付邮箱</dt><dd data-order-email></dd></div>
 <div data-order-shipping-row hidden><dt>收货地址</dt><dd data-order-shipping></dd></div>
 <div data-order-txid-row hidden><dt>交易哈希（TxID）</dt><dd data-order-txid></dd></div>
@@ -728,7 +729,7 @@ ${checkoutStep('review', '核对订单', `
 ${paymentPanel(true)}
 <section class="support-panel" data-order-proof hidden aria-labelledby="receipt-title">
 <h3 id="receipt-title">提交付款凭证</h3>
-<p>转账后，在钱包或交易所的交易记录中复制完整 TxID，粘贴到这里并提交。本站核对到账后安排交付。</p>
+<p data-order-proof-hint></p>
 <form class="support-form" data-order-proof-form method="post">
 <label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
 <div class="support-actions"><button type="submit" class="shop-primary">提交 TxID</button></div>

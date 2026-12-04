@@ -483,7 +483,7 @@ function editorCard(title, contents) {
   return `<section class="panel editor-card fields">${title ? `<h2 class="editor-section-title">${title}</h2>` : ''}${contents}</section>`;
 }
 
-const orderStatuses = { awaiting_payment: '待付款', pending_review: '待核对', paid: '已付款 / 待交付', fulfilled: '已交付', cancelled: '已取消' };
+const orderStatuses = { awaiting_payment: '待付款', expired: '付款已超时', pending_review: '待核对', paid: '已付款 / 待交付', fulfilled: '已交付', cancelled: '已取消' };
 const commerceLabels = {
   product_view: '商品浏览', add_to_cart: '加购', checkout_start: '开始结账',
   order_created: '下单', payment_verified: '核账', order_fulfilled: '交付', order_api_error: '订单接口 5xx'

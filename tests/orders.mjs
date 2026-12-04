@@ -149,5 +149,20 @@ test('verified checkout, order ownership, saved delivery details and payment mat
   assert.equal(queue.pending, 1 + Number(operations[1].status === 200));
   assert.equal(queue.overdue, 1);
   assert.deepEqual(sqlite.prepare('PRAGMA table_info(commerce_counts)').all().map(column => column.name), ['day', 'event', 'count']);
+
+  const unpaid = await api('', { ...request, key: '8'.repeat(64) });
+  const expiredId = { orderId: unpaid.body.orderId };
+  assert.equal(Date.parse(unpaid.body.paymentDueAt) - Date.parse(unpaid.body.createdAt), 24 * 3600000);
+  sqlite.prepare('UPDATE orders SET created_at = ? WHERE order_id = ?')
+    .run(new Date(Date.now() - 25 * 3600000).toISOString(), expiredId.orderId);
+  const expired = (await api('/lookup', expiredId)).body;
+  assert.equal(expired.status, 'expired');
+  assert.equal(expired.address, '');
+  assert.equal((await api('/mine')).body.orders.find(order => order.orderId === expiredId.orderId).status, 'expired');
+  assert.equal((await api('/cancel', expiredId)).status, 409);
+  const lateProof = { ...expiredId, txid: '8'.repeat(64) };
+  assert.equal((await api('/proof', lateProof, false, 'https://shop.test', 'bob')).status, 404);
+  assert.equal((await api('/proof', lateProof)).body.status, 'pending_review');
+  assert.equal((await api('/status', { ...lateProof, status: 'paid' }, true)).body.status, 'paid');
   sqlite.close();
 });

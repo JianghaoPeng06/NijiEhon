@@ -558,13 +558,20 @@ article p { max-width: none; line-height: 1.8 }
 .image-lightbox { max-width: calc(100% - 1.5rem); max-height: calc(100dvh - 1.5rem); padding: 0; border: 1px solid var(--line); border-radius: var(--card-radius); background: var(--field); color: var(--ink) }
 .image-lightbox::backdrop { background: rgb(20 20 30 / .62); backdrop-filter: blur(5px) }
 .lightbox-panel { position: relative; display: grid; justify-items: center; gap: .75rem; padding: clamp(.75rem, 3vw, 2rem) }
-.lightbox-viewport { width: min(84vw, 75rem); height: min(68dvh, 58rem); overflow: auto; overscroll-behavior: contain; border-radius: var(--media-radius) }
-.lightbox-canvas { display: grid; place-items: center; width: max(100%, var(--photo-width, 0px)); height: max(100%, var(--photo-height, 0px)) }
-.lightbox-canvas img { display: block; width: var(--photo-width, 0px); height: var(--photo-height, 0px) }
+.lightbox-viewport {
+  width: min(var(--image-width, 100vw), 84vw, 75rem, calc(min(76dvh, 58rem) * var(--image-ratio, 1)));
+  aspect-ratio: var(--image-ratio, 1);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: none;
+  border-radius: var(--media-radius);
+}
+.lightbox-viewport[data-zoomed] { cursor: grab }
+.lightbox-viewport[data-zoomed][data-dragging] { cursor: grabbing }
+.lightbox-canvas { width: calc(100% * var(--image-scale, 1)); height: calc(100% * var(--image-scale, 1)); user-select: none }
+.lightbox-canvas img { display: block; width: 100%; height: 100%; pointer-events: none }
 .lightbox-close { position: absolute; z-index: 1; top: .55rem; right: .55rem; --rest-surface: #fff; font-size: 1.5rem }
-.lightbox-zoom { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem }
-.lightbox-zoom [aria-disabled="true"] { color: var(--muted); opacity: .55 }
-.lightbox-zoom [role="status"] { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums }
 .lightbox-steps { padding: 0 }
 html:has(.image-lightbox[open]) { overflow: hidden }
 .product-information { min-width: 0; overflow-wrap: anywhere }

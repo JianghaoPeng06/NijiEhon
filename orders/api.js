@@ -7,6 +7,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const addressFields = { recipient: 100, phone: 40, country: 80, region: 80, city: 80, postal: 24, street: 200 };
 const browserEvents = new Set(['product_view', 'add_to_cart', 'checkout_start']);
 const orderRoutes = new Set(['', 'proof', 'lookup', 'cancel', 'mine', 'shipping', 'status', 'admin']);
+const paymentWindowMs = 24 * 60 * 60 * 1000;
 
 function incrementCommerceCount(db, event) {
   return db.prepare(`INSERT INTO commerce_counts (day, event, count) VALUES (date('now', '+8 hours'), ?, 1)
@@ -63,11 +64,14 @@ function getItems(lines, catalog) {
 }
 
 function publicOrder(row) {
+  const deadline = Date.parse(row.created_at) + paymentWindowMs;
+  const expired = row.status === 'awaiting_payment' && deadline <= Date.now();
   return {
     orderId: row.order_id, items: JSON.parse(row.items), subtotal: row.subtotal, tax: row.tax,
     shippingFee: row.shipping_fee, cents: row.total, network: row.network, networkLabel: paymentConfig.usdtNetworks[row.network]?.label,
-    address: row.cancelled_at ? '' : row.receiver,
-    status: row.cancelled_at ? 'cancelled' : row.status, txid: row.txid, createdAt: row.created_at,
+    address: row.cancelled_at || expired ? '' : row.receiver,
+    status: row.cancelled_at ? 'cancelled' : expired ? 'expired' : row.status, txid: row.txid, createdAt: row.created_at,
+    paymentDueAt: row.total > 0 && Number.isFinite(deadline) ? new Date(deadline).toISOString() : null,
     cancelledAt: row.cancelled_at
   };
 }
@@ -233,10 +237,15 @@ async function handleOrders(request, url, route, { db, getCatalog, getFees, getU
       if (route === 'lookup') return response(customerOrder(existing));
       if (route === 'cancel') {
         if (existing.cancelled_at) return response(customerOrder(existing));
+        const paymentCutoff = new Date(Date.parse(now) - paymentWindowMs).toISOString();
         const result = await db.prepare(`UPDATE orders SET cancelled_at = ?, updated_at = ?
           WHERE ${owned} AND cancelled_at IS NULL AND txid IS NULL
-          AND (status = 'awaiting_payment' OR (status = 'paid' AND total = 0))`).bind(now, now, ...bindings).run();
+          AND ((status = 'awaiting_payment' AND julianday(created_at) > julianday(?)) OR (status = 'paid' AND total = 0))`)
+          .bind(now, now, ...bindings, paymentCutoff).run();
         const updated = await matchOrder();
+        if (updated?.status === 'awaiting_payment' && !updated.cancelled_at) {
+          requireValue(publicOrder(updated).status !== 'expired', '此订单的付款时间已结束。已转账可在订单详情补交 TxID。', 409);
+        }
         requireValue(result.meta.changes || updated?.cancelled_at, '此订单已进入付款核对或交付，请刷新订单详情。', 409);
         return response(customerOrder(updated));
       }

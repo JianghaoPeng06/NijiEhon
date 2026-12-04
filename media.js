@@ -91,14 +91,8 @@
   dialog.innerHTML = `
 <div class="lightbox-panel">
   <button class="icon-button lightbox-close" type="button" aria-label="关闭大图" autofocus>×</button>
-  <div class="lightbox-viewport" role="region" aria-label="图片查看区域" aria-description="放大后可用方向键移动图片" tabindex="0">
-    <div class="lightbox-canvas"><img alt=""></div>
-  </div>
-  <div class="lightbox-zoom" role="group" aria-label="图片缩放">
-    <button class="icon-button" type="button" data-zoom="-1" aria-label="缩小">−</button>
-    <button class="pill" type="button" data-zoom="0">适应窗口</button>
-    <button class="icon-button" type="button" data-zoom="1" aria-label="放大">+</button>
-    <span role="status"></span>
+  <div class="lightbox-viewport" role="region" aria-label="图片查看区域" aria-description="可用滚轮或双指缩放。放大后可用方向键移动图片。" tabindex="0">
+    <div class="lightbox-canvas"><img alt="" draggable="false"></div>
   </div>
   <div class="lightbox-steps">
     <button class="icon-button gallery-arrow" type="button" data-step="-1" aria-label="上一张图片"></button>
@@ -109,44 +103,103 @@
   document.body.append(dialog);
   const photo = dialog.querySelector('img');
   const viewport = dialog.querySelector('.lightbox-viewport');
-  const zoomControls = dialog.querySelector('.lightbox-zoom');
-  const magnifications = [1, 1.5, 2, 3, 4];
+  const pointers = new Map();
   const steps = dialog.querySelector('.lightbox-steps');
   const previous = steps.querySelector('[data-step="-1"]');
   const next = steps.querySelector('[data-step="1"]');
   let slides, index, gallery, opener;
-  let zoom = 0;
+  let zoom = 1;
+  let pinch;
 
-  function sizePhoto(center = { x: .5, y: .5 }) {
-    if (!photo.naturalWidth || !viewport.clientWidth || !viewport.clientHeight) return;
-    const fit = Math.min(1, viewport.clientWidth / photo.naturalWidth, viewport.clientHeight / photo.naturalHeight);
-    const scale = fit * magnifications[zoom];
-    viewport.style.setProperty('--photo-width', Math.floor(photo.naturalWidth * scale) + 'px');
-    viewport.style.setProperty('--photo-height', Math.floor(photo.naturalHeight * scale) + 'px');
-    viewport.scrollTo(center.x * viewport.scrollWidth - viewport.clientWidth / 2,
-      center.y * viewport.scrollHeight - viewport.clientHeight / 2);
+  function setPhotoSize(width, height) {
+    if (!width || !height) return;
+    viewport.style.setProperty('--image-width', width + 'px');
+    viewport.style.setProperty('--image-ratio', String(width / height));
   }
 
-  function setZoom(level, keepCenter) {
-    const center = keepCenter ? {
-      x: (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth,
-      y: (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight
-    } : undefined;
-    zoom = Math.min(magnifications.length - 1, Math.max(0, level));
-    zoomControls.querySelector('[data-zoom="-1"]').setAttribute('aria-disabled', String(zoom === 0));
-    zoomControls.querySelector('[data-zoom="1"]').setAttribute('aria-disabled', String(zoom === magnifications.length - 1));
-    zoomControls.querySelector('[role="status"]').textContent = Math.round(magnifications[zoom] * 100) + '%';
-    sizePhoto(center);
+  const position = event => ({ x: event.clientX, y: event.clientY });
+
+  function imagePoint(point) {
+    const bounds = photo.getBoundingClientRect();
+    return { x: (point.x - bounds.left) / bounds.width, y: (point.y - bounds.top) / bounds.height };
   }
-  photo.addEventListener('load', () => sizePhoto());
-  new ResizeObserver(() => sizePhoto()).observe(viewport);
+
+  function setZoom(scale, point, anchor) {
+    zoom = Math.max(1, Math.min(4, scale));
+    viewport.style.setProperty('--image-scale', String(zoom));
+    viewport.toggleAttribute('data-zoomed', zoom > 1);
+    if (!point) { viewport.scrollTo(0, 0); return; }
+    const bounds = photo.getBoundingClientRect();
+    viewport.scrollBy(bounds.left + anchor.x * bounds.width - point.x,
+      bounds.top + anchor.y * bounds.height - point.y);
+  }
+
+  function pinchGeometry() {
+    const [first, second] = pointers.values();
+    return {
+      center: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+      distance: Math.hypot(first.x - second.x, first.y - second.y)
+    };
+  }
+
+  function endPointer(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    pinch = undefined;
+    viewport.toggleAttribute('data-dragging', pointers.size > 0);
+  }
+
+  function resetView() {
+    for (const id of pointers.keys()) if (viewport.hasPointerCapture(id)) viewport.releasePointerCapture(id);
+    pointers.clear();
+    pinch = undefined;
+    viewport.removeAttribute('data-dragging');
+    setZoom(1);
+  }
+
+  photo.addEventListener('load', () => setPhotoSize(photo.naturalWidth, photo.naturalHeight));
+  viewport.addEventListener('wheel', event => {
+    if (!event.deltaY || !photo.naturalWidth) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+    const point = position(event);
+    setZoom(zoom * Math.exp(-event.deltaY * unit / 280), point, imagePoint(point));
+  }, { passive: false });
+
+  viewport.addEventListener('pointerdown', event => {
+    if (!photo.naturalWidth || event.button !== 0 || pointers.size === 2) return;
+    if (event.pointerType !== 'touch' && (zoom === 1 || pointers.size)) return;
+    pointers.set(event.pointerId, position(event));
+    viewport.setPointerCapture(event.pointerId);
+    viewport.setAttribute('data-dragging', '');
+    if (pointers.size === 2) {
+      const { center, distance } = pinchGeometry();
+      pinch = { zoom, distance: Math.max(1, distance), anchor: imagePoint(center) };
+    }
+  });
+  viewport.addEventListener('pointermove', event => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    const point = position(event);
+    pointers.set(event.pointerId, point);
+    if (pinch) {
+      const { center, distance } = pinchGeometry();
+      setZoom(pinch.zoom * distance / pinch.distance, center, pinch.anchor);
+    } else if (zoom > 1) {
+      viewport.scrollBy(previous.x - point.x, previous.y - point.y);
+    }
+  });
+  viewport.addEventListener('pointerup', endPointer);
+  viewport.addEventListener('pointercancel', endPointer);
+  viewport.addEventListener('lostpointercapture', endPointer);
 
   function show(position) {
     index = Math.min(slides.length - 1, Math.max(0, position));
     const link = slides[index];
+    const preview = link.querySelector('img');
+    resetView();
+    setPhotoSize(preview?.naturalWidth, preview?.naturalHeight);
     photo.src = link.href;
-    photo.alt = link.querySelector('img')?.alt || '';
-    setZoom(0);
+    photo.alt = preview?.alt || '';
     previous.disabled = index === 0;
     next.disabled = index === slides.length - 1;
     steps.querySelector('span').textContent = `${index + 1} / ${slides.length}`;
@@ -189,26 +242,17 @@
     if (event.target === dialog) dialog.close();
     const step = event.target.closest('[data-step]');
     if (step) show(index + Number(step.dataset.step));
-    const control = event.target.closest('[data-zoom]');
-    if (control) {
-      const direction = Number(control.dataset.zoom);
-      setZoom(direction ? zoom + direction : 0, Boolean(direction));
-    }
   });
   dialog.addEventListener('keydown', event => {
-    if (event.key === '+' || event.key === '-' || event.key === '0') {
-      event.preventDefault();
-      setZoom(event.key === '0' ? 0 : zoom + (event.key === '+' ? 1 : -1), event.key !== '0');
-      return;
-    }
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    if (zoom && event.target === viewport) return;
+    if (zoom > 1 && event.target === viewport) return;
     if (slides.length < 2) return;
     event.preventDefault();
     show(index + (event.key === 'ArrowLeft' ? -1 : 1));
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    resetView();
     photo.removeAttribute('src');
     const visibleSlide = slides[index];
     (visibleSlide.hidden ? opener : visibleSlide).focus({ preventScroll: true });
