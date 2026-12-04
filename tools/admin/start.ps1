@@ -53,13 +53,28 @@ try {
         }
     }
     if ($health -and $health.service -ne 'nijiehon-admin') { throw "端口 ${adminPort} 正由其他服务使用。" }
-    if (-not $health) {
-        $node = Get-Command node.exe -ErrorAction SilentlyContinue
-        if (-not $node) { throw '找不到 Node.js。请安装 Node.js 22 LTS 或更新版本后再打开后台。' }
-        $version = & $node.Source --version
-        if ($LASTEXITCODE -ne 0 -or $version -notmatch '^v(\d+)\.' -or [int]$Matches[1] -lt 22) {
-            throw "当前 Node.js 版本为 $version。请安装 Node.js 22 LTS 或更新版本。"
+    if ($health -and $health.workspace -ne $workspace) { throw "端口 ${adminPort} 正在运行另一份仓库的后台：$($health.workspace)" }
+    $node = Get-Command node.exe -ErrorAction SilentlyContinue
+    if (-not $node) { throw '找不到 Node.js。请安装 Node.js 22 LTS 或更新版本后再打开后台。' }
+    $version = & $node.Source --version
+    if ($LASTEXITCODE -ne 0 -or $version -notmatch '^v(\d+)\.' -or [int]$Matches[1] -lt 22) {
+        throw "当前 Node.js 版本为 $version。请安装 Node.js 22 LTS 或更新版本。"
+    }
+    $expectedRuntime = & $node.Source (Join-Path $PSScriptRoot 'runtime.mjs') --print-admin-version
+    if ($LASTEXITCODE -ne 0 -or $expectedRuntime -notmatch '^[a-f0-9]{64}$') { throw '无法读取后台版本，请检查仓库文件。' }
+
+    if ($health -and $health.runtime -ne $expectedRuntime) {
+        $listener = Get-NetTCPConnection -LocalAddress '127.0.0.1' -LocalPort $adminPort -State Listen
+        $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$($listener.OwningProcess)"
+        if (-not $owner -or $owner.Name -ne 'node.exe' -or $owner.CommandLine -notmatch '(?:^|[\\/"\s])server\.mjs(?:["\s]|$)' -or
+            ($health.pid -and $health.pid -ne $owner.ProcessId)) {
+            throw "端口 ${adminPort} 的后台进程无法确认，已保留该进程。"
         }
+        Stop-Process -Id $owner.ProcessId
+        Wait-Process -Id $owner.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+        $health = $null
+    }
+    if (-not $health) {
         $local = Join-Path $PSScriptRoot '.local'
         [IO.Directory]::CreateDirectory($local) | Out-Null
         $stdout = Join-Path $local "startup-$adminPort.stdout.log"
@@ -75,11 +90,13 @@ try {
         if (-not $health -or $health.service -ne 'nijiehon-admin') {
             $details = Get-Content -LiteralPath $stderr -Tail 20 | Out-String
             if ($details -match 'EADDRINUSE') { throw "端口 ${adminPort} 已被占用。请关闭占用端口的进程后重试。" }
+            if ($details -match 'ERR_MODULE_NOT_FOUND') { throw '后台依赖未安装。请在仓库根目录运行 npm ci --prefix tools/admin，再打开后台。' }
             $firstError = ($details -split '\r?\n' | Where-Object { $_ -match '(Error|Exception):' } | Select-Object -First 1)
             throw "后台未能在 $url 启动。`n$firstError`n日志文件 $stderr"
         }
     }
     if ($health.workspace -ne $workspace) { throw "端口 ${adminPort} 正在运行另一份仓库的后台：$($health.workspace)" }
+    if ($health.runtime -ne $expectedRuntime) { throw '后台文件在启动期间发生变动，请重新打开后台。' }
     if ($NoBrowser) { Write-Output $url }
     else { Start-Process -FilePath $url }
 }

@@ -792,7 +792,7 @@ function draw() {
   drawList();
   const current = new URL(location.href);
   if (tab === 'sitePages') current.searchParams.set('site-page', selected);
-  else current.searchParams.delete('site-page');
+  else if (sitePages.length) current.searchParams.delete('site-page');
   if (current.href !== location.href) history.replaceState(null, '', current);
   if (tab === 'sitePages') { drawSiteCopy(); return; }
   if (tab === 'accounts' || tab === 'checkoutFees') {
@@ -1072,12 +1072,14 @@ window.addEventListener('keydown', event => {
 
 try {
   state = await api('state');
-  sitePages = state.sitePages;
+  sitePages = Array.isArray(state.sitePages) ? state.sitePages : [];
+  get('[data-tab="sitePages"]').hidden = !sitePages.length;
   const openPage = new URLSearchParams(location.search).get('site-page');
   if (sitePages.some(page => page.id === openPage)) { tab = 'sitePages'; selected = openPage; }
   else selected = state.data.products[0]?.slug;
   draw();
   setBusy(false);
+  if (!sitePages.length) flash('本机后台进程需要更新。可先编辑商品和文章，重新打开「NIJIEHON 后台」快捷方式可恢复站点文案。', true);
 } catch (error) {
   main.querySelector('.placeholder').textContent = error.message;
   flash(error.message, true);

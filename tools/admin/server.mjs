@@ -11,6 +11,7 @@ import { verifiedOrderUser } from '../../orders/session.js';
 import { buildImageVariants, imageManifest, prepareImage, uploadRoles } from './images.mjs';
 import { contentSlug, contentSlugs, pageRoute, pageSlugs, route } from './public/slug.js';
 import { copyFields, editCopy, pageBody, pageFile, sitePages } from './site-copy.mjs';
+import { runtimeVersion } from './runtime.mjs';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(admin, '../..');
@@ -19,6 +20,7 @@ const local = path.join(admin, '.local');
 const draftFile = path.join(local, 'draft.json');
 const port = Number(process.env.NIJIEHON_ADMIN_PORT || 5621);
 const origin = `http://127.0.0.1:${port}`;
+const loadedRuntime = runtimeVersion();
 const hash = content => createHash('sha256').update(content).digest('hex');
 const json = data => `${JSON.stringify(data, null, 2)}\n`;
 const readSite = file => readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
@@ -312,7 +314,7 @@ async function handle(request, response) {
   }
   if (request.method === 'GET') {
     if (adminFiles.has(endpoint)) return staticFile(response, path.join(admin, 'public', adminFiles.get(endpoint)));
-    if (endpoint === '/api/health') return sendJson(response, 200, { service: 'nijiehon-admin', workspace: root });
+    if (endpoint === '/api/health') return sendJson(response, 200, { service: 'nijiehon-admin', workspace: root, runtime: loadedRuntime, pid: process.pid });
     if (endpoint === '/api/state') {
       const pages = Object.entries(sitePages).map(([id, { title }]) => ({ id, title }));
       return sendJson(response, 200, { ...state(), sitePages: pages });

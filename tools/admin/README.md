@@ -3,7 +3,7 @@
 ## 换电脑后开始使用
 
 1. 在 GitHub Desktop 克隆 [JianghaoPeng06/NijiEhon](https://github.com/JianghaoPeng06/NijiEhon)，或运行 `git clone https://github.com/JianghaoPeng06/NijiEhon.git`。已经克隆的电脑先同步 `main`。
-2. 安装 Node.js 22 LTS 或更新的 LTS 版本。在 Windows 双击本目录的 `打开后台.cmd`，或通过 `创建桌面快捷方式.cmd` 安装桌面入口 **NijiEhon 后台**。入口会启动本机服务并在默认浏览器打开后台。重复打开时复用已运行的服务。仓库移到新位置后，重新创建快捷方式即可。
+2. 安装 Node.js 22 LTS 或更新的 LTS 版本。在 Windows 双击本目录的 `打开后台.cmd`，或通过 `创建桌面快捷方式.cmd` 安装桌面入口 **NijiEhon 后台**。入口会启动本机服务并在默认浏览器打开后台。同一仓库的后台运行最新代码时会复用，运行旧代码时会先重启。仓库移到新位置后，重新创建快捷方式即可。
 3. macOS 和 Linux 在仓库根目录运行 `node tools/admin/server.mjs`，访问 [127.0.0.1:5621](http://127.0.0.1:5621/)。Git 会同步后台源码、使用说明、已发布内容和图片。需要部署时，用有仓库写权限的 GitHub 账号推送 `main`。
 
 服务运行时可以收藏并直接打开 [后台](http://127.0.0.1:5621/) 或 [网站预览](http://127.0.0.1:5621/preview/)。电脑重启后，从启动入口重新打开即可。Windows 入口的启动错误可在 `.local/startup-5621.stderr.log` 查看。后台在本机读取和生成仓库文件，Cloudflare Pages 部署的是生成后推送到 GitHub 的网站。
