@@ -365,7 +365,7 @@
 <tr><th scope="row">次按钮与幽灵按钮</th><td>次按钮用浅色表面或边框，幽灵按钮用透明底。悬停用浅灰，按下用更深灰。持久选中添加可辨认标记。</td><td>焦点沿触控区域外侧显示。禁用取消交互反馈。结果失败显示邻近提示。</td></tr>
 <tr><th scope="row">加载按钮</th><td>保留按钮尺寸和原位，显示「正在提交…」或同义短句。加载指示与文字同显。</td><td>保留当前焦点并阻止重复提交。完成后播报结果。失败恢复原动作与输入。</td></tr>
 <tr><th scope="row">输入框</th><td>标签始终可见，说明字段单位。悬停增强边框，按下进入编辑。</td><td>聚焦显示轮廓。错误使用红色边框、说明与 <code>aria-invalid</code>，通过 <code>aria-describedby</code> 关联。可复制的只读字段保留选取和复制。</td></tr>
-<tr><th scope="row">选择器</th><td>短列表优先原生选择器。商品规格用带标签的选项组。悬停与按下给出表面反馈。</td><td>选择后显示图形或文字标记。不可售规格可保留并说明原因。出错保留已选项，提供重选或重试。</td></tr>
+<tr><th scope="row">选择器</th><td>短列表优先原生选择器。商品规格用带标签的选项组，名称靠左，价格靠右。</td><td>商品规格用加粗边框和浅色底区分选中，保留原生单选语义及键盘焦点。不可售规格可保留并说明原因。出错时保留已选项，提供重选或重试。</td></tr>
 <tr><th scope="row">单选框／复选框</th><td>单选用圆点，复选用勾选标记，部分选择用短线。标签与图形共用触控范围。</td><td>Tab 进入选项组，方向键切换单选，空格切换复选。组错误绑定说明。禁用项保留必要的解释。</td></tr>
 <tr><th scope="row">开关</th><td>表示即时生效的二元设置。滑块位置和可见文字共同表明开关状态。</td><td>用键盘切换并播报状态。等待保存时防止重复操作，失败时回到原状态并说明。暂不可用时说明条件。</td></tr>
 <tr><th scope="row">滑块</th><td>用于范围调节，显示最小值、最大值或刻度与当前值。按下进入拖动。</td><td>优先原生 <code>input type="range"</code>，支持方向键调整。要求精确值时同时提供数字输入。禁用与越界说明放在控件旁。</td></tr>
@@ -467,6 +467,7 @@
 <p>线性图标使用 24 × 24 的 SVG 视窗，常规尺寸 20 或 24px，紧凑说明可用 16px。24px 网格以 1.5–2px 描边、圆端点和圆拐角为基准，同组统一笔画与视觉重量。SVG 保留 <code>viewBox</code>，单色图标使用 <code>currentColor</code>。14px 辅助文字可搭配 16px 图标，16px 操作文案可搭配 20px 图标，独立图标可用 24px。图标按钮拥有可读名称，装饰图标从辅助技术隐藏。品牌标志和产品图片按各自品牌资产交付。</p>
 
 <h3>图片与视频</h3>
+<p>同一类图片在手机与电脑沿用相同的显示比例。容器宽度随屏幕调整，卡片仍按方形裁切，详情与文章图片保留完整画面。</p>
 <div class="design-media-samples" aria-label="同一图片的缩略图与原图">
 <figure>
 <div class="design-media-frame design-media-card"><img src="assets/responsive/55588afca4ccc3e1dd4806ae-card-320.webp" width="320" height="320" alt="Apple 账号设置指南封面的方形缩略图" loading="lazy" decoding="async"></div>
@@ -474,7 +475,7 @@
 </figure>
 <figure>
 <div class="design-media-frame design-media-full"><img src="assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png" width="733" height="604" alt="Apple 账号设置指南封面的完整原图" loading="lazy" decoding="async"></div>
-<figcaption><strong>手机商品相册</strong><span>4∶3 · 完整显示 · 上传原图</span></figcaption>
+<figcaption><strong>商品详情相册</strong><span>手机与电脑均为 1∶1 · 完整显示 · 上传原图</span></figcaption>
 </figure>
 </div>
 <div class="design-table design-table--components" role="region" aria-label="图片和视频适配规则，可横向滚动" tabindex="0">
@@ -484,7 +485,7 @@
 <tbody>
 <tr><th scope="row">首页海报</th><td>16∶9，填充裁切。由后台调整垂直取景，让主体在手机与宽屏下保持可见。</td><td>直接使用上传原图。成为首屏主要图像时优先请求并预留尺寸。</td></tr>
 <tr><th scope="row">商品／文章卡片、购物车缩略图</th><td>原则上 1∶1，填充裁切。对不同宽度检查主体与关键信息。</td><td>后台自动生成 160、320、480、720px 的 WebP 缩略图。按 <code>srcset</code> 与 <code>sizes</code> 让浏览器选择，屏外图片延迟加载。</td></tr>
-<tr><th scope="row">商品详情相册</th><td>宽屏 1∶1，窄屏 4∶3。等比完整显示商品与文字。</td><td>使用上传原图。首图优先，其余按需加载。打开查看器后读取所看原图。</td></tr>
+<tr><th scope="row">商品详情相册</th><td>手机与电脑均使用 1∶1 容器。等比完整显示商品与文字。</td><td>使用上传原图。首图优先，其余按需加载。打开查看器后读取所看原图。</td></tr>
 <tr><th scope="row">文章首图与插图</th><td>使用原始比例，图文、截图和图表完整显示。必要时加图注和文字说明。</td><td>使用上传原图。首屏主图按需要优先加载，其他图片按位置惰性加载。</td></tr>
 <tr><th scope="row">大图查看</th><td>居中并适应可见视口，默认完整显示，放大后可以拖动查阅。</td><td>使用原图。单图保留关闭入口，多图增加前后切换。桌面用鼠标滚轮，手机用双指捏合。每张图初次显示时适应窗口。</td></tr>
 <tr><th scope="row">视频（新增时）</th><td>标准画面 16∶9，竖版原素材可用 9∶16。提供播放控件、字幕与需要的文字说明。</td><td>分发优先 MP4（H.264），可按需提供 WebM。预留海报比例，默认 <code>preload="metadata"</code>，有声音的视频由用户主动播放。</td></tr>

@@ -672,7 +672,7 @@ article p { max-width: none; line-height: 1.8 }
 .design-media-frame img { display: block; width: 100%; height: 100%; object-fit: contain }
 .design-media-card { aspect-ratio: 1 }
 .design-media-card img { object-fit: cover }
-.design-media-full { aspect-ratio: 4 / 3 }
+.design-media-full { aspect-ratio: 1 }
 .design-media-samples figcaption { display: grid; gap: .25rem }
 .design-media-samples figcaption span { color: var(--muted); font-size: .875rem }
 .design-brand-guide :is(h4, h5) { margin-block: var(--space-large) var(--space-small) }
@@ -999,34 +999,22 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
   justify-content: space-between;
   gap: .75rem 1.25rem;
   padding: .85rem 1rem;
-  border: 1px solid var(--control-line);
+  border: 1px solid #a0a0a8;
   border-radius: .9rem;
   font-weight: 620;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
-.purchase-option:has(input:enabled:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--info-surface) }
-.purchase-option::before {
-  flex: 0 0 1rem;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid var(--control-line);
-  border-radius: 50%;
-  content: "";
-}
-.purchase-option:has(input:enabled:checked)::before { border: 5px solid var(--accent); background: var(--canvas) }
-.purchase-option:has(input:disabled)::before { border-color: currentColor }
+.purchase-option:has(input:enabled:checked) { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); background: #f3f8fd }
 .purchase-form[data-pending-selection] .purchase-option:has(input:enabled:checked) {
-  border-color: var(--warning-ink);
-  box-shadow: inset 0 0 0 1px var(--warning-ink);
-  background: var(--warning-surface);
+  border-color: #b46a43;
+  box-shadow: inset 0 0 0 1px #b46a43;
+  background: #fff7ef;
 }
-.purchase-form[data-pending-selection] .purchase-option:has(input:enabled:checked)::before { border-color: var(--warning-ink) }
 .purchase-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px }
 .purchase-option:has(input:disabled) { border-color: #dadade; background: #f6f6f8; color: #66666d; cursor: default }
 .purchase-option input { position: absolute; inline-size: 1px; block-size: 1px; min-height: 0; margin: 0; padding: 0; opacity: 0 }
-.purchase-option-copy { display: grid; flex: 1; min-width: 0; gap: .2rem; line-height: 1.4 }
-.purchase-option > span:only-of-type { margin-inline-end: auto }
+.purchase-option-copy { display: grid; min-width: 0; gap: .2rem; line-height: 1.4 }
 .purchase-option-name, .purchase-option-note { overflow-wrap: anywhere }
 .purchase-option-note { color: var(--muted); white-space: pre-line; font-weight: 400 }
 .purchase-option-price { flex: 0 0 auto; max-width: 45%; display: grid; gap: .15rem; text-align: end; color: var(--muted); overflow-wrap: anywhere; font-weight: 550 }
@@ -1418,7 +1406,6 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 @media (width < 48rem) {
   .product-detail { grid-template-columns: minmax(0, 1fr); max-width: 39rem }
   .product-visual { position: relative; inset-block-start: auto }
-  .gallery-stage { aspect-ratio: 4 / 3 }
 }
 fieldset { min-width: 0; border: 0; padding: 0; margin: 1.25rem 0 }
 legend { margin-bottom: .5rem; color: var(--muted); font-weight: 550 }
