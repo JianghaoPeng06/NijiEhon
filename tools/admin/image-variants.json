@@ -191,6 +191,62 @@
       }
     ]
   },
+  "assets/content/79b90ca5d7fee4151d3e5260182fdf74df5a3ca99ad2f38af4864e5603ab08c9.png": {
+    "original": {
+      "width": 1254,
+      "height": 1254
+    },
+    "card": [
+      {
+        "path": "assets/responsive/0ccadb98693d66f9ba8175f8-card-160.webp",
+        "width": 160,
+        "height": 160
+      },
+      {
+        "path": "assets/responsive/0ccadb98693d66f9ba8175f8-card-320.webp",
+        "width": 320,
+        "height": 320
+      },
+      {
+        "path": "assets/responsive/0ccadb98693d66f9ba8175f8-card-480.webp",
+        "width": 480,
+        "height": 480
+      },
+      {
+        "path": "assets/responsive/0ccadb98693d66f9ba8175f8-card-720.webp",
+        "width": 720,
+        "height": 720
+      }
+    ]
+  },
+  "assets/content/fa86adbb954e649cad7a3b446efa6f891df9162685604d5b720358308ccfac36.png": {
+    "original": {
+      "width": 1254,
+      "height": 1254
+    },
+    "card": [
+      {
+        "path": "assets/responsive/eab62f3c78ff2bd585549e88-card-160.webp",
+        "width": 160,
+        "height": 160
+      },
+      {
+        "path": "assets/responsive/eab62f3c78ff2bd585549e88-card-320.webp",
+        "width": 320,
+        "height": 320
+      },
+      {
+        "path": "assets/responsive/eab62f3c78ff2bd585549e88-card-480.webp",
+        "width": 480,
+        "height": 480
+      },
+      {
+        "path": "assets/responsive/eab62f3c78ff2bd585549e88-card-720.webp",
+        "width": 720,
+        "height": 720
+      }
+    ]
+  },
   "assets/content/d55695577fce750e75eaae58fca94727ca8907326b486abb6ff9a3dcea780366.jpg": {
     "original": {
       "width": 1774,

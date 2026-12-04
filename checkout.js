@@ -18,7 +18,7 @@ const instructions = {
   pending_review: '我们已收到付款凭证，正在核对到账。请勿重复转账。',
   paid: '订单正在准备交付。你可以在这里查看进度。',
   fulfilled: '订单已交付。如需查询或补发，可联系订单支持。',
-  cancelled: '此订单已关闭，请勿继续向原收款地址转账。如已转账，请带上 TxID 联系订单支持。'
+  cancelled: '此订单已关闭，请勿继续向原收款地址转账。如已转账，请凭订单号和 TxID 联系订单支持。'
 };
 const orderTones = { awaiting_payment: 'info', expired: 'warning', pending_review: 'info', paid: 'success', fulfilled: 'success' };
 const newCheckoutKey = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),
@@ -206,7 +206,6 @@ export function mountCheckout(checkout, requestedId) {
     find('[data-order-actions]').hidden = !order;
     find('[data-can-cancel]').hidden = !canCancel;
     setText('[data-cancel-hint]', order?.cents === 0 ? '交付前可取消此订单。' : '尚未转账时可取消。已转账请先提交 TxID。');
-    if (order) find('[data-order-help]').href = `mailto:${paymentConfig.contactEmail}?subject=${encodeURIComponent('NIJIEHON 订单 ' + order.orderId)}`;
     updatePayment(order?.status === 'awaiting_payment' ? order : null);
     renderSummary();
   }

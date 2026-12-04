@@ -134,7 +134,7 @@ async function handleOrders(request, url, route, { db, getCatalog, getFees, getU
   try {
     const admin = route === 'admin' || route === 'status' || route === 'monitor';
     if (admin) requireValue(localAdmin || await authorized(request, adminToken), '请使用已授权的订单后台。', 401);
-    if (!db) return response({ error: '订单服务暂未启用，请联系本站。' }, 503);
+    if (!db) return response({ error: '订单服务暂未启用，请通过 Telegram 联系本站。' }, 503);
 
     if (route === 'events' && request.method === 'POST') {
       requireValue(request.headers.get('Origin') === url.origin, '请从本站页面操作。', 403);
@@ -287,7 +287,7 @@ async function handleOrders(request, url, route, { db, getCatalog, getFees, getU
     const total = subtotal + tax + shippingFee;
     requireValue(total === payload.expectedCents, '结算金额已变更，请刷新购物车后重新确认。', 409);
     const receiver = preview ? '' : paymentConfig.usdtNetworks[network].address;
-    requireValue(preview || total === 0 || receiver, '所选网络暂不可用，请联系本站。', 503);
+    requireValue(preview || total === 0 || receiver, '所选网络暂不可用，请通过 Telegram 联系本站。', 503);
     const orderId = newOrderId();
     await db.prepare(`INSERT INTO orders
       (order_id, checkout_key, request_fingerprint, user_id, email, shipping, items, subtotal, tax, shipping_fee, total, network, receiver,

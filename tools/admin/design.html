@@ -235,6 +235,7 @@
 </details>
 <p>普通文字与背景至少 4.5∶1。大文字至少 3∶1，指 24 CSS px 以上的常规文字，或约 18.67 CSS px 以上的粗体。辨认控件所需的边界、状态图形和焦点环，对相邻颜色至少 3∶1。浅灰分隔线用于装饰，灰色功能边框用于辨识控件。成功、警告、错误和提示同时提供文字或可辨认图形。叠在照片或透明层上的文字按合成后的背景重新测量。</p>
 <p>正文链接默认显示蓝色，精细指针悬停时才出现下划线，键盘聚焦时显示焦点环。指向站外网站的链接在末尾显示小箭头，站内链接和页内锚点沿用普通链接样式。</p>
+<p>顶部导航和页脚的「联系」菜单提供多个渠道。商品咨询、订单支持、售后和反馈等正文联系入口直接打开 <a href="https://t.me/NijiEhon">Telegram</a>。</p>
 
 <h3>字体与排版</h3>
 <p>英文与拉丁数字使用 Google Sans，中文使用 Noto Sans SC。依次回退到系统界面字体和通用无衬线字体。文章、小屏界面和表单继承同一字体族。字号使用 rem 与 clamp()，下表以默认根字号 16px 标注。</p>
@@ -467,15 +468,15 @@
 <p>线性图标使用 24 × 24 的 SVG 视窗，常规尺寸 20 或 24px，紧凑说明可用 16px。24px 网格以 1.5–2px 描边、圆端点和圆拐角为基准，同组统一笔画与视觉重量。SVG 保留 <code>viewBox</code>，单色图标使用 <code>currentColor</code>。14px 辅助文字可搭配 16px 图标，16px 操作文案可搭配 20px 图标，独立图标可用 24px。图标按钮拥有可读名称，装饰图标从辅助技术隐藏。品牌标志和产品图片按各自品牌资产交付。</p>
 
 <h3>图片与视频</h3>
-<p>同一类图片在手机与电脑沿用相同的显示比例。容器宽度随屏幕调整，卡片仍按方形裁切，详情与文章图片保留完整画面。</p>
+<p>同一类图片在手机与电脑沿用相同的显示比例。列表卡片与商品详情相册等比填满方形容器。文章图片和放大查看使用原始比例，完整显示画面。</p>
 <div class="design-media-samples" aria-label="同一图片的缩略图与原图">
 <figure>
-<div class="design-media-frame design-media-card"><img src="assets/responsive/55588afca4ccc3e1dd4806ae-card-320.webp" width="320" height="320" alt="Apple 账号设置指南封面的方形缩略图" loading="lazy" decoding="async"></div>
+<div class="design-media-frame"><img src="assets/responsive/55588afca4ccc3e1dd4806ae-card-320.webp" width="320" height="320" alt="Apple 账号设置指南封面的方形缩略图" loading="lazy" decoding="async"></div>
 <figcaption><strong>列表卡片</strong><span>1∶1 · 裁切填充 · WebP 缩略图</span></figcaption>
 </figure>
 <figure>
-<div class="design-media-frame design-media-full"><img src="assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png" width="733" height="604" alt="Apple 账号设置指南封面的完整原图" loading="lazy" decoding="async"></div>
-<figcaption><strong>商品详情相册</strong><span>手机与电脑均为 1∶1 · 完整显示 · 上传原图</span></figcaption>
+<div class="design-media-frame"><img src="assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png" width="733" height="604" alt="Apple 账号设置指南封面在商品相册中的方形取景" loading="lazy" decoding="async"></div>
+<figcaption><strong>商品详情相册</strong><span>手机与电脑均为 1∶1 · 裁切填充 · 上传原图</span></figcaption>
 </figure>
 </div>
 <div class="design-table design-table--components" role="region" aria-label="图片和视频适配规则，可横向滚动" tabindex="0">
@@ -485,7 +486,7 @@
 <tbody>
 <tr><th scope="row">首页海报</th><td>16∶9，填充裁切。由后台调整垂直取景，让主体在手机与宽屏下保持可见。</td><td>直接使用上传原图。成为首屏主要图像时优先请求并预留尺寸。</td></tr>
 <tr><th scope="row">商品／文章卡片、购物车缩略图</th><td>原则上 1∶1，填充裁切。对不同宽度检查主体与关键信息。</td><td>后台自动生成 160、320、480、720px 的 WebP 缩略图。按 <code>srcset</code> 与 <code>sizes</code> 让浏览器选择，屏外图片延迟加载。</td></tr>
-<tr><th scope="row">商品详情相册</th><td>手机与电脑均使用 1∶1 容器。等比完整显示商品与文字。</td><td>使用上传原图。首图优先，其余按需加载。打开查看器后读取所看原图。</td></tr>
+<tr><th scope="row">商品详情相册</th><td>手机与电脑均用 1∶1 容器。等比居中裁切填充。打开大图可查看完整画面。</td><td>使用上传原图。首图优先，其余按需加载。</td></tr>
 <tr><th scope="row">文章首图与插图</th><td>使用原始比例，图文、截图和图表完整显示。必要时加图注和文字说明。</td><td>使用上传原图。首屏主图按需要优先加载，其他图片按位置惰性加载。</td></tr>
 <tr><th scope="row">大图查看</th><td>居中并适应可见视口，默认完整显示，放大后可以拖动查阅。</td><td>使用原图。单图保留关闭入口，多图增加前后切换。桌面用鼠标滚轮，手机用双指捏合。每张图初次显示时适应窗口。</td></tr>
 <tr><th scope="row">视频（新增时）</th><td>标准画面 16∶9，竖版原素材可用 9∶16。提供播放控件、字幕与需要的文字说明。</td><td>分发优先 MP4（H.264），可按需提供 WebM。预留海报比例，默认 <code>preload="metadata"</code>，有声音的视频由用户主动播放。</td></tr>

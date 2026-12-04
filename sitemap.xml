@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://nijiehon.com/</loc></url>
   <url><loc>https://nijiehon.com/products</loc></url>
+  <url><loc>https://nijiehon.com/usage-guides</loc></url>
   <url><loc>https://nijiehon.com/research</loc></url>
   <url><loc>https://nijiehon.com/terms</loc></url>
   <url><loc>https://nijiehon.com/privacy</loc></url>
@@ -12,6 +13,8 @@
   <url><loc>https://nijiehon.com/product-2</loc></url>
   <url><loc>https://nijiehon.com/product-google-account</loc></url>
   <url><loc>https://nijiehon.com/product-ai-account</loc></url>
+  <url><loc>https://nijiehon.com/product-redpocket</loc></url>
+  <url><loc>https://nijiehon.com/product-t-mobile</loc></url>
   <url><loc>https://nijiehon.com/guide-why-avoid-mainland-china-phones</loc></url>
   <url><loc>https://nijiehon.com/guide-claude-fable-5-2-and-gpt-6-2-astra</loc></url>
   <url><loc>https://nijiehon.com/guide-claude-opus-5-5-and-gpt-6-2-sol</loc></url>

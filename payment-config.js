@@ -1,6 +1,5 @@
 // 图片路径相对站点根目录，适用于正式站和本地预览。
 export const paymentConfig = {
-  contactEmail: 'pengjasper@icloud.com',
   cnyPerUsd: 7.25,
   donationsEnabled: false,
   wechatEnabled: false,

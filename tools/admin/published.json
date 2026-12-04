@@ -4,15 +4,21 @@
     "alt": "金色晚霞笼罩云层和城市天际线",
     "position": "center"
   },
+  "checkoutFees": {
+    "taxRate": 0,
+    "taxPromo": true,
+    "shippingUsd": 0
+  },
   "products": [
     {
       "slug": "0",
-      "title": "美国 Ultra Mobile 电话卡",
-      "summary": "需要一个美国号码用于日常联系或低频收发短信？实体 SIM 和 eSIM 两种规格均包含激活服务。",
+      "title": "美国 Ultra Mobile PayGo 电话卡（+1）",
+      "summary": "美国 +1 号码随机分配。实体 SIM 和 eSIM 均含激活及首月 USD 3 基础套餐，适合低频通话和短信。",
       "image": "assets/content/1190b53af63e5498e1394631e11a460d030043ba2dea7879c88a55085db448b7.jpg",
       "imageAlt": "",
-      "keywords": "Ultra Mobile SIM eSIM 美国 电话卡 手机卡 包激活 待补货",
+      "keywords": "Ultra Mobile PayGo +1 SIM eSIM 美国 紫卡 电话卡 包激活 Wi-Fi Calling",
       "status": "published",
+      "englishTitle": "Ultra Mobile PayGo SIM (+1)",
       "weight": 4,
       "region": "美国",
       "category": "通信",
@@ -61,7 +67,7 @@
           "channels": [
             "digital"
           ],
-          "price": "60",
+          "price": "63",
           "stock": "restock",
           "note": "",
           "deliveryNote": "",
@@ -69,19 +75,20 @@
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 选卡之前\n\n实体 SIM 需要兼容的卡槽。选择 eSIM 时，请核对完整机型、销售地区和运营商支持。两种规格都要确认设备已解锁。\n\n## 激活与后续使用\n\n两种规格均含激活。购买前可以先确认交付方式和激活流程。套餐续费、漫游资费及号码有效期以 Ultra Mobile 的说明为准。",
+      "body": "## 首月包含什么\n\n实体 SIM 和 eSIM 均含激活协助和首月 USD 3 基础套餐。号码由运营商随机分配；后续月租、超额和境外使用费用另计，请核对运营商账户与 PayGo 钱包余额。\n\n## 如何交付和开通\n\n实体卡签收后，保留卡套并凭订单号[通过 Telegram 联系 Jasper](https://t.me/NijiEhon) 协助开通。eSIM 通过订单邮箱交付，收到安装资料后请按指引操作。购买前请核对是否无锁、手机销售地区、完整型号及对所选卡型的支持。\n\n## 境外使用与保号\n\nWi-Fi Calling 取决于设备、运营商及所在网络。境外蜂窝漫游和套餐内使用的计费条件可能不同。出行前核对目的地覆盖、费用和续费日期，再测试普通短信及通话。",
       "delivery": "货物运输",
-      "notice": "第三方平台是否接受该号码，以及能否收到验证码，以使用时的验证结果为准。",
+      "notice": "请在下单前确认设备及用途。第三方平台有独立的号码验证规则，平台可能拒绝注册或无法发送验证码。",
       "sample": false
     },
     {
       "slug": "1",
-      "title": "英国 giffgaff 电话卡",
-      "summary": "需要英国号码，可以选择自行激活的实体卡，或选含激活服务的实体卡和 eSIM。",
+      "title": "英国 giffgaff 电话卡（+44）",
+      "summary": "英国 +44 号码。提供未激活实体卡、包激活实体卡与包激活 eSIM。开通后可按运营商规则充值、购买套餐或保号。",
       "image": "assets/content/f7cd4fe992e50d0bacb740c681494711403362e61e2ef49d2f11c6fbde255ba5.png",
       "imageAlt": "",
-      "keywords": "giffgaff SIM eSIM 英国 电话卡 手机卡 未激活 包激活",
+      "keywords": "giffgaff +44 SIM eSIM 英国 电话卡 手机卡 未激活 包激活 保号",
       "status": "published",
+      "englishTitle": "giffgaff UK SIM (+44)",
       "weight": 4,
       "region": "英国",
       "category": "通信",
@@ -155,9 +162,9 @@
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 选择激活方式\n\n未激活实体卡适合希望自己开通的人。选择包激活规格，实体卡或 eSIM 均包含激活服务。自行激活前，请准备可收邮件的邮箱，并核对运营商的充值选项。\n\n## 在英国以外使用\n\n先确认设备已解锁。选择 eSIM 时，请核对机型和销售地区是否支持。在英国以外使用前，查看所在地区的漫游覆盖、资费与保号条件。",
+      "body": "## 三种规格怎么选\n\n- 未激活实体 SIM：收到后使用卡套上的激活码，在 giffgaff 官网自行开通。首次充值或套餐费用由你向运营商支付。\n- 包激活实体 SIM：收卡后凭订单[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)，按交付指引完成开通。激活后含 GBP 10 账户余额，余额可依运营商规则使用。\n- 包激活 eSIM：核款后查看订单邮箱，按交付指引在 giffgaff App 中安装和激活。具体余额或套餐请在购买前[通过 Telegram 向本站确认](https://t.me/NijiEhon)。\n\n## 在英国以外使用\n\n核对手机完整型号、销售地区、运营商锁、漫游覆盖与费用。收到普通短信并不代表某个平台接受该号码。长期备用时，请在运营商规定的期限内完成符合条件的保活动作，并记录上次有效使用日期。\n\n## 设置参考\n\n- [giffgaff 实体卡官方激活入口](https://www.giffgaff.com/activate)\n- [giffgaff 官方 eSIM 设置指南](https://help.giffgaff.com/en/articles/261570-switching-to-an-esim-with-giffgaff)\n- [giffgaff 号码失效与保号说明](https://help.giffgaff.com/en/articles/242797-understanding-why-your-number-has-been-deactivated)",
       "delivery": "",
-      "notice": "套餐、充值及漫游费用以 giffgaff 的说明为准。第三方平台的账号验证结果取决于其当时的规则。",
+      "notice": "请勿重复激活、删除 eSIM 或公开分享安装资料。资费、漫游及保号以运营商规则为准。",
       "sample": false
     },
     {
@@ -168,6 +175,7 @@
       "imageAlt": "",
       "keywords": "苹果 Apple ID Apple 账户 注册教学 注册协助 安全设置",
       "status": "published",
+      "englishTitle": "Apple Account Setup Guide",
       "gallery": [
         {
           "image": "assets/content/1b821099e2790bbe3be2f87dedb738b5ff76a32d753ffc6fc3f7f9988a72fda5.jpg",
@@ -222,7 +230,7 @@
           "channels": [
             "digital"
           ],
-          "price": "8",
+          "price": "13",
           "stock": "available",
           "note": "",
           "deliveryNote": "",
@@ -230,9 +238,9 @@
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 注册教学\n\n按官方步骤自行创建 Apple 账号，核对服务地区，并准备本人的邮箱和受信任的电话号码。\n\n## 注册协助\n\n了解注册步骤、验证要求和常见问题。注册和验证由本人在 Apple 官方页面完成。",
+      "body": "## 注册教学\n\n按 Apple 官方步骤自己创建账号。先核对实际使用地区，准备本人可访问的邮箱和受信任电话号码，并设置恢复方式。\n\n## 注册协助\n\n提供一次关于注册流程、验证要求和安全设置的答疑。开始前先确认你遇到的具体步骤。账号创建和身份验证由你在 Apple 官方渠道完成。",
       "delivery": "",
-      "notice": "应用购买和订阅按 Apple 的规则另行计费。",
+      "notice": "请勿提供 Apple 密码、验证码或付款资料。注册审核结果由 Apple 决定，应用购买与订阅另行计费。",
       "sample": false
     },
     {
@@ -243,10 +251,11 @@
       "imageAlt": "蓝天下的河流与两岸城市建筑",
       "keywords": "谷歌 Google 账户 注册教学 注册协助 恢复邮箱",
       "status": "published",
+      "englishTitle": "Google Account Setup Guide",
       "weight": 3,
       "region": "多地区",
       "category": "账户",
-      "url": "",
+      "url": "https://accounts.google.com/",
       "currency": "USD",
       "priceMode": "priced",
       "unit": "",
@@ -283,7 +292,7 @@
           "channels": [
             "digital"
           ],
-          "price": "8",
+          "price": "11",
           "stock": "available",
           "note": "",
           "deliveryNote": "",
@@ -291,9 +300,9 @@
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 注册教学\n\n按官方步骤自行创建 Google 账号，了解用户名、验证和恢复信息设置。\n\n## 注册协助\n\n了解验证提示及恢复设置。注册和验证由本人在 Google 官方页面完成。",
+      "body": "## 注册教学\n\n按官方步骤创建 Google 账号，了解用户名、验证和恢复邮箱设置。\n\n## 注册协助\n\n提供一次关于验证提示、恢复方式和常见注册问题的答疑。仍由你在 Google 官方页面输入资料并完成核验。",
       "delivery": "",
-      "notice": "用户名可用性及注册验证要求以 Google 页面为准。",
+      "notice": "用户名是否可用，以及是否要求电话号码或其他验证，以 Google 页面为准。请勿发送密码或验证码。",
       "sample": false
     },
     {
@@ -413,6 +422,122 @@
       "delivery": "交付方式",
       "notice": "购买须知",
       "sample": true
+    },
+    {
+      "slug": "redpocket",
+      "title": "美国 RedPocket 红包卡（+1）",
+      "summary": "美国 +1 号码。实体 SIM 和 eSIM 均按含激活协助及首年套餐的规格准备。适合低频通信及按年续费。",
+      "image": "assets/content/79b90ca5d7fee4151d3e5260182fdf74df5a3ca99ad2f38af4864e5603ab08c9.png",
+      "imageAlt": "红色卡托和金色芯片的 SIM 卡示意图",
+      "keywords": "RedPocket Red Pocket +1 美国 红包卡 实体 SIM eSIM 年付",
+      "status": "published",
+      "englishTitle": "RedPocket USA SIM (+1)",
+      "weight": 3,
+      "region": "美国",
+      "category": "通信",
+      "url": "https://www.redpocket.com/annualplans",
+      "currency": "USD",
+      "priceMode": "priced",
+      "unit": "张",
+      "dimensions": [
+        {
+          "name": "商品类型",
+          "values": [
+            "实体 SIM 卡",
+            "eSIM"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "physical-sim",
+          "selections": [
+            0
+          ],
+          "channels": [
+            "physical"
+          ],
+          "price": "77",
+          "stock": "planned",
+          "note": "含激活协助",
+          "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
+        },
+        {
+          "id": "esim",
+          "selections": [
+            1
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "74",
+          "stock": "planned",
+          "note": "含激活协助",
+          "deliveryNote": "安装资料发送至订单邮箱。"
+        }
+      ],
+      "body": "## 购卡包含什么\n\n两种规格均包含激活协助及首年 USD 30 套餐费用。首年后的续费另计。套餐额度、起算日与到期日请在交接时核对，RedPocket 与 Ultra Mobile 分别管理。\n\n## 选卡与激活\n\n实体 SIM 通过快递寄送，签收后凭订单号[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)。eSIM 使用订单邮箱交付安装资料。先确认手机已解除运营商锁，并支持相应卡型和网络。收到安装资料后，请按指引办理。\n\n## 漫游和验证码\n\nRedPocket 的漫游资格和额度取决于所用网络、账户套餐与目的地。请按你的实际账号和预计使用地区核对。第三方验证码可能因平台规则、预付费号码限制、网络或设备原因无法接收。\n\n- [RedPocket 官方漫游帮助](https://help.redpocket.com/international-roaming)",
+      "delivery": "",
+      "notice": "当前为商品预览，图片为选型示意。实际套餐、购买资格及交付条件以开放购买时的确认内容为准。",
+      "sample": false
+    },
+    {
+      "slug": "t-mobile",
+      "title": "美国 T-Mobile 电话卡（+1）",
+      "summary": "美国 +1 号码。实体 SIM 和 eSIM 均按含激活协助及首月 USD 15 预付套餐的规格准备。",
+      "image": "assets/content/fa86adbb954e649cad7a3b446efa6f891df9162685604d5b720358308ccfac36.png",
+      "imageAlt": "玫红色卡托上的金色 SIM 芯片示意图",
+      "keywords": "T-Mobile TMobile +1 美国 预付费 实体 SIM eSIM Wi-Fi Calling",
+      "status": "published",
+      "englishTitle": "T-Mobile USA SIM (+1)",
+      "weight": 3,
+      "region": "美国",
+      "category": "通信",
+      "url": "https://prepaid.t-mobile.com/connect",
+      "currency": "USD",
+      "priceMode": "priced",
+      "unit": "张",
+      "dimensions": [
+        {
+          "name": "商品类型",
+          "values": [
+            "实体 SIM 卡",
+            "eSIM"
+          ]
+        }
+      ],
+      "variants": [
+        {
+          "id": "physical-sim",
+          "selections": [
+            0
+          ],
+          "channels": [
+            "physical"
+          ],
+          "price": "64",
+          "stock": "planned",
+          "note": "含激活协助",
+          "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
+        },
+        {
+          "id": "esim",
+          "selections": [
+            1
+          ],
+          "channels": [
+            "digital"
+          ],
+          "price": "64",
+          "stock": "planned",
+          "note": "含激活协助",
+          "deliveryNote": "安装资料发送至订单邮箱。"
+        }
+      ],
+      "body": "## 首月套餐与号码\n\n购卡包含首月 USD 15 预付套餐和激活协助。后续续费或套餐外费用另计。办理时如希望号码归属某个美国州，可提供州与相应邮编。最终分配由运营商决定。\n\n## 如何交付\n\n收到实体卡后，请凭订单号[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)。eSIM 通过订单邮箱交付安装资料，购买前请确认手机无锁并支持 T-Mobile eSIM。办理时使用本人可访问的邮箱。\n\n## 在美国境外使用\n\n请单独核对所在地区的蜂窝漫游和 Wi-Fi Calling 资格。开启 Wi-Fi Calling 前，按官方提示检查设备、账户与网络条件。后续套餐调整由运营商决定，购卡价格不包含转低价套餐的承诺。\n\n- [T-Mobile 官方 Wi-Fi Calling 帮助](https://www.t-mobile.com/support/coverage/wi-fi-calling-from-t-mobile)",
+      "delivery": "",
+      "notice": "当前为商品预览，图片为选型示意。境外通信、长期保号和第三方验证码接收可能受限。",
+      "sample": false
     }
   ],
   "articles": [
@@ -1038,13 +1163,13 @@
     {
       "slug": "1",
       "title": "收到SIM卡后如何开始",
-      "summary": "从辨认规格、安装到收发测试，按顺序把新号码准备好。适用于本站的英国 giffgaff 和美国 Ultra Mobile 电话卡。",
+      "summary": "按实体 SIM 和 eSIM 分步完成开通、安装、测试与保号，适用于 NIJIEHON 的 giffgaff、Ultra Mobile、RedPocket 和 T-Mobile 电话卡。",
       "image": "assets/content/64bf1450f1e0315fe6ab784a531625be66eddc1e44a43b6c15b7d935802af497.jpg",
       "imageAlt": "平放的手机、SIM 卡和卡托",
-      "keywords": "收到 SIM 卡 激活 开卡 安装 eSIM 二维码 giffgaff Ultra Mobile 短信 漫游 保号",
+      "keywords": "收到 SIM 卡 首次开机 开卡 激活 安装 eSIM 二维码 giffgaff Ultra Mobile RedPocket T-Mobile 漫游 保号",
       "status": "published",
       "englishTitle": "Getting Started With Your SIM Card",
-      "author": "Codex by OpenAI",
+      "author": "Jasper",
       "date": "2026-11-27T16:00:00.000Z",
       "read": null,
       "pinned": false,
@@ -1060,19 +1185,19 @@
         },
         {
           "type": "text",
-          "text": "刚收到卡，先把卡套和交付邮件留好。用订单上的商品名称核对运营商和规格，再决定是自行开通，还是按照已包含激活服务的交付指引安装。开通、安装和连上网络是三个环节，逐个确认会更容易排查。"
+          "text": "先在订单里对照运营商和规格。收到带芯片的小卡就走「实体 SIM」流程；收到安装邮件或运营商 App 指引就走「eSIM」流程。两种卡都要先核对手机销售版本、解锁状态和所在地的激活条件。"
         },
         {
           "type": "heading",
-          "text": "第一步，确认自己收到哪种卡"
+          "text": "实体 SIM 安装与激活"
         },
         {
-          "type": "text",
-          "text": "未激活实体卡需要先在运营商处开通。包激活实体卡请先确认开通状态，再按随卡说明操作。eSIM 的安装材料通常通过电子方式交付，可能是一张二维码，也可能是一条链接或一组手动输入的信息。"
+          "type": "subheading",
+          "text": "未激活 giffgaff 实体卡"
         },
         {
-          "type": "text",
-          "text": "先确认手机已经解除运营商锁，能识别其他运营商的卡。选择 eSIM 的话，要核对手机的完整型号和销售地区，并观察设置里是否有「添加 eSIM」选项。安装前连上稳定的 Wi-Fi，把二维码或激活码放在自己能安全找回的地方。"
+          "type": "ordered",
+          "text": "准备卡套和本人可长期访问的邮箱。首次开通新号时，先退出手机或浏览器里已有的 giffgaff 账号。\n打开 [giffgaff 官方激活页](https://www.giffgaff.com/activate)，输入卡套上的六位激活码。找不到时，按官网提示使用卡片序列信息。\n按页面创建新账号并完成邮箱验证。查看充值或套餐选择，核对总额及付款方式，再完成支付。已有号码需要补卡时，请走官方更换 SIM 流程。\n在账户中确认开通状态、英国号码和余额。若支付报错，先检查银行卡和 giffgaff 账户是否已有扣款或充值记录。\n按缺角方向把 SIM 放入卡托并推回手机。在蜂窝网络或 SIM 设置中启用新线路，再做文末的收发测试。"
         },
         {
           "type": "image",
@@ -1081,69 +1206,47 @@
           "caption": "摄影 Andrey Matveev · Unsplash zs29-jZrAQo"
         },
         {
-          "type": "heading",
-          "text": "第二步，开通或安装"
-        },
-        {
           "type": "subheading",
-          "text": "giffgaff 未激活实体卡"
+          "text": "含激活服务的实体卡"
         },
         {
-          "type": "text",
-          "text": "在 giffgaff 官网进入激活页面（giffgaff.com/activate），输入卡套上的六位激活码。开通一个新号码时，先退出已有的 giffgaff 账号，再用你能长期访问的邮箱建立一个新账号。在已绑定号码的账号上操作，可能会把原号码转到新卡上。按页面提示选择套餐或充值，完成付款和验证。提交后留意状态页和确认邮件，支付选项与所需金额以页面当时显示为准。"
-        },
-        {
-          "type": "text",
-          "text": "如果付款页面显示失败，先查看银行卡和账户记录，确认是否已经扣款或开通，以免重复提交。向客服描述卡片规格、所在地区和出错的步骤就有帮助。发送报错截图前，遮住激活码、验证码和支付信息。"
-        },
-        {
-          "type": "subheading",
-          "text": "包激活的实体卡和 eSIM"
-        },
-        {
-          "type": "text",
-          "text": "本站的 Ultra Mobile 两种规格都包含激活，giffgaff 也有包激活规格。先看交付说明，核对开通状态和后续步骤。收到确认后，实体卡按卡托方向插入手机。eSIM 在手机设置中找到「添加 eSIM」，按交付指引扫码或用其他方式安装。iPhone 通常在「设置 → 蜂窝网络」里操作，安卓手机可在设置里搜「SIM」或「eSIM」。"
-        },
-        {
-          "type": "text",
-          "text": "如果页面提示二维码已用过、配置已安装或线路正在激活，先去 SIM 列表看新线路是否已经出现。装好的 eSIM 先保留，换机或重装之前先核对运营商的迁移办法。"
+          "type": "ordered",
+          "text": "收到 giffgaff 包激活卡、Ultra Mobile、RedPocket 或 T-Mobile 实体卡后，核对订单与卡型，留好卡套。\n按随单指引[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)，先提供订单号。T-Mobile 如需号码地区偏好，可补充期望的美国州与对应邮编。\n收到激活完成或可插卡的确认后，再按卡托方向装入。核对号码、激活状态，以及订单承诺的余额或首期套餐。"
         },
         {
           "type": "heading",
-          "text": "第三步，从一条普通短信开始测试"
+          "text": "eSIM 安装与激活"
         },
         {
-          "type": "text",
-          "text": "双卡手机可以把新线路命名为「英国」或「美国」，方便看清每次用的是哪张卡。保持原来的主卡负责移动数据，等确认新卡的漫游费和数据套餐之后，再按需调整。新线路打开后，先看有没有连接到网络，再用另一部手机测试发出和收到普通短信。需要通话的话，核对资费后再试拨。"
-        },
-        {
-          "type": "text",
-          "text": "如果一直显示无服务，先检查线路是否打开、账号是否已激活，以及当前位置是否在运营商的覆盖或漫游范围内。境外用卡时，余额、合作网络和设备兼容性都会影响结果。普通短信收得到、某个 App 的验证码收不到时，可以再查该 App 对区号、号码类型和发送频率的规定。"
-        },
-        {
-          "type": "text",
-          "text": "Ultra Mobile 用户如果打算用 Wi-Fi Calling，先查套餐和设备是否支持。运营商或手机可能要求你在设置中启用，并完成相应资料配置。开通后再单独实测你会用到的通话或短信。费用按运营商的规定核对。"
+          "type": "ordered",
+          "text": "确认手机无运营商锁，并支持对应运营商的 eSIM。请核对完整型号、销售地区与当前所在地区。看见「添加 eSIM」入口也需要通过运营商的兼容检查。\n连接稳定 Wi-Fi，查收订单邮箱里的安装指引。未收到时先检查垃圾邮件与订单状态，再[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)。二维码、激活码及恢复资料只供本人使用。\ngiffgaff 按交付指引打开官方 App 完成设置，参考 [giffgaff 官方 eSIM 说明](https://help.giffgaff.com/en/articles/261570-switching-to-an-esim-with-giffgaff)。搬迁已有号码前，先确认旧卡停用和号码迁移的条件。\n若 Ultra Mobile、RedPocket 或 T-Mobile 的交付指引提供二维码，可在 iPhone 打开「设置 → 蜂窝网络 → 添加 eSIM」，在 Android 打开「设置 → SIM 卡管理 → 添加 eSIM」或搜索 eSIM。按提示扫码或者使用运营商指定的链接、App 或手动代码。\n安装完成后，在 SIM 列表找到新线路并启用。提示已使用或长时间停在激活中时，先确认线路是否已添加。请保留现有配置，并在删除、重装或换机之前[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)。"
         },
         {
           "type": "heading",
-          "text": "测通之后，再把号码绑到账户"
+          "text": "开通后测试与保号"
+        },
+        {
+          "type": "ordered",
+          "text": "给新线路加上便于识别的标签。确认订阅及资费前，建议先让原来的卡负责移动数据，并保持新卡数据漫游关闭。\n查看新线路是否接入网络，用另一部手机测试一条普通短信的发送和接收。测试通话或 Wi-Fi Calling 前先查相关费用与启用条件。\n若无服务，检查线路开关、激活状态、余额和所在地覆盖。能收普通短信却收不到某个应用的验证码时，再核对该应用的号码类型、地区和频率限制。\n设置续费或保号提醒。giffgaff 请核对六个月内哪些动作计为有效使用；Ultra Mobile 与 T-Mobile 查看账户续费日；RedPocket 核对年套餐起止日。绑定重要账号前，先设置恢复邮箱、验证器或恢复码。"
+        },
+        {
+          "type": "heading",
+          "text": "排查需要哪些资料"
         },
         {
           "type": "text",
-          "text": "在运营商账户里记下完整号码、充值入口和余额，查清续费日期、长期不用会不会停号，以及哪些活动算保号。giffgaff 将连续六个月未使用的 SIM 视为不活跃。Ultra Mobile 则需要按具体套餐核对余额和续费规则。如果这是一张备用卡，现在就设个日历提醒。"
+          "text": "[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)时，请带上订单号、手机完整型号和销售地区、当前所在地、卡型、出错步骤和发生时间。截图发出前请遮盖二维码、激活码、验证码和支付资料。"
         },
         {
-          "type": "text",
-          "text": "最后再把新号码添加到目标账户上。支持恢复邮箱、验证器或恢复码的，可以同时配置一个备用入口。这样以后换手机、换卡或收不到短信时，你还有可以自己掌握的恢复路径。"
-        },
-        {
-          "type": "text",
-          "text": "封面与配图来源于网络，侵删。"
+          "type": "list",
+          "text": "[Apple 官方 iPhone eSIM 设置说明](https://support.apple.com/zh-cn/118669)\n[giffgaff 官方停号与保号帮助](https://help.giffgaff.com/en/articles/242797-understanding-why-your-number-has-been-deactivated)\n[Ultra Mobile PayGo 官方说明](https://www.ultramobile.com/paygo/)\n[RedPocket 官方漫游帮助](https://help.redpocket.com/international-roaming)\n[T-Mobile 官方 SIM 与 eSIM 帮助](https://www.t-mobile.com/support/devices/sim-esim)"
         }
       ],
       "related": [
         "1",
-        "0"
+        "0",
+        "redpocket",
+        "t-mobile"
       ]
     },
     {

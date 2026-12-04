@@ -641,6 +641,8 @@ async function connect(id) {
   }))`);
   await main.until(`!document.querySelector('[data-payment]').hidden &&
     document.querySelector('[data-payment-deadline]').textContent.includes('北京时间')`);
+  assert(await main.run(`document.querySelector('[data-order-help]').href === 'https://t.me/NijiEhon' &&
+    !!document.querySelector('[data-order-help] .external-icon')`), 'order support opens Telegram with the external link marker');
   await main.until(`document.querySelector('[data-confirmation-status]').textContent === '付款已超时' &&
     document.querySelector('[data-payment]').hidden && !document.querySelector('[data-order-proof]').hidden &&
     document.querySelector('[data-order-instructions]').textContent.includes('请勿再转账')`);

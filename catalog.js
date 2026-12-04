@@ -3,7 +3,7 @@ export const catalog = [
   {
     "slug": "0",
     "href": "product-0",
-    "title": "美国 Ultra Mobile 电话卡",
+    "title": "美国 Ultra Mobile PayGo 电话卡（+1）",
     "image": "assets/responsive/051654048874c73e7859b269-card-160.webp",
     "status": "published",
     "sample": false,
@@ -28,7 +28,7 @@ export const catalog = [
           1,
           0
         ],
-        "cents": 6000,
+        "cents": 6300,
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "restock",
@@ -39,7 +39,7 @@ export const catalog = [
   {
     "slug": "1",
     "href": "product-1",
-    "title": "英国 giffgaff 电话卡",
+    "title": "英国 giffgaff 电话卡（+44）",
     "image": "assets/responsive/d958d53412fc527d2facde0f-card-160.webp",
     "status": "published",
     "sample": false,
@@ -111,7 +111,7 @@ export const catalog = [
         "selections": [
           1
         ],
-        "cents": 800,
+        "cents": 1300,
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
@@ -145,7 +145,7 @@ export const catalog = [
         "selections": [
           1
         ],
-        "cents": 800,
+        "cents": 1100,
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
@@ -221,6 +221,78 @@ export const catalog = [
         "note": "规格备注",
         "deliveryNote": "连接方式备注",
         "legacyName": "2规格"
+      }
+    ]
+  },
+  {
+    "slug": "redpocket",
+    "href": "product-redpocket",
+    "title": "美国 RedPocket 红包卡（+1）",
+    "image": "assets/responsive/0ccadb98693d66f9ba8175f8-card-160.webp",
+    "status": "published",
+    "sample": false,
+    "options": [
+      {
+        "id": "physical-sim:physical",
+        "name": "实体 SIM 卡",
+        "selections": [
+          0
+        ],
+        "cents": 7700,
+        "fulfillment": "physical",
+        "channelLabel": "货物运输",
+        "stock": "planned",
+        "note": "含激活协助",
+        "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
+      },
+      {
+        "id": "esim:digital",
+        "name": "eSIM",
+        "selections": [
+          1
+        ],
+        "cents": 7400,
+        "fulfillment": "digital",
+        "channelLabel": "线上交付",
+        "stock": "planned",
+        "note": "含激活协助",
+        "deliveryNote": "安装资料发送至订单邮箱。"
+      }
+    ]
+  },
+  {
+    "slug": "t-mobile",
+    "href": "product-t-mobile",
+    "title": "美国 T-Mobile 电话卡（+1）",
+    "image": "assets/responsive/eab62f3c78ff2bd585549e88-card-160.webp",
+    "status": "published",
+    "sample": false,
+    "options": [
+      {
+        "id": "physical-sim:physical",
+        "name": "实体 SIM 卡",
+        "selections": [
+          0
+        ],
+        "cents": 6400,
+        "fulfillment": "physical",
+        "channelLabel": "货物运输",
+        "stock": "planned",
+        "note": "含激活协助",
+        "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
+      },
+      {
+        "id": "esim:digital",
+        "name": "eSIM",
+        "selections": [
+          1
+        ],
+        "cents": 6400,
+        "fulfillment": "digital",
+        "channelLabel": "线上交付",
+        "stock": "planned",
+        "note": "含激活协助",
+        "deliveryNote": "安装资料发送至订单邮箱。"
       }
     ]
   }

@@ -185,6 +185,7 @@ const siteOrigin = 'https://nijiehon.com';
 const publicDescriptions = {
   'index.html': 'NIJIEHON 面向留学生及有海外生活需求的读者，整理海外通信、国际账号和数字工具的选择及使用指南。',
   'products.html': '按使用地区和类别浏览海外电话卡、账号和数字工具，了解服务特点、开通条件及官方办理渠道。',
+  'usage-guides.html': '查看 NIJIEHON 实体 SIM 与 eSIM 的激活、兼容性、保号和故障排查指南。',
   'research.html': '阅读 NIJIEHON 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
   'terms.html': '查看 NIJIEHON 服务条款，了解本站账号、下单与付款、交付、取消订单及售后规则。',
   'privacy.html': '了解 NIJIEHON 如何处理账号、收货地址、订单与付款凭证，以及如何提交个人信息权利请求。',
@@ -205,6 +206,7 @@ const pageHref = file => file === 'index.html' ? './' : file.replace(/\.html$/, 
 function publicMarkup(html) {
   return html.replace(/(<a\b[^>]*\bhref=")([a-z0-9-]+\.html)(?=["?#])/g, (_, prefix, file) => prefix + pageHref(file))
     .replace(/(<summary>关于<\/summary><div>|<b>关于<\/b>)\n[\s\S]*?(?=<\/div>)/g, '$1\n' + aboutLinks + '\n')
+    .replace(/(<a href="products">浏览产品<\/a>\n)(?:<a href="usage-guides">使用指南<\/a>\n)?(?=<a href="cart">购物车<\/a>)/g, '$1<a href="usage-guides">使用指南</a>\n')
     .replace(/<main(?: id="main-content" tabindex="-1")?>/, '<main id="main-content" tabindex="-1">')
     .replace(/(<body[^>]*>)(?!\s*<a class="skip-link")(?=[\s\S]*<main id="main-content")/, '$1\n<a class="skip-link" href="#main-content">跳到主要内容</a>')
     .replace(/^<input id="login-email"[^>]*>/m, input => `<div class="auth-field"><label for="login-email">电子邮箱</label>${input}</div>`)
@@ -346,6 +348,10 @@ function articleCard(item, images, large = false, saved = false) {
 </a>`;
 }
 
+function linkedText(text) {
+  return escape(text).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
+}
+
 function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '', images } = {}) {
   switch (block.type) {
     case 'heading':
@@ -357,10 +363,7 @@ function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '
     case 'list':
     case 'ordered': {
       const tag = block.type === 'ordered' ? 'ol' : 'ul';
-      const items = block.text.split(/\r?\n/).filter(line => line.trim()).map(line => {
-        const content = escape(line).replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>');
-        return `<li>${content}</li>`;
-      }).join('');
+      const items = block.text.split(/\r?\n/).filter(line => line.trim()).map(line => `<li>${linkedText(line)}</li>`).join('');
       return `<${tag}>${items}</${tag}>`;
     }
     case 'divider': return '<hr>';
@@ -374,7 +377,7 @@ function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '
       const document = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https: data:; base-uri 'none'; form-action 'none'"><style>body{margin:0;display:flow-root;font:1rem/1.65 system-ui,sans-serif;color:#151516;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style><body>${block.text}</body></html>`;
       return `<iframe class="article-html" data-article-html title="文章 HTML 内容" sandbox="allow-same-origin" loading="lazy" srcdoc="${escape(document)}"></iframe>`;
     }
-    default: return `<p>${escape(block.text).replace(/\r?\n/g, '<br>')}</p>`;
+    default: return `<p>${linkedText(block.text).replace(/\r?\n/g, '<br>')}</p>`;
   }
 }
 
@@ -475,6 +478,7 @@ ${info ? `<p class="product-kicker">${info}</p>` : ''}
 ${detailActions('products', item)}
 </div>
 ${item.summary ? `<p class="product-intro">${escape(item.summary)}</p>` : ''}
+${item.category === '通信' && item.status === 'published' ? '<p class="shop-hint">下单前请核对设备兼容性与使用地区。<a href="usage-guides">使用指南</a> · <a href="statement#sim-risks">使用风险与售后</a></p>' : ''}
 ${purchaseForm(item)}
 ${item.body ? `<section class="product-description"><h2>商品说明</h2><div class="content-body">${legacyBlocks(item.body).map(block => bodyBlock(block, item, { headingTag: 'h3' })).join('\n')}</div></section>` : ''}
 ${item.notice ? `<p class="product-notice"><strong>购买须知</strong> ${escape(item.notice).replace(/\r?\n/g, '<br>')}</p>` : ''}
@@ -705,6 +709,7 @@ ${checkoutStep('review', '核对订单', `
 <div><dt>应付合计</dt><dd data-review-total></dd></div>
 </dl>
 <p data-review-instructions>生成订单后，在本页查看收款信息。转账后提交 TxID。</p>
+<p class="shop-hint">下单前请阅读<a href="terms">服务条款</a>、<a href="privacy">隐私政策</a>和<a href="statement">声明</a>，并核对交付范围与售后条件。</p>
 <form data-order-form method="post">
 <button class="shop-primary checkout-next" type="submit">确认下单</button>
 </form>`)}
@@ -735,7 +740,7 @@ ${checkoutStep('review', '核对订单', `
 <p data-cancel-hint></p>
 <button type="button" data-cancel-order>取消订单</button>
 </div>
-<a href="statement.html#order-support" data-order-help>联系订单支持</a>
+<a href="https://t.me/NijiEhon" data-order-help>通过 Telegram 联系订单支持</a>
 </div>
 </section>
 ${paymentPanel(true)}
@@ -814,8 +819,7 @@ export function detail(shell, collection, item, products, articles, images) {
   const firstParagraph = article ? item.blocks.find(block => block.type === 'text')?.text : item.body;
   const excerpt = Array.from((firstParagraph || '').replace(/\s+/g, ' ').trim());
   const summary = item.summary || (excerpt.length > 160 ? excerpt.slice(0, 159).join('') + '…' : excerpt.join('')) || item.title;
-  const description = article ? summary : `了解${item.title}的使用说明与规格示例。本站的产品页面和购物车用于学习与演示。`;
-  return searchHead(html, file, indexable ? description : '', shareMetadata(item, file, summary, article));
+  return searchHead(html, file, indexable ? summary : '', shareMetadata(item, file, summary, article));
 }
 
 function redirectPage(file) {
@@ -865,6 +869,7 @@ export function render(data, read, images) {
   ].filter(Boolean).join('\n');
   pages.set('research.html', slot(researchShell, 'research', researchCards));
   pages.set('design.html', pageShell(read('statement.html'), '设计规范', read('tools/admin/design.html').trim(), '<script type="module" src="design-demo.js"></script>\n'));
+  pages.set('usage-guides.html', pageShell(productsShell, '使用指南', read('tools/admin/usage-guides.html').trim(), '', '<a href="products">产品</a> / '));
   const indexable = Object.keys(publicDescriptions);
   for (const collection of collections) {
     for (const item of data[collection]) {
@@ -885,6 +890,7 @@ export function render(data, read, images) {
   }
   pages.set('_redirects', redirects.join('\n') + '\n');
   const search = collections.toReversed().flatMap(collection => data[collection].map(item => `  ${JSON.stringify([pageHref(pageRoute(collection, item)), item.title, collection === 'products' ? '产品' : '指南', [item.keywords, item.summary, item.category, item.region, item.author, ...(item.tags || [])].filter(Boolean).join(' ')])},`));
+  search.unshift(`  ${JSON.stringify(['usage-guides', '使用指南', '指南', 'SIM eSIM 开卡 激活 续费 兼容性 无服务'])},`);
   pages.set('site.js', slot(read('site.js'), 'search', search.join('\n'), true));
   for (const [file, description] of Object.entries(publicDescriptions)) {
     pages.set(file, searchHead(pages.get(file) ?? read(file), file, description));
