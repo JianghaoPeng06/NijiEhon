@@ -56,6 +56,11 @@ button:disabled { opacity: .55; cursor: default }
 #records { display: grid; align-content: start; gap: .2rem; overflow-y: auto; min-height: 0; padding: .15rem }
 .record { display: grid; grid-template-columns: 2.65rem minmax(0, 1fr); gap: .65rem; align-items: center; width: 100%; padding: .45rem; text-align: left; border-radius: .65rem; overflow-wrap: anywhere; font-size: .9rem }
 .record[aria-current] { background: var(--selected); color: var(--action) }
+.site-copy-record { grid-template-columns: minmax(0, 1fr); gap: .2rem; text-decoration: none; color: var(--ink); padding-inline: .75rem }
+@media (hover: hover) and (pointer: fine) {
+  .site-copy-record:hover { background: var(--hover) }
+  .site-copy-record[aria-current]:hover { background: var(--selected) }
+}
 .record-thumb { width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: .45rem; background: var(--surface) }
 .record-thumb img { display: block; width: 100%; height: 100%; object-fit: cover }
 .record-label { display: grid; gap: .2rem }

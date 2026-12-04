@@ -17,6 +17,8 @@ let previewWidth = Number(previewModes[0].dataset.previewWidth);
 let state;
 let tab = 'products';
 let selected;
+let sitePages = [];
+let copyChapter = 0;
 let dirty = false;
 let busy = false;
 let noticeTimer;
@@ -57,8 +59,43 @@ function status(item) {
 }
 
 function drawList() {
-  get('#collection').hidden = !names[tab];
-  if (!names[tab]) return;
+  const copy = tab === 'sitePages';
+  get('#collection').hidden = !names[tab] && !copy;
+  if (!names[tab] && !copy) return;
+  get('#new').hidden = copy;
+  if (copy) {
+    get('#list-title').textContent = '站点文案';
+    const query = filter.value.trim().toLowerCase();
+    const buttons = sitePages.filter(page => `${page.title} ${page.id}`.toLowerCase().includes(query)).map(page => {
+      const link = document.createElement('a');
+      link.href = `/?site-page=${page.id}`;
+      link.className = 'record site-copy-record';
+      if (page.id === selected) link.setAttribute('aria-current', 'page');
+      const title = document.createElement('span');
+      title.className = 'record-title';
+      title.textContent = page.title;
+      const path = document.createElement('small');
+      path.textContent = `/${page.id}`;
+      link.append(title, path);
+      link.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (page.id === selected || !acceptNavigation()) return;
+        selected = page.id;
+        copyChapter = 0;
+        draw();
+      };
+      return link;
+    });
+    records.replaceChildren(...buttons);
+    if (!buttons.length) {
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = '没有匹配的页面。';
+      records.append(empty);
+    }
+    return;
+  }
   const all = state.data[tab];
   get('#list-title').textContent = `${names[tab]} · ${all.length}`;
   get('#new').textContent = tab === 'articles' ? '＋ 写新文章' : '＋ 新建商品';
@@ -667,6 +704,84 @@ function drawCheckoutFees() {
   };
 }
 
+async function drawSiteCopy() {
+  const page = sitePages.find(item => item.id === selected);
+  const preview = `/preview/${page.id}`;
+  const container = document.createElement('div');
+  container.className = 'editor';
+  container.innerHTML = '<p class="placeholder">正在读取文案…</p>';
+  main.replaceChildren(container);
+  main.scrollTop = 0;
+  save.disabled = true;
+  showPreview(page.title, preview);
+  try {
+    const { chapters, contentRevision } = await api(`site-page?page=${page.id}`);
+    if (!container.isConnected) return;
+    container.innerHTML = `
+      <form id="editor">
+        <div class="editor-header">
+          <div><h1></h1><p>编辑标题、正文、链接文字和图注。保存后可在右侧查看。</p></div>
+          <span id="editor-state" class="editor-state" hidden>未保存</span>
+        </div>
+        ${editorCard('', '<label>页面地址<input id="site-copy-url" readonly></label><label>章节<select id="site-copy-chapter"></select></label>')}
+        ${editorCard('', '<div id="site-copy-fields" class="fields"></div>')}
+      </form>`;
+    container.querySelector('h1').textContent = page.title;
+    get('#site-copy-url').value = `/${page.id}`;
+    const choice = get('#site-copy-chapter');
+    chapters.forEach(({ title }, index) => choice.add(new Option(title, String(index))));
+    choice.value = String(Math.min(copyChapter, chapters.length - 1));
+    const updates = {};
+    const form = get('#editor');
+    function showChapter(jump = false) {
+      copyChapter = Number(choice.value);
+      const chapter = chapters[copyChapter];
+      const controls = chapter.fields.map(field => {
+        const label = document.createElement('label');
+        label.textContent = field.label;
+        const control = document.createElement(field.type === 'date' ? 'input' : 'textarea');
+        if (field.type === 'date') control.type = 'date';
+        else control.rows = Math.min(8, Math.max(1, Math.ceil(field.value.length / 32)));
+        control.name = `copy-${field.id}`;
+        control.required = field.required;
+        control.maxLength = 12000;
+        control.value = updates[field.id] ?? field.value;
+        control.oninput = () => {
+          if (control.value === field.value) delete updates[field.id];
+          else updates[field.id] = control.value;
+          dirty = Object.keys(updates).length > 0;
+          get('#editor-state').hidden = !dirty;
+        };
+        label.append(control);
+        return label;
+      });
+      get('#site-copy-fields').replaceChildren(...controls);
+      if (jump && chapter.anchor) previewFrame.contentDocument?.getElementById(chapter.anchor)?.scrollIntoView();
+    }
+    choice.onchange = () => showChapter(true);
+    showChapter();
+    save.disabled = busy;
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (busy || !dirty) return;
+      setBusy(true);
+      try {
+        const { revision } = await post('save', { collection: 'sitePages', values: { id: page.id, contentRevision, updates } });
+        state.revision = revision;
+        draw();
+        flash('文案已保存到本机。生成网站后更新站点文件。');
+      } catch (error) {
+        flash(error.message, true);
+      } finally {
+        setBusy(false);
+      }
+    };
+  } catch (error) {
+    if (!container.isConnected) return;
+    container.querySelector('.placeholder').textContent = error.message;
+  }
+}
+
 function draw() {
   dirty = false;
   get('.workspace').dataset.module = tab;
@@ -675,6 +790,11 @@ function draw() {
     else button.removeAttribute('aria-current');
   });
   drawList();
+  const current = new URL(location.href);
+  if (tab === 'sitePages') current.searchParams.set('site-page', selected);
+  else current.searchParams.delete('site-page');
+  if (current.href !== location.href) history.replaceState(null, '', current);
+  if (tab === 'sitePages') { drawSiteCopy(); return; }
   if (tab === 'accounts' || tab === 'checkoutFees') {
     previewPanel.hidden = true;
     previewFrame.src = 'about:blank';
@@ -928,7 +1048,8 @@ document.querySelectorAll('[data-tab]').forEach(button => {
   button.onclick = () => {
     if (!state || tab === button.dataset.tab || !acceptNavigation()) return;
     tab = button.dataset.tab;
-    selected = state.data[tab]?.[0]?.slug;
+    selected = tab === 'sitePages' ? sitePages[0].id : state.data[tab]?.[0]?.slug;
+    copyChapter = 0;
     filter.value = '';
     draw();
   };
@@ -951,7 +1072,10 @@ window.addEventListener('keydown', event => {
 
 try {
   state = await api('state');
-  selected = state.data.products[0]?.slug;
+  sitePages = state.sitePages;
+  const openPage = new URLSearchParams(location.search).get('site-page');
+  if (sitePages.some(page => page.id === openPage)) { tab = 'sitePages'; selected = openPage; }
+  else selected = state.data.products[0]?.slug;
   draw();
   setBusy(false);
 } catch (error) {

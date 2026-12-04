@@ -10,6 +10,7 @@ import { ordersApi } from '../../orders/api.js';
 import { verifiedOrderUser } from '../../orders/session.js';
 import { buildImageVariants, imageManifest, prepareImage, uploadRoles } from './images.mjs';
 import { contentSlug, contentSlugs, pageRoute, pageSlugs, route } from './public/slug.js';
+import { copyFields, editCopy, pageBody, pageFile, sitePages } from './site-copy.mjs';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(admin, '../..');
@@ -110,6 +111,27 @@ function saveDraft(saved) {
   atomicWrite(draftFile, json(saved));
 }
 
+function sitePage(id) {
+  if (!Object.hasOwn(sitePages, id)) throw new Error('找不到此站点文案页面。');
+  return sitePages[id];
+}
+
+function siteCopy(saved, id) {
+  const page = sitePage(id);
+  const source = pageBody(page, readSite);
+  const base = hash(source);
+  const draft = saved.siteDrafts?.[id];
+  if (draft && draft.base !== base) throw new Error(`「${page.title}」的源文件已更新，请先合并本机草稿。`);
+  return { page, source, base, content: draft?.content ?? source };
+}
+
+function siteFiles(saved) {
+  return new Map(Object.keys(saved.siteDrafts || {}).map(id => {
+    const { page, content } = siteCopy(saved, id);
+    return [page.file, pageFile(page, content, readSite)];
+  }));
+}
+
 function asset(image) {
   if (!imagePath.test(image)) throw new Error('图片地址无效。');
   const staged = path.join(local, 'uploads', path.basename(image));
@@ -154,7 +176,9 @@ async function generate(saved, publishDraft = true) {
     if (publishDraft && image.startsWith('assets/content/')) files.set(image, readFileSync(asset(image)));
   }
   files.set(imageManifest, json(manifest));
-  for (const [file, contents] of render(data, readSite, manifest)) files.set(file, contents);
+  const revisedSources = publishDraft ? siteFiles(saved) : new Map();
+  for (const [file, contents] of revisedSources) files.set(file, contents);
+  for (const [file, contents] of render(data, file => revisedSources.get(file) ?? readSite(file), manifest)) files.set(file, contents);
   if (publishDraft) files.set(publishedPath, json(data));
   const changed = [];
   try {
@@ -167,7 +191,10 @@ async function generate(saved, publishDraft = true) {
       changed.push({ name, file, previous });
     }
     execFileSync(process.execPath, ['scripts/check.cjs'], { cwd: root, stdio: 'pipe', timeout: 30000 });
-    if (publishDraft && existsSync(draftFile)) atomicWrite(draftFile, json({ ...saved, base: hash(files.get(publishedPath)) }));
+    if (publishDraft && existsSync(draftFile)) {
+      const { siteDrafts, ...remaining } = saved;
+      atomicWrite(draftFile, json({ ...remaining, base: hash(files.get(publishedPath)) }));
+    }
     return changed.map(item => item.name);
   } catch (error) {
     for (const { file, previous } of changed.reverse()) {
@@ -239,7 +266,8 @@ function preview(response, url, file) {
     return response.end();
   }
   if (trailingSlash) return previewNotFound(response);
-  const generated = render(data, readSite, imageVariants(data)).get(file);
+  const revisedSources = siteFiles(saved);
+  const generated = render(data, file => revisedSources.get(file) ?? readSite(file), imageVariants(data)).get(file);
   if (generated !== undefined) return send(response, 200, types[path.extname(file)], generated);
   const target = path.join(root, file);
   if (retiredPath.test(file) || !existsSync(target)) return previewNotFound(response);
@@ -285,7 +313,16 @@ async function handle(request, response) {
   if (request.method === 'GET') {
     if (adminFiles.has(endpoint)) return staticFile(response, path.join(admin, 'public', adminFiles.get(endpoint)));
     if (endpoint === '/api/health') return sendJson(response, 200, { service: 'nijiehon-admin', workspace: root });
-    if (endpoint === '/api/state') return sendJson(response, 200, state());
+    if (endpoint === '/api/state') {
+      const pages = Object.entries(sitePages).map(([id, { title }]) => ({ id, title }));
+      return sendJson(response, 200, { ...state(), sitePages: pages });
+    }
+    if (endpoint === '/api/site-page') {
+      const id = url.searchParams.get('page');
+      const { page, content } = siteCopy(state(), id);
+      const { chapters } = copyFields(page, content);
+      return sendJson(response, 200, { chapters, contentRevision: hash(content) });
+    }
     if (endpoint.startsWith('/preview/')) return preview(response, url, endpoint.slice(9) || 'index.html');
   }
   const deletion = deleteEndpoints.get(endpoint);
@@ -339,7 +376,17 @@ async function handle(request, response) {
   }
   if (endpoint === '/api/save') {
     let selected;
-    if (payload.collection === 'poster') {
+    if (payload.collection === 'sitePages') {
+      const { id, contentRevision, updates } = payload.values;
+      const { page, content, source, base } = siteCopy(saved, id);
+      if (contentRevision !== hash(content)) return sendJson(response, 409, { error: '页面文案已更新。请复制未保存的文字，刷新后继续。' });
+      const edited = editCopy(page, content, updates);
+      saved.siteDrafts ??= {};
+      if (edited === source) delete saved.siteDrafts[id];
+      else saved.siteDrafts[id] = { base, content: edited };
+      saveDraft(saved);
+      return sendJson(response, 200, { revision: saved.revision });
+    } else if (payload.collection === 'poster') {
       saved.data.poster = normalizePoster(payload.values);
       verifyImage(saved.data.poster.image);
     } else if (payload.collection === 'checkoutFees') {

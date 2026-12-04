@@ -12,7 +12,7 @@ for (const file of ['site.js', 'favorites.js', 'media.js', 'product.js', 'shop.j
 const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
 const origin = 'https://nijiehon.com';
 const published = JSON.parse(fs.readFileSync(path.join(root, 'tools/admin/published.json'), 'utf8'));
-const indexable = new Set(['index.html', 'products.html', 'research.html', 'terms.html', 'privacy.html', 'statement.html', 'design.html', 'usage-guides.html']);
+const indexable = new Set(['index.html', 'products.html', 'research.html', 'about.html', 'terms.html', 'privacy.html', 'statement.html', 'design.html', 'usage-guides.html']);
 const expectedRedirects = [];
 for (const [items, prefix] of [[published.products, 'product'], [published.articles, 'guide']]) {
   for (const item of items) {
@@ -74,6 +74,7 @@ for (const file of pages) {
   fullPages++;
   for (const marker of ['<summary>关于</summary><div>', '<b>关于</b>']) {
     const menu = html.split(marker)[1]?.split('</div>')[0] || '';
+    assert(menu.includes('<a href="about">关于本站</a>'), `Missing About page link: ${file}`);
     assert(menu.includes('<a href="design">设计规范</a>'), `Missing About design link: ${file}`);
   }
   for (const marker of ['<summary>产品</summary><div>', '<b>产品</b>']) {
