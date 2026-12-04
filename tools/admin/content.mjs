@@ -83,6 +83,7 @@ function articleBlocks(values) {
 export function normalizeRecord(collection, values) {
   const article = collection === 'articles';
   const status = choice(values.status, ['draft', 'published', 'archived'], '状态');
+  const englishTitle = field(values.englishTitle, article ? '英文标题' : '英文商品名称', 100);
   const record = {
     slug: slug(values.slug), title: field(values.title, '标题', 100, true),
     summary: field(values.summary, '简介', 500, !article && status === 'published'),
@@ -103,7 +104,7 @@ export function normalizeRecord(collection, values) {
     if (!Number.isFinite(date?.getTime()) && (values.date || status === 'published')) throw new Error('请输入有效的发布时间。');
     const read = values.read === '' || values.read == null ? null : Number(values.read);
     if (read !== null && (!Number.isInteger(read) || read < 1 || read > 300)) throw new Error('阅读时间须为 1 至 300 分钟，或留空自动估算。');
-    return { ...record, englishTitle: field(values.englishTitle, '英文标题', 100), author: field(values.author, '作者', 80) || 'NIJIEHON', date: date ? date.toISOString() : '', read, pinned: values.pinned === true, tags, blocks, related: [...new Set((values.related || []).map(slug))] };
+    return { ...record, englishTitle, author: field(values.author, '作者', 80) || 'NIJIEHON', date: date ? date.toISOString() : '', read, pinned: values.pinned === true, tags, blocks, related: [...new Set((values.related || []).map(slug))] };
   }
 
   const region = field(values.region, '地区', 32, status === 'published');
@@ -127,7 +128,7 @@ export function normalizeRecord(collection, values) {
   }));
   record.image = cover?.image || '';
   record.imageAlt = cover?.alt || '';
-  return { ...record, ...(gallery.length ? { gallery } : {}), weight, region, category, url, currency, priceMode, unit, dimensions, variants, body: field(values.body, '商品说明', 40000), delivery: field(values.delivery, '交付方式', 150), notice: field(values.notice, '购买须知', 2000), sample: values.sample === true };
+  return { ...record, ...(englishTitle ? { englishTitle } : {}), ...(gallery.length ? { gallery } : {}), weight, region, category, url, currency, priceMode, unit, dimensions, variants, body: field(values.body, '商品说明', 40000), delivery: field(values.delivery, '交付方式', 150), notice: field(values.notice, '购买须知', 2000), sample: values.sample === true };
 }
 
 export function verifyArticleCover(item) {
@@ -187,17 +188,28 @@ const publicDescriptions = {
   'research.html': '阅读 NIJIEHON 的海外通信、账号和数字工具指南，了解海外号码选择、SIM 卡开通及日常使用。',
   'terms.html': '查看 NIJIEHON 服务条款，了解本站账号、下单与付款、交付、取消订单及售后规则。',
   'privacy.html': '了解 NIJIEHON 如何处理账号、收货地址、订单与付款凭证，以及如何提交个人信息权利请求。',
-  'statement.html': '了解 NIJIEHON 指南的适用范围、第三方服务核对方式，以及本站订单、交付和赞赏的说明。'
+  'statement.html': '了解 NIJIEHON 指南的适用范围、第三方服务核对方式，以及本站订单、交付和赞赏的说明。',
+  'design.html': '查看 NIJIEHON 界面设计规范，涵盖品牌、版式、图片、页面组件、交互与无障碍。'
 };
 const utilityPages = ['account.html', 'about.html', 'contact.html', 'search.html', 'donate.html', '404.html'];
+const aboutLinks = [
+  ['terms', '服务条款'],
+  ['privacy', '隐私政策'],
+  ['statement', '声明'],
+  ['design', '设计规范']
+].map(([href, label]) => `<a href="${href}">${label}</a>`).join('\n');
 
 const canonicalUrl = file => `${siteOrigin}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}`;
 const pageHref = file => file === 'index.html' ? './' : file.replace(/\.html$/, '');
 
 function publicMarkup(html) {
   return html.replace(/(<a\b[^>]*\bhref=")([a-z0-9-]+\.html)(?=["?#])/g, (_, prefix, file) => prefix + pageHref(file))
+    .replace(/(<summary>关于<\/summary><div>|<b>关于<\/b>)\n[\s\S]*?(?=<\/div>)/g, '$1\n' + aboutLinks + '\n')
     .replace(/<main(?: id="main-content" tabindex="-1")?>/, '<main id="main-content" tabindex="-1">')
-    .replace(/(<body[^>]*>)(?!\s*<a class="skip-link")(?=[\s\S]*<main id="main-content")/, '$1\n<a class="skip-link" href="#main-content">跳到主要内容</a>');
+    .replace(/(<body[^>]*>)(?!\s*<a class="skip-link")(?=[\s\S]*<main id="main-content")/, '$1\n<a class="skip-link" href="#main-content">跳到主要内容</a>')
+    .replace(/^<input id="login-email"[^>]*>/m, input => `<div class="auth-field"><label for="login-email">电子邮箱</label>${input}</div>`)
+    .replace(/^<input id="(login-password|login-password-confirm|login-code)"[^>]*>/gm, (input, id) =>
+      `<label for="${id}">${{ 'login-password': '密码', 'login-password-confirm': '确认密码', 'login-code': '邮箱验证码' }[id]}</label>${input}`);
 }
 
 function preloadImage(html, image) {
@@ -551,7 +563,7 @@ function grid(items, render, className, fallback = '') {
 
 function filters(items, key, label) {
   const options = ['全部', ...new Set(items.map(item => item[key]).filter(Boolean))];
-  return `<fieldset data-filter="${key}">\n<legend>${label}</legend>\n${options.map((option, index) => `<button type="button" aria-pressed="${index === 0}">${escape(option)}</button>`).join('\n')}\n</fieldset>`;
+  return `<fieldset data-filter="${key}">\n<legend>${label}</legend>\n${options.map((option, index) => `<button type="button" aria-pressed="${index === 0}" data-filter-value="${index ? escape(option) : ''}">${escape(option)}</button>`).join('\n')}\n</fieldset>`;
 }
 
 function pageShell(shell, title, content, scripts = '', parent = '') {
@@ -731,7 +743,7 @@ ${paymentPanel(true)}
 <h3 id="receipt-title">提交付款凭证</h3>
 <p data-order-proof-hint></p>
 <form class="support-form" data-order-proof-form method="post">
-<label class="support-field">交易哈希（TxID）<input name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></label>
+<div class="support-field"><label for="order-txid">交易哈希（TxID）</label><input id="order-txid" name="txid" maxlength="66" minlength="64" pattern="(?:0[xX])?[A-Fa-f0-9]{64}" autocomplete="off" spellcheck="false" required></div>
 <div class="support-actions"><button type="submit" class="shop-primary">提交 TxID</button></div>
 </form>
 <p class="shop-status" role="status" data-proof-status></p>
@@ -834,7 +846,13 @@ export function render(data, read, images) {
   let home = slot(preloadImage(read('index.html'), poster.image), 'poster', banner);
   home = slot(home, 'home-products', grid(recommendedProducts(products), card, 'grid', '<p>暂无上架产品。</p>'));
   pages.set('index.html', slot(home, 'home-articles', grid(researchArticles.slice(0, 6), item => articleCard(item, images), 'article-list home-article-list', '<p>暂无已发布文章。</p>')));
-  pages.set('products.html', slot(productsShell, 'catalog', [filters(products, 'region', '使用地区'), filters(products, 'category', '产品分类'), grid(products, card, 'grid'), `<p id="empty"${products.length ? ' hidden' : ''}>当前组合暂无产品。</p>`].join('\n')));
+  pages.set('products.html', slot(productsShell, 'catalog', [
+    filters(products, 'region', '使用地区'),
+    filters(products, 'category', '产品分类'),
+    `<p id="catalog-status" class="catalog-status" role="status">共 ${products.length} 项产品</p>`,
+    grid(products, card, 'grid'),
+    `<div id="empty" class="catalog-empty"${products.length ? ' hidden' : ''}><p>${products.length ? '找不到符合条件的产品。' : '暂无上架产品。'}</p>${products.length ? '<button type="button">清除筛选</button>' : ''}</div>`
+  ].join('\n')));
   pages.set('cart.html', cartPage(productsShell, products, normalizeCheckoutFees(data.checkoutFees), images));
   pages.set('donate.html', slot(read('donate.html'), 'payment-methods', donationPayment()));
   pages.set('favorite-products.html', favoritesPage(productsShell, 'products', products, images));
@@ -846,6 +864,7 @@ export function render(data, read, images) {
     grid(researchArticles.slice(3), item => articleCard(item, images), 'article-list')
   ].filter(Boolean).join('\n');
   pages.set('research.html', slot(researchShell, 'research', researchCards));
+  pages.set('design.html', pageShell(read('statement.html'), '设计规范', read('tools/admin/design.html').trim(), '<script type="module" src="design-demo.js"></script>\n'));
   const indexable = Object.keys(publicDescriptions);
   for (const collection of collections) {
     for (const item of data[collection]) {

@@ -1,10 +1,12 @@
 /* Supabase owns identity, tokens, refresh and cross-tab session synchronization. */
-(() => {
+(async () => {
+  const { showFieldError, validateFields } = await import('./form-feedback.js');
   const $ = selector => document.querySelector(selector);
   const config = window.NIJI_AUTH_CONFIG || {};
   const form = $('#login');
   const loginDialog = form?.closest('dialog');
   const loginEmail = $('#login-email');
+  const loginEmailField = loginEmail?.closest('.auth-field') || loginEmail;
   const loginPassword = $('#login-password');
   const loginPasswordConfirm = $('#login-password-confirm');
   const loginPasswordField = loginPassword?.closest('.password-field');
@@ -13,6 +15,8 @@
   const resendButton = $('#resend-code');
   const passwordSettings = $('#password-settings');
   const passwordForm = $('#password-settings-form');
+  const accountPassword = $('#account-password');
+  const accountPasswordConfirm = $('#account-password-confirm');
   const passwordStatus = $('#password-status');
   const passwordHelp = $('#password-help');
   const settings = $('#settings-dialog');
@@ -31,6 +35,17 @@
   let loginMode = 'password', recoveryUserId = '';
   let avatarObjectUrl, avatarRevision = 0, avatarSignature = '';
   let authRevision = 0;
+  const newPasswordError = '密码需要至少 8 个字符，且不超过 72 字节。';
+  validateFields(form, {
+    'login-email': '请输入有效的电子邮箱，例如 name@example.com。',
+    'login-password': field => field.minLength ? newPasswordError : '请输入密码。',
+    'login-password-confirm': '请再次输入密码。',
+    'login-code': '请输入邮件里的 6–10 位数字验证码。'
+  });
+  validateFields(passwordForm, {
+    'account-password': newPasswordError,
+    'account-password-confirm': '请再次输入新密码。'
+  });
   const loginParams = new URLSearchParams(location.search);
   const afterLogin = form && loginParams.get('next') === 'checkout'
     ? new URL('cart#checkout-title', document.baseURI)
@@ -46,8 +61,12 @@
     Object.keys(sessionStorage).filter(key => key.startsWith('nijiehon.demo')).forEach(key => sessionStorage.removeItem(key));
   } catch {}
 
-  function status(message) {
-    document.querySelectorAll('[data-auth-status]').forEach(node => { node.textContent = message; });
+  function status(message, tone = '', inline = false) {
+    document.querySelectorAll('[data-auth-status]').forEach(node => {
+      node.dataset.tone = tone;
+      node.toggleAttribute('data-inline', inline);
+      node.textContent = message;
+    });
   }
   function errorMessage(error) {
     if (error?.status === 429 || /rate_limit/.test(error?.code || '')) return '操作过于频繁，请稍后再试。';
@@ -89,7 +108,7 @@
       $('#login-title').textContent = resetting ? '设置新密码' : view.title;
       $('#login-hint').textContent = resetting ? '新密码至少 8 个字符' : checkingCode ? '输入邮件中的验证码' : view.hint;
       loginEmail.readOnly = !!sentEmail;
-      loginEmail.hidden = resetting;
+      loginEmailField.hidden = resetting;
       loginEmail.disabled = disabled || resetting;
       loginPasswordField.hidden = !usePassword;
       loginPassword.disabled = disabled || !usePassword;
@@ -103,7 +122,11 @@
       loginCode.required = checkingCode;
       loginCode.disabled = disabled || !checkingCode;
       $('#email-code-step').hidden = !checkingCode;
-      $('#email-submit').textContent = resetting ? '保存新密码' : checkingCode ? '验证邮箱' : view.submit;
+      const submit = $('#email-submit');
+      const registering = loginMode === 'signup' && !checkingCode && !resetting;
+      submit.textContent = resetting ? '保存新密码' : checkingCode ? '验证邮箱' : view.submit;
+      submit.classList.toggle('dark', !registering);
+      submit.classList.toggle('auth-secondary', registering);
       $('#login-options').hidden = resetting;
       $('#cancel-recovery').hidden = !resetting;
       document.querySelectorAll('[data-login-mode]').forEach(button => { button.hidden = button.dataset.loginMode === loginMode; });
@@ -214,15 +237,26 @@
     } }));
   }
   document.addEventListener('nijiehon:request-order-session', reportOrderSession);
-  async function action(task, report = status) {
+  async function action(task, report = (message, error) => status(message, error ? 'error' : '')) {
     if (!ready || !client || busy) return;
     busy = true; controls(); report('');
-    try { await task(); } catch (error) { report(errorMessage(error)); }
+    try { await task(); } catch (error) { report(errorMessage(error), error); }
     finally { busy = false; controls(); }
   }
-  function passwordIssue(password, confirm) {
-    if ([...password].length < 8 || new TextEncoder().encode(password).length > 72) return '密码需要至少 8 个字符，且不超过 72 字节。';
-    return password === confirm ? '' : '两次输入的密码不一致。';
+  function validateNewPassword(password, confirm, report) {
+    const value = password.value;
+    const sizeError = [...value].length < 8 || new TextEncoder().encode(value).length > 72;
+    const field = sizeError ? password : value !== confirm.value ? confirm : null;
+    if (!field) {
+      showFieldError(password, '');
+      showFieldError(confirm, '');
+      return true;
+    }
+    const message = sizeError ? newPasswordError : '两次输入的密码不一致。';
+    showFieldError(field, message);
+    report(message);
+    field.focus();
+    return false;
   }
   function signedIn(nextUser, message = '登录成功。') {
     clearLogin();
@@ -242,8 +276,6 @@
     const mode = loginMode;
     let result;
     if (mode === 'signup' && !sentEmail) {
-      const issue = passwordIssue(loginPassword.value, loginPasswordConfirm.value);
-      if (issue) { status(issue); return; }
       result = await client.auth.signUp({ email, password: loginPassword.value, options: { data: { password_configured: true } } });
     } else if (mode === 'signup') {
       result = await client.auth.resend({ type: 'signup', email });
@@ -265,6 +297,8 @@
   form?.addEventListener('submit', event => {
     event.preventDefault();
     if (!config.emailEnabled) return;
+    if ((recoveryUserId || (loginMode === 'signup' && !sentEmail)) &&
+        !validateNewPassword(loginPassword, loginPasswordConfirm, message => status(message, 'error', true))) return;
     action(async () => {
       if (loginMode === 'password') {
         const { data, error } = await client.auth.signInWithPassword({ email: loginEmail.value.trim(), password: loginPassword.value });
@@ -278,8 +312,6 @@
       }
       if (recoveryUserId) {
         if (user?.id !== recoveryUserId) return;
-        const issue = passwordIssue(loginPassword.value, loginPasswordConfirm.value);
-        if (issue) { status(issue); return; }
         const { data, error } = await client.auth.updateUser({ password: loginPassword.value, data: { password_configured: true } });
         if (error) throw error;
         signedIn(data.user, '密码已重置，登录成功。');
@@ -294,14 +326,28 @@
         loginCode.value = '';
         render(data.user);
       } else signedIn(data.user);
+    }, (message, error) => {
+      const field = {
+        invalid_credentials: loginPassword, weak_password: loginPassword, same_password: loginPassword,
+        otp_expired: loginCode, email_not_confirmed: loginEmail, user_already_exists: loginEmail
+      }[error?.code];
+      status(message, error ? 'error' : '', !!field);
+      if (field) showFieldError(field, message);
     }).then(() => {
-      if (recoveryUserId && !form.hidden) loginPassword.focus();
+      const invalid = form.querySelector('[aria-invalid="true"]:enabled');
+      if (invalid && !form.hidden) invalid.focus();
+      else if (recoveryUserId && !form.hidden) loginPassword.focus();
       else if (sentEmail && !loginCode.value && !form.hidden) loginCode.focus();
     });
+  });
+  form?.addEventListener('input', () => {
+    if (form.querySelector('[data-auth-status][data-inline]')) status('');
   });
   resendButton?.addEventListener('click', () => action(sendCode).then(() => loginCode.focus()));
   $('#change-email')?.addEventListener('click', () => {
     if (busy) return;
+    showFieldError(loginCode, '');
+    showFieldError(loginEmail, '');
     sentEmail = ''; loginCode.value = ''; controls(); status(''); loginEmail.focus();
   });
   document.querySelectorAll('[data-login-mode]').forEach(button => button.addEventListener('click', () => {
@@ -334,12 +380,17 @@
     event.preventDefault();
     const currentUser = user;
     if (!currentUser) return;
-    const report = message => { passwordStatus.textContent = message; };
+    const report = (message, error, inline = false) => {
+      if (user?.id !== currentUser.id) return;
+      const fieldError = ['weak_password', 'same_password'].includes(error?.code);
+      passwordStatus.dataset.tone = error || inline ? 'error' : '';
+      passwordStatus.toggleAttribute('data-inline', inline || fieldError);
+      passwordStatus.textContent = message;
+      if (fieldError) showFieldError(accountPassword, message);
+    };
+    if (!validateNewPassword(accountPassword, accountPasswordConfirm, message => report(message, null, true))) return;
     action(async () => {
-      const password = $('#account-password').value;
-      const issue = passwordIssue(password, $('#account-password-confirm').value);
-      if (issue) { report(issue); return; }
-      const { data, error } = await client.auth.updateUser({ password, data: { password_configured: true } });
+      const { data, error } = await client.auth.updateUser({ password: accountPassword.value, data: { password_configured: true } });
       if (error) throw error;
       if (user?.id !== currentUser.id) return;
       render(data.user);
@@ -347,7 +398,15 @@
       concealPasswords(passwordForm);
       $('#password-account-email').value = data.user.email || '';
       report('密码已保存，下次可以使用邮箱和密码登录。');
-    }, message => { if (user?.id === currentUser.id) report(message); });
+    }, report).then(() => {
+      if (accountPassword.getAttribute('aria-invalid') === 'true') accountPassword.focus();
+    });
+  });
+  passwordForm?.addEventListener('input', () => {
+    if (passwordStatus.hasAttribute('data-inline')) {
+      passwordStatus.removeAttribute('data-inline');
+      passwordStatus.textContent = '';
+    }
   });
   document.querySelectorAll('[data-sign-out]').forEach(button => button.addEventListener('click', () => {
     const settingsStatus = $('#settings-status');

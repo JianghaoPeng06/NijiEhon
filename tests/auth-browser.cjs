@@ -18,6 +18,8 @@ let signupSends = 0, signupResends = 0, recoverySends = 0, passwordUpdates = 0, 
 let verificationType = 'email';
 let shippingAddress = null;
 let paymentFixture;
+let finishProof;
+let proofRequests = 0;
 const account = { id: '11111111-1111-4111-8111-111111111111', aud: 'authenticated', role: 'authenticated', email: 'test@example.com', email_confirmed_at: new Date().toISOString(), created_at: new Date().toISOString(), updated_at: new Date().toISOString(), app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: {}, identities: [] };
 const token = () => [ { alg: 'HS256', typ: 'JWT' }, { sub: account.id, aud: 'authenticated', role: 'authenticated', exp: Math.floor(Date.now()/1000)+3600, iat: Math.floor(Date.now()/1000) } ].map(value => Buffer.from(JSON.stringify(value)).toString('base64url')).join('.')+'.test-signature';
 const session = () => ({ access_token: token(), refresh_token: 'test-refresh-token', expires_in: 3600, token_type: 'bearer', user: account });
@@ -45,6 +47,8 @@ async function connect(id) {
       } else if (url.pathname.endsWith('/api/orders/mine')) { body = { orders: [] }; }
       else if (url.pathname.endsWith('/api/orders/lookup') && paymentFixture) { body = paymentFixture; }
       else if (url.pathname.endsWith('/api/orders/proof') && paymentFixture) {
+        proofRequests++;
+        await new Promise(resolve => { finishProof = resolve; });
         body = { ...paymentFixture, status: 'pending_review', txid: JSON.parse(request.postData).txid };
       }
       else if (request.method === 'OPTIONS') { body = ''; }
@@ -173,6 +177,14 @@ async function connect(id) {
   assert(await main.run('document.activeElement.id === "login-email" && document.querySelector("#login-dialog").matches(":modal")'));
   assert(await main.run(equalLoginControls), 'desktop form controls share pill dimensions');
   assert(await main.run(alignedLoginOptions), 'desktop login options fill the same width');
+  assert(await main.run(`(() => {
+    const primary = getComputedStyle(document.querySelector('#email-submit'));
+    const secondary = getComputedStyle(document.querySelector('[data-login-mode="signup"]'));
+    const ghost = getComputedStyle(document.querySelector('[data-login-mode="recovery"]'));
+    return primary.backgroundColor === 'rgb(21, 21, 22)' &&
+      secondary.backgroundColor === 'rgb(255, 255, 255)' && secondary.borderTopColor === 'rgb(134, 134, 141)' &&
+      ghost.backgroundColor === 'rgba(0, 0, 0, 0)';
+  })()`), 'guest login, registration and recovery use three visual levels');
   await main.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.until('!document.querySelector("#login-dialog").open && document.activeElement.matches("header .login")');
@@ -409,8 +421,17 @@ async function connect(id) {
   assert(await main.run('!document.querySelector("#login").hidden && document.querySelector("#resend-code").disabled'));
   await main.run('document.querySelector("#login-code").value="999999";document.querySelector("#login").requestSubmit()');
   await main.until('document.querySelector("[data-auth-status]").textContent.includes("验证码无效")');
+  assert(await main.run(`document.querySelector("#login-code").getAttribute("aria-invalid") === "true" &&
+    document.querySelector("#login-code").getAttribute("aria-describedby") === "login-code-error" &&
+    document.querySelector("#login-code-error").textContent.includes("验证码无效")`));
   assert(await main.run('document.querySelector("header .avatar").getAttribute("aria-label").includes("未登录")'));
-  await main.run('document.querySelector("#login-code").value="123456";document.querySelector("#login").requestSubmit()');
+  await main.run(`(() => {
+    const code = document.querySelector("#login-code");
+    code.value = "123456";
+    code.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  })()`);
+  assert(await main.run('!document.querySelector("#login-code").hasAttribute("aria-invalid")'));
+  await main.run('document.querySelector("#login").requestSubmit()');
   await main.until('!document.querySelector("#login-dialog").open && document.querySelector("header .login").textContent === "个人中心"');
   assert(await main.run(homeHasOnlyIntro), 'the homepage stays open after signing in');
   const secondId = (await main.send('Target.createTarget', { url: 'about:blank' })).targetId;
@@ -501,6 +522,7 @@ async function connect(id) {
   await openLogin();
 
   await main.run('document.querySelector(\'[data-login-mode="signup"]\').click();document.querySelector("#login-email").value="test@example.com";document.querySelector("#login-password").value="SignupPass123";document.querySelector("#login-password-confirm").value="MismatchPass123";document.querySelector("#login").requestSubmit()');
+  assert(await main.run('document.querySelector("#email-submit").classList.contains("auth-secondary")'), 'registration submit uses the secondary pill');
   await main.until('document.querySelector("[data-auth-status]").textContent.includes("不一致")');
   assert.equal(signupSends, 0);
   await main.run('document.querySelector("#login-password-confirm").value="SignupPass123";document.querySelector("#login").requestSubmit()');
@@ -622,9 +644,25 @@ async function connect(id) {
   await main.until(`document.querySelector('[data-confirmation-status]').textContent === '付款已超时' &&
     document.querySelector('[data-payment]').hidden && !document.querySelector('[data-order-proof]').hidden &&
     document.querySelector('[data-order-instructions]').textContent.includes('请勿再转账')`);
-  await main.run(`document.querySelector('[data-order-proof-form]').elements.txid.value = '8'.repeat(64);
-    document.querySelector('[data-order-proof-form]').requestSubmit()`);
+  await main.run(`document.querySelector('[data-order-proof-form]').requestSubmit()`);
+  assert(await main.run(`document.activeElement.id === 'order-txid' &&
+    document.querySelector('#order-txid').getAttribute('aria-describedby') === 'order-txid-error'`));
+  await main.run(`(() => {
+    const form = document.querySelector('[data-order-proof-form]');
+    form.elements.txid.value = '8'.repeat(64);
+    form.elements.txid.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    form.querySelector('button').focus();
+    form.requestSubmit();
+    form.requestSubmit();
+  })()`);
+  await main.until(`document.activeElement.matches('[data-order-proof-form] button[aria-busy="true"]') &&
+    document.activeElement.textContent === '正在提交…'`);
+  for (let index = 0; !finishProof && index < 30; index++) await sleep(50);
+  assert.equal(proofRequests, 1, 'a pending proof blocks another submit');
+  finishProof();
   await main.until('document.querySelector("[data-confirmation-status]").textContent === "等待核对到账"');
+  assert(await main.run(`document.querySelector('[data-order-proof-form] button').textContent === '更新 TxID' &&
+    !document.querySelector('[data-order-proof-form] button').hasAttribute('aria-busy')`));
   console.log('PASS: account and responsive navigation, genuine wheel and two-finger gesture input, gallery switching, payment deadline and late proof. Auth and payment API mocked.');
   await main.send('Browser.close');
 })().catch(error => { console.error(error); process.exitCode=1; }).finally(() => { sockets.forEach(socket=>socket.close()); browser.kill(); });

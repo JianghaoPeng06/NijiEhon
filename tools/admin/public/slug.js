@@ -11,14 +11,11 @@ function uniqueSlug(label, readable, prefix, reserved) {
   return result;
 }
 
-export function articleSlug(title, englishTitle, reserved) {
+export function contentSlug(collection, title, englishTitle, reserved) {
   const english = englishTitle.trim();
   const label = english || title.trim();
-  return uniqueSlug(label, Boolean(english) || !/\p{Script=Han}/u.test(label), 'article', reserved);
-}
-
-export function productSlug(title, reserved) {
-  return uniqueSlug(title.trim(), true, 'item', reserved);
+  const prefix = collection === 'articles' ? 'article' : 'item';
+  return uniqueSlug(label, Boolean(english) || !/\p{Script=Han}/u.test(label), prefix, reserved);
 }
 
 export function route(collection, id) {

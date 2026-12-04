@@ -9,7 +9,7 @@ import { collections, compareArticles, detail, imagePath, normalizeCheckoutFees,
 import { ordersApi } from '../../orders/api.js';
 import { verifiedOrderUser } from '../../orders/session.js';
 import { buildImageVariants, imageManifest, prepareImage, uploadRoles } from './images.mjs';
-import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route } from './public/slug.js';
+import { contentSlug, contentSlugs, pageRoute, pageSlugs, route } from './public/slug.js';
 
 const admin = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(admin, '../..');
@@ -354,9 +354,7 @@ async function handle(request, response) {
       const existing = list[index];
       const reserved = contentSlugs(saved.data, collection, existing?.slug);
       const requested = values.pageSlug?.trim() || (existing ? (existing.pageSlug ?? existing.slug) : values.slug?.trim());
-      const address = requested || (collection === 'articles'
-        ? articleSlug(values.title || '', values.englishTitle || '', reserved)
-        : productSlug(values.title || '', reserved));
+      const address = requested || contentSlug(collection, values.title || '', values.englishTitle || '', reserved);
       const history = existing ? pageSlugs(existing) : [];
       if (reserved.has(address) && !history.includes(address)) throw new Error('此网址标识已被使用，请换一个。');
       const item = normalizeRecord(collection, { ...values, slug: existing?.slug ?? address, pageSlug: address, pageAliases: history });

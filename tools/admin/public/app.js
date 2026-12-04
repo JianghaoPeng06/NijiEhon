@@ -1,5 +1,5 @@
 import { editVariants } from './variant-editor.js';
-import { articleSlug, contentSlugs, pageRoute, pageSlugs, productSlug, route, slugPattern } from './slug.js';
+import { contentSlug, contentSlugs, pageRoute, route, slugPattern } from './slug.js';
 
 const get = selector => document.querySelector(selector);
 const main = get('#main');
@@ -105,8 +105,10 @@ function drawList() {
 }
 
 const statusField = '<label>状态<select name="status"><option value="draft">草稿</option><option value="published"></option><option value="archived"></option></select></label>';
+const englishTitleField = label => `<label>${label}<input name="englishTitle" maxlength="100" placeholder="选填" aria-describedby="english-title-hint"><span class="hint" id="english-title-hint">填入英文后，自动生成网址时优先使用。</span></label>`;
 const productInfo = `
   <label>商品名称<input name="title" maxlength="100" required></label>
+  ${englishTitleField('英文商品名称')}
   ${statusField}<p class="hint">草稿仅供浏览，上架可购买，下架后隐藏。</p>
   <label>简介<textarea name="summary" rows="2" maxlength="500"></textarea></label>`;
 const keywords = '<label>搜索关键词<input name="keywords" maxlength="200" placeholder="多个关键词用空格分隔"></label>';
@@ -133,7 +135,7 @@ const articleInfo = `
   <label class="check"><input name="pinned" type="checkbox">置顶</label>`;
 const articleTitle = `
   <label>标题<input name="title" maxlength="100" required></label>
-  <label>英文标题<input name="englishTitle" maxlength="100" placeholder="选填" aria-describedby="english-title-hint"><span class="hint" id="english-title-hint">可用于自动生成文章网址。</span></label>
+  ${englishTitleField('英文标题')}
   <label>导语<textarea name="summary" rows="2" maxlength="500"></textarea></label>`;
 const articleDetails = `
   <label>标签<input name="tags" placeholder="输入标签，用逗号分隔"><span class="hint">标签显示在文章页，也可在网站搜索中查找。</span></label>
@@ -696,8 +698,14 @@ function draw() {
         ${article
           ? editorCard('标题和导语', articleTitle)
           : editorCard('基本信息', productInfo + productMetadata)}
-        ${editorCard('页面网址', `<label>网址标识<input id="page-slug-input" name="pageSlug" maxlength="60" pattern="${slugPattern.source}" autocomplete="off" spellcheck="false" aria-describedby="page-address-hint page-address-preview"></label>
-          <p class="hint" id="page-address-hint">${record ? '可使用小写字母、数字和连字符。保存并生成网站后，旧网址会跳转到新网址。' : '可使用小写字母、数字和连字符。留空时根据标题自动生成。'}</p>
+        ${editorCard('页面网址', `<div class="page-slug-field">
+          <label for="page-slug-input">网址标识</label>
+          <div class="page-slug-row">
+            <input id="page-slug-input" name="pageSlug" maxlength="60" pattern="${slugPattern.source}" autocomplete="off" spellcheck="false" aria-describedby="page-address-hint page-address-preview">
+            <button id="generate-page-slug" class="secondary" type="button">自动生成</button>
+          </div>
+          </div>
+          <p class="hint" id="page-address-hint">可使用小写字母、数字和连字符。${record ? '留空沿用现有网址。修改并生成网站后，旧网址会跳转到新网址。' : '留空将在保存时自动生成。'}</p>
           <output id="page-address-preview" class="hint" for="page-slug-input" hidden></output>`)}
         ${article
           ? editorCard('基本信息', articleInfo)
@@ -711,6 +719,8 @@ function draw() {
   showPreview(title, preview, !poster);
   save.disabled = busy;
   const form = get('#editor');
+  const reserved = poster ? null : contentSlugs(state.data, tab, record?.slug);
+  const savedPageSlug = record?.pageSlug ?? record?.slug ?? '';
   let blocks;
   let productPhotos;
   let variantEditor;
@@ -736,7 +746,14 @@ function draw() {
   }
   redrawImage?.();
   if (!poster) {
-    if (record) form.elements.pageSlug.value = record.pageSlug ?? record.slug;
+    form.elements.pageSlug.value = savedPageSlug;
+    get('#generate-page-slug').onclick = () => {
+      const field = form.elements.pageSlug;
+      const candidate = suggestedPageSlug();
+      if (busy || !candidate || field.value === candidate) return;
+      field.value = candidate;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
     for (const option of form.elements.status.options) option.textContent = labels[tab][option.value];
     if (article) {
       blocks = editBlocks(get('#article-blocks'), record?.blocks, markDirty);
@@ -774,16 +791,18 @@ function draw() {
     refreshPageAddress();
   }
 
+  function suggestedPageSlug() {
+    return contentSlug(tab, form.elements.title.value, form.elements.englishTitle.value, reserved);
+  }
+
   function refreshPageAddress() {
     const field = form.elements.pageSlug;
-    const reserved = contentSlugs(state.data, tab, record?.slug);
-    const automatic = record ? (record.pageSlug ?? record.slug) : article
-      ? articleSlug(form.elements.title.value, form.elements.englishTitle.value, reserved)
-      : productSlug(form.elements.title.value, reserved);
-    const address = field.value || automatic;
-    field.placeholder = automatic || '随标题自动生成';
-    const own = record && pageSlugs(record).includes(address);
-    field.setCustomValidity(reserved.has(address) && !own ? '此网址标识已被使用，请换一个。' : '');
+    const candidate = suggestedPageSlug();
+    const fallback = savedPageSlug || candidate;
+    const address = field.value || fallback;
+    field.placeholder = fallback || '随标题自动生成';
+    get('#generate-page-slug').disabled = !candidate;
+    field.setCustomValidity(reserved.has(address) ? '此网址标识已被使用，请换一个。' : '');
     const output = get('#page-address-preview');
     output.hidden = !slugPattern.test(address);
     output.value = output.hidden ? '' : '/' + route(tab, address).slice(0, -5);

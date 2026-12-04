@@ -265,22 +265,67 @@ document.querySelectorAll("[data-open-contact]").forEach(link => {
 window.addEventListener("pageshow", () => {
   if (new URLSearchParams(location.search).has("contact")) openContact();
 });
-const filters = {};
+const filterGroups = [...document.querySelectorAll("fieldset[data-filter]")];
 const empty = document.querySelector("#empty");
-document.querySelectorAll("fieldset[data-filter]").forEach(group => {
-  group.addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
-    group.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-    const value = button.textContent.trim();
-    filters[group.dataset.filter] = value;
-    const cards = [...document.querySelectorAll(".tile")];
-    cards.forEach(card => {
-      card.hidden = Object.entries(filters).some(([key, selection]) => selection !== "全部" && card.dataset[key] !== selection);
+if (filterGroups.length && empty) {
+  const cards = [...document.querySelectorAll("main .tile")];
+  const resultStatus = document.querySelector("#catalog-status");
+  const groups = filterGroups.map(group => ({
+    key: group.dataset.filter,
+    buttons: [...group.querySelectorAll("button")]
+  }));
+  const filterValue = button => button.dataset.filterValue || "";
+
+  function renderCatalog() {
+    const params = new URLSearchParams(location.search);
+    const selected = groups.map(({ key, buttons }) => {
+      const button = buttons.find(item => filterValue(item) === params.get(key)) || buttons[0];
+      buttons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+      return [key, filterValue(button)];
     });
-    empty.hidden = cards.some(card => !card.hidden);
+    let count = 0;
+    cards.forEach(card => {
+      card.hidden = selected.some(([key, value]) => value && card.dataset[key] !== value);
+      if (!card.hidden) count++;
+    });
+    empty.hidden = count > 0;
+    if (resultStatus) resultStatus.textContent = `共 ${count} 项产品`;
+  }
+  function replaceCatalogUrl(url) {
+    history.replaceState({ ...history.state, catalogProduct: null }, "", url);
+    renderCatalog();
+  }
+  for (const { key, buttons } of groups) {
+    buttons.forEach(button => button.addEventListener("click", () => {
+      const url = new URL(location.href);
+      const value = filterValue(button);
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+      replaceCatalogUrl(url);
+    }));
+  }
+  empty.querySelector("button")?.addEventListener("click", () => {
+    const url = new URL(location.href);
+    groups.forEach(({ key }) => url.searchParams.delete(key));
+    replaceCatalogUrl(url);
+    groups[0].buttons[0].focus();
   });
-});
+  for (const card of cards) {
+    const link = card.querySelector(".tile-link");
+    link?.addEventListener("click", event => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      history.replaceState({ ...history.state, catalogProduct: link.href }, "");
+    });
+  }
+  window.addEventListener("popstate", renderCatalog);
+  window.addEventListener("pageshow", event => {
+    renderCatalog();
+    if (!event.persisted && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return;
+    const card = cards.find(item => !item.hidden && item.querySelector(".tile-link")?.href === history.state?.catalogProduct);
+    card?.querySelector(".tile-link").focus({ preventScroll: true });
+  });
+  renderCatalog();
+}
 
 // Animate only the first time each below-the-fold element approaches the viewport.
 if ("IntersectionObserver" in window) {
@@ -337,7 +382,8 @@ const searchItems = [
   ["favorite-articles", "收藏夹", "研究", "我的收藏 收藏文章"],
   ["terms", "服务条款", "关于", "购买 开通 售后"],
   ["privacy", "隐私政策", "关于", "邮箱 会话存储 搜索"],
-  ["statement", "声明", "关于", "地区 价格 官方"]
+  ["statement", "声明", "关于", "地区 价格 官方"],
+  ["design", "设计规范", "关于", "UI 界面 品牌 字体 配色 图片 缩放 交互 无障碍"]
 ];
 const searchDialog = document.createElement("dialog");
 searchDialog.id = "site-search";
@@ -346,8 +392,11 @@ searchDialog.setAttribute("aria-label", "站内搜索");
 searchDialog.innerHTML = `
   <div class="search-bar">
     <div class="search-field">
-      <span class="search-symbol" aria-hidden="true"></span>
-      <input id="site-search-query" type="search" placeholder="搜索站内内容…" aria-label="搜索站内内容" autocomplete="off" autofocus>
+      <label for="site-search-query">搜索站内内容</label>
+      <div class="search-input-wrap">
+        <span class="search-symbol" aria-hidden="true"></span>
+        <input id="site-search-query" type="search" placeholder="搜索商品或指南" autocomplete="off" autofocus>
+      </div>
     </div>
     <button class="search-close icon-button" type="button" aria-label="关闭搜索" title="关闭搜索">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>

@@ -1,5 +1,6 @@
 import { canKeepCartOption, matchesCartOption, money, quantityWithinLimits, stockLabels, updateCart } from './shop.js';
 import { recordCommerceEvent } from './commerce.js';
+import { validateFields } from './form-feedback.js';
 
 const form = document.querySelector('[data-purchase]');
 const quantity = form.elements.quantity;
@@ -14,6 +15,7 @@ const groups = [...form.querySelectorAll('[data-dimension]')];
 const delivery = form.querySelector('[data-delivery]');
 const singleChannel = delivery.querySelector('[data-single-channel]');
 const unitPrice = form.querySelector('[data-unit-price]');
+validateFields(form, { 'purchase-quantity': '数量应为 1 到 99 的整数。' });
 if (!form.matches('[data-draft-preview], [data-view-only]')) recordCommerceEvent('product_view');
 
 function setNote(selector, text) {
@@ -73,6 +75,7 @@ function renderSelection(changedGroup = groups.length) {
   else if (form.hasAttribute('data-view-only')) restriction = '草稿商品可查看规格与价格。';
   else if (form.hasAttribute('data-sample')) restriction = '此商品为展示样例。';
   status.textContent = restriction;
+  delete status.dataset.tone;
   if (!option) status.textContent += '暂无可选规格。';
   else if (pending) status.textContent += '可先加入购物车，恢复可售后再结算。';
   else if (option.cents === null) status.textContent += '价格待公布。';
@@ -88,7 +91,7 @@ quantity.addEventListener('input', () => renderSelection());
 for (const step of [decrease, increase]) {
   step.addEventListener('click', () => {
     quantity.value = quantityWithinLimits(quantityWithinLimits(quantity.value) + Number(step.dataset.quantityStep));
-    renderSelection();
+    quantity.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
 form.addEventListener('submit', event => {
@@ -114,9 +117,11 @@ form.addEventListener('submit', event => {
       }
     });
     status.textContent = limitReached ? '此规格在购物车中最多可放 99 件。' : `已将 ${count} 件「${variant}」加入购物车。`;
+    status.dataset.tone = limitReached ? 'error' : 'success';
     if (!limitReached) recordCommerceEvent('add_to_cart');
   } catch {
     status.textContent = '购物车暂时无法保存，请检查浏览器的站点存储设置。';
+    status.dataset.tone = 'error';
   }
 });
 window.addEventListener('pageshow', () => renderSelection());

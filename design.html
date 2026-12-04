@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计规范 · NIJIEHON</title>
+<!-- BEGIN ADMIN: seo -->
+<meta name="description" content="查看 NIJIEHON 界面设计规范，涵盖品牌、版式、图片、页面组件、交互与无障碍。">
+<link rel="canonical" href="https://nijiehon.com/design">
+<!-- END ADMIN: seo -->
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/google-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/brand.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="auth-config.js"></script>
+<script defer src="assets/vendor/supabase-2.119.2.js"></script>
+<script defer src="auth.js"></script>
+<script defer src="site.js">
+</script>
+<script type="module" src="design-demo.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到主要内容</a>
+<header>
+<a class="brand" href="./"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></a>
+<nav id="site-navigation" aria-label="主导航">
+<button class="nav-back" type="button" aria-label="返回主导航" hidden></button>
+<div class="nav-group"><details id="research-menu"><summary>研究</summary><div>
+<a href="research">探索研究</a>
+<a href="favorite-articles">收藏夹</a>
+</div></details></div>
+<div class="nav-group"><details id="products-menu"><summary>产品</summary><div>
+<a href="products">浏览产品</a>
+<a href="cart">购物车</a>
+<a href="favorite-products">商品收藏</a>
+</div></details></div>
+<div class="nav-group"><details><summary>关于</summary><div>
+<a href="terms">服务条款</a>
+<a href="privacy">隐私政策</a>
+<a href="statement">声明</a>
+<a href="design">设计规范</a>
+</div></details></div>
+<div class="nav-group"><details id="contact-menu"><summary>联系</summary><div>
+<a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="https://t.me/NijiEhon" target="_blank" rel="noopener noreferrer" aria-label="Telegram（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9.78 18.65.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19l-9.48 5.99-4.1-1.28c-.88-.25-.89-.86.2-1.3L19.81 4.6c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.06-1.99 1.93c-.23.23-.42.42-.83.36Z"/></svg><span>Telegram</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="mailto:pengjasper@icloud.com" aria-label="邮箱（打开邮件应用）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a href="donate">赞赏支持</a>
+</div></details></div>
+<a class="nav-login" href="./#login">登录</a>
+</nav>
+<button class="nav-link search" type="button" aria-label="搜索" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false"><span class="search-symbol" aria-hidden="true"></span></button>
+<a class="login" href="./#login">登录</a>
+<a class="avatar" href="account" aria-label="个人中心（未登录）"><img data-user-avatar src="assets/default-avatar.png" width="32" height="32" alt=""></a>
+<button class="nav-toggle" type="button" aria-label="打开导航" aria-controls="site-navigation" aria-expanded="false"><span aria-hidden="true"></span></button>
+</header>
+<main id="main-content" tabindex="-1">
+<article class="design-guide">
+<div class="design-heading">
+<h1>设计规范</h1>
+<p class="design-intro">这套规范适用于 NIJIEHON 的首页、产品、研究、购物车、账户和内容后台。每次改版按对应章节标注设计和检验状态。</p>
+<p class="design-version">规范版本 1.3 · <time datetime="2026-12-04">2026 年 12 月 4 日</time></p>
+</div>
+
+<nav class="design-toc" aria-label="设计规范目录">
+<ul>
+<li><a href="#identity">01 基础视觉样式</a></li>
+<li><a href="#controls">02 核心组件库</a></li>
+<li><a href="#interaction">03 交互与动效</a></li>
+<li><a href="#content">04 内容与文案</a></li>
+<li><a href="#images">05 多媒体与资产</a></li>
+<li><a href="#accessibility">06 无障碍与交接</a></li>
+</ul>
+</nav>
+
+<section aria-labelledby="identity">
+<h2 id="identity" tabindex="-1">01 基础视觉样式</h2>
+<div class="design-brand-guide">
+<h3 id="brand-identity" tabindex="-1">Logo 与品牌名称</h3>
+<nav class="design-brand-index" aria-label="Logo 规范目录">
+<a href="#brand-wordmark">字标</a>
+<a href="#brand-symbol">图形标志</a>
+<a href="#brand-colors">颜色与背景</a>
+<a href="#brand-gallery">应用画廊</a>
+<a href="#brand-partners">联名排列</a>
+</nav>
+
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-hero">
+<span class="brand design-brand-lockup"><span class="brand-mark" aria-hidden="true">𒀭</span><span class="brand-wordmark">NIJIEHON</span></span>
+</div>
+<figcaption><strong>标准横向组合</strong><span>图形在左，字标在右，沿视觉中线对齐。前台与后台顶栏共用这套组合。</span></figcaption>
+</figure>
+
+<h4 id="brand-wordmark" tabindex="-1">字标 <span lang="en">Wordmark</span></h4>
+<p>字标沿用 Google Sans。I 与 J 保留各自的字形，O 保留原有圆弧。网页顶栏的字标使用 17–22px 与 <code>.025em</code> 字距，放大时按原比例整体缩放。</p>
+<div class="design-brand-grid">
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-guides">
+  <div class="design-wordmark-clearance"><span class="design-wordmark">NIJIEHON</span></div>
+</div>
+<figcaption><strong>字标留白</strong><span>从可见字形外缘测量，四周至少留半个大写 O 的可见高度。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-letter-detail" aria-hidden="true"><span>I</span><span>J</span><span>O</span></div>
+<figcaption><strong>字母细节</strong><span>I 的直笔、J 的下弯笔画和 O 的曲线使用原有字形。</span></figcaption>
+</figure>
+</div>
+
+<h5>字标误用示例</h5>
+<div class="design-brand-grid design-brand-grid--examples">
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-wordmark design-wordmark--stretched">NIJIEHON</span></div>
+<figcaption><strong>横向拉伸</strong><span>保持原始宽高比例。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-wordmark design-wordmark--cropped">NIJIEHON</span></div>
+<figcaption><strong>截断字母</strong><span>让整个字标及外缘留白可见。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-wordmark design-wordmark--spaced">NIJIEHON</span></div>
+<figcaption><strong>增大字距</strong><span>保持字母间原有节奏。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-wordmark design-wordmark--serif">NIJIEHON</span></div>
+<figcaption><strong>替换字体</strong><span>字标沿用规定的字形。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-wordmark design-wordmark--outline">NIJIEHON</span></div>
+<figcaption><strong>改成空心描边</strong><span>使用实心、统一的字色。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-wordmark design-wordmark--shadow">NIJIEHON</span></div>
+<figcaption><strong>添加立体阴影</strong><span>字标保持平整清晰。</span></figcaption>
+</figure>
+</div>
+
+<h4 id="brand-symbol" tabindex="-1">图形标志</h4>
+<p>图形由中心向外展开，粗细不同的笔画共同构成辨识轮廓。使用浏览器图标、头像等方形位置时，保留原方向、所有端点和粗细关系，建议可见宽度至少 16px。</p>
+<div class="design-brand-grid">
+<figure class="design-brand-figure">
+<div class="design-brand-plate"><img class="design-brand-source-image" src="assets/nijiehon-logo-black-transparent.png" width="4096" height="4096" alt="NIJIEHON 黑色独立图形标志" loading="lazy" decoding="async"></div>
+<figcaption><strong>原始图形</strong><span>纯黑图形，4096 × 4096px 透明底。<a href="assets/nijiehon-logo-black-transparent.png" download>下载原始 PNG</a></span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-guides">
+<div class="design-clear-space-frame" aria-hidden="true"><div class="design-mark-bounds"><span class="design-symbol"></span></div></div>
+</div>
+<figcaption><strong>四周各留 X / 4</strong><span>X 为图形的可见宽度。使用完整组合时，安全区从图形和字标的最外缘起算。</span></figcaption>
+</figure>
+</div>
+
+<h5>图形使用对照</h5>
+<div class="design-brand-grid design-brand-grid--examples">
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-symbol design-symbol--multicolor"></span></div>
+<figcaption><strong>多色填充</strong><span>以单色呈现完整图形。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-symbol design-symbol--rotated"></span></div>
+<figcaption><strong>旋转图形</strong><span>使用原有角度与方向。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect" aria-hidden="true"><span class="design-symbol-decoration"><span class="design-symbol"></span></span></div>
+<figcaption><strong>加装饰轮廓</strong><span>保留独立的外缘与留白。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--incorrect design-brand-busy" aria-hidden="true"><img src="assets/brand-gallery/waterfront.jpg" width="5712" height="4284" alt="" loading="lazy" decoding="async"><span class="design-symbol"></span></div>
+<figcaption><strong>复杂背景上的图形</strong><span>将标志移到干净区域，或加纯色底板。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example design-brand-example--correct" aria-hidden="true"><span class="design-symbol design-symbol--small"></span></div>
+<figcaption><strong>浅底与充分留白</strong><span>让黑色轮廓清楚呈现。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-plate--dark design-brand-example design-brand-example--correct" aria-hidden="true"><span class="design-symbol"></span></div>
+<figcaption><strong>深底反白</strong><span>整体使用白色，保持单色轮廓。</span></figcaption>
+</figure>
+</div>
+
+<h4 id="brand-colors" tabindex="-1">颜色与背景</h4>
+<p>Logo 使用深色、反白两种单色呈现。主题蓝 <code>#155BA8</code> 用作背景，标志整体反白。相邻图形与字标取同一颜色，后台与前台沿用各自现有的顶栏高度。</p>
+<div class="design-brand-grid design-brand-grid--examples">
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-example" aria-hidden="true"><span class="design-brand-art"><span class="design-symbol"></span><span class="design-wordmark">NIJIEHON</span></span></div>
+<figcaption><strong>浅底 · 近黑标志</strong><span>标志 <code>#151516</code>，背景 <code>#F5F5F7</code>。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-plate--dark design-brand-example" aria-hidden="true"><span class="design-brand-art"><span class="design-symbol"></span><span class="design-wordmark">NIJIEHON</span></span></div>
+<figcaption><strong>深底 · 反白标志</strong><span>标志 <code>#FFFFFF</code>，背景 <code>#151516</code>。</span></figcaption>
+</figure>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-plate--blue design-brand-example" aria-hidden="true"><span class="design-brand-art"><span class="design-symbol"></span><span class="design-wordmark">NIJIEHON</span></span></div>
+<figcaption><strong>主题蓝底 · 反白标志</strong><span>白色标志与主题蓝背景的对比度为 6.79∶1。</span></figcaption>
+</figure>
+</div>
+
+<h4 id="brand-gallery" tabindex="-1">应用画廊</h4>
+<p>照片上的标志放在色调连续、细节较少的位置。按每种裁切检查可见轮廓。照片变化较大时，用实色底板维持标志和背景的对比。</p>
+<figure class="design-brand-figure">
+<div class="design-brand-photo design-brand-photo--waterfront">
+<img src="assets/brand-gallery/waterfront.jpg" width="5712" height="4284" alt="暮色中的城市天际线与水面" loading="lazy" decoding="async">
+<div class="design-brand-photo-overlay"><span class="design-brand-art" aria-label="NIJIEHON"><span class="design-symbol" aria-hidden="true"></span><span class="design-wordmark">NIJIEHON</span></span></div>
+</div>
+<figcaption><strong>摄影封面</strong><span>将反白组合放在照片上方的连续暮色里，留出边距让天际线完整呈现。</span></figcaption>
+</figure>
+<figure class="design-brand-figure design-brand-paper-example">
+<div class="design-brand-photo design-brand-photo--paper">
+<img src="assets/brand-gallery/paper-card.png" width="1536" height="1024" alt="蓝灰石面上的米白纸卡与自然投影" loading="lazy" decoding="async">
+<div class="design-brand-photo-overlay"><span class="design-brand-art" aria-label="NIJIEHON"><span class="design-symbol" aria-hidden="true"></span><span class="design-wordmark">NIJIEHON</span></span></div>
+</div>
+<figcaption><strong>纸面品牌应用</strong><span>近黑组合居中置于浅纸面。实拍素材来自网页图片库，纸面背景由 ImageGen 生成。</span></figcaption>
+</figure>
+
+<h4 id="brand-partners" tabindex="-1">联名排列</h4>
+<figure class="design-brand-figure">
+<div class="design-brand-plate design-brand-partner">
+<span class="design-wordmark">NIJIEHON</span><span class="design-brand-divider" aria-hidden="true"></span><span>合作方字标</span>
+</div>
+<figcaption><strong>并排示意</strong><span>以两边字标的可见高度对齐，中间保留清晰间隔。合作方位置用示意文字表示。</span></figcaption>
+</figure>
+
+<h4>品牌名称</h4>
+<p>英文品牌名统一写作 <strong>NIJIEHON</strong>，八个字母连续全大写。标题、导航、正文、署名与图片替代文本沿用同一拼写。中文混排示例为「关于 NIJIEHON」。域名按实际地址书写为 <code>nijiehon.com</code>。</p>
+<p class="design-reference">字标、图形、使用对照、应用画廊与联名示例的呈现方式，参考 <a href="https://openai.com/brand/">OpenAI 品牌设计规范</a>。</p>
+</div>
+
+<p>采用 Apple 的自适应排版、留白和材质层级，适合本站的中英混排、商品规格与结算信息。配色结合 Apple 的浅灰表面和 OpenAI 的中性色层次。长篇研究文章借鉴 Anthropic 按主题分组和小标题引导阅读的方式。下列数值是本站 Web 规范，变量的现有映射见第六章。</p>
+
+<h3>颜色</h3>
+<p>蓝色为交互主色，用于链接、当前选择和购买动作。近黑是辅助强调色，用于正文和常规主动作。浅灰分隔不同信息层次。下表在 sRGB 下计算，HSL 四舍五入至一位小数，数值均按表中 HEX 的实色计算。</p>
+<ul class="design-swatches" aria-label="主色与灰阶预览">
+<li style="--sample-bg:var(--accent);--sample-ink:white"><strong>交互主色</strong><code>#155BA8</code></li>
+<li style="--sample-bg:var(--ink);--sample-ink:white"><strong>正文与常规主动作</strong><code>#151516</code></li>
+<li style="--sample-bg:var(--field)"><strong>浅灰表面</strong><code>#F5F5F7</code></li>
+<li style="--sample-bg:var(--canvas)"><strong>白色画布</strong><code>#FFFFFF</code></li>
+</ul>
+<details class="design-spec">
+<summary>主色、辅色与灰阶详细数值</summary>
+<div class="design-table design-table--color" role="region" aria-label="主色、辅色与灰阶，可横向滚动" tabindex="0">
+<table>
+<caption>主色、辅色与灰阶</caption>
+<thead><tr><th scope="col">用途</th><th scope="col">HEX</th><th scope="col">RGB</th><th scope="col">HSL</th><th scope="col">对白／浅灰</th></tr></thead>
+<tbody>
+<tr><th scope="row">交互主色 · 链接</th><td><span class="design-swatch" style="--swatch:#155BA8" aria-hidden="true"></span><code>#155BA8</code></td><td>21, 91, 168</td><td>211.4°, 77.8%, 37.1%</td><td>6.79∶1 / 6.23∶1</td></tr>
+<tr><th scope="row">辅助强调 · 主文字</th><td><span class="design-swatch" style="--swatch:#151516" aria-hidden="true"></span><code>#151516</code></td><td>21, 21, 22</td><td>240°, 2.3%, 8.4%</td><td>18.25∶1 / 16.76∶1</td></tr>
+<tr><th scope="row">键盘焦点</th><td><span class="design-swatch" style="--swatch:#1466C3" aria-hidden="true"></span><code>#1466C3</code></td><td>20, 102, 195</td><td>211.9°, 81.4%, 42.2%</td><td>5.65∶1 / 5.19∶1</td></tr>
+<tr><th scope="row">蓝色悬停</th><td><span class="design-swatch" style="--swatch:#175EAC" aria-hidden="true"></span><code>#175EAC</code></td><td>23, 94, 172</td><td>211.4°, 76.4%, 38.2%</td><td>6.50∶1 / 5.97∶1</td></tr>
+<tr><th scope="row">蓝色按下</th><td><span class="design-swatch" style="--swatch:#104A88" aria-hidden="true"></span><code>#104A88</code></td><td>16, 74, 136</td><td>211°, 78.9%, 29.8%</td><td>8.91∶1 / 8.18∶1</td></tr>
+<tr><th scope="row">辅助文字</th><td><span class="design-swatch" style="--swatch:#55555C" aria-hidden="true"></span><code>#55555C</code></td><td>85, 85, 92</td><td>240°, 4%, 34.7%</td><td>7.39∶1 / 6.79∶1</td></tr>
+<tr><th scope="row">功能边框</th><td><span class="design-swatch" style="--swatch:#86868D" aria-hidden="true"></span><code>#86868D</code></td><td>134, 134, 141</td><td>240°, 3%, 53.9%</td><td>3.62∶1 / 3.32∶1</td></tr>
+<tr><th scope="row">装饰分隔线</th><td><span class="design-swatch" style="--swatch:#DEDEE3" aria-hidden="true"></span><code>#DEDEE3</code></td><td>222, 222, 227</td><td>240°, 8.2%, 88%</td><td>1.34∶1 / 1.23∶1</td></tr>
+<tr><th scope="row">中性按下背景</th><td><span class="design-swatch" style="--swatch:#E3E3E8" aria-hidden="true"></span><code>#E3E3E8</code></td><td>227, 227, 232</td><td>240°, 9.8%, 90%</td><td>1.28∶1 / 1.17∶1</td></tr>
+<tr><th scope="row">中性悬停背景</th><td><span class="design-swatch" style="--swatch:#F0F0F3" aria-hidden="true"></span><code>#F0F0F3</code></td><td>240, 240, 243</td><td>240°, 11.1%, 94.7%</td><td>1.14∶1 / 1.04∶1</td></tr>
+<tr><th scope="row">浅灰表面</th><td><span class="design-swatch" style="--swatch:#F5F5F7" aria-hidden="true"></span><code>#F5F5F7</code></td><td>245, 245, 247</td><td>240°, 11.1%, 96.5%</td><td>1.09∶1 / 1.00∶1</td></tr>
+<tr><th scope="row">白色画布</th><td><span class="design-swatch" style="--swatch:#FFFFFF" aria-hidden="true"></span><code>#FFFFFF</code></td><td>255, 255, 255</td><td>0°, 0%, 100%</td><td>1.00∶1 / 1.09∶1</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<ul class="design-signals" aria-label="语义色预览">
+<li style="--sample-bg:var(--success-surface);--sample-ink:var(--success-ink)"><strong>成功</strong><span>已加入购物车</span></li>
+<li style="--sample-bg:var(--warning-surface);--sample-ink:var(--warning-ink)"><strong>警告</strong><span>付款已超时</span></li>
+<li style="--sample-bg:var(--error-surface);--sample-ink:var(--error-ink)"><strong>错误</strong><span>请检查邮箱格式</span></li>
+<li style="--sample-bg:var(--info-surface);--sample-ink:var(--accent)"><strong>提示</strong><span>等待核对到账</span></li>
+</ul>
+<details class="design-spec">
+<summary>语义色详细数值与配对对比度</summary>
+<div class="design-table design-table--color" role="region" aria-label="语义色，可横向滚动" tabindex="0">
+<table>
+<caption>语义色与前景／背景配对</caption>
+<thead><tr><th scope="col">状态</th><th scope="col">HEX</th><th scope="col">RGB</th><th scope="col">HSL</th><th scope="col">配对对比度</th></tr></thead>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">成功</th><td><span class="design-swatch" style="--swatch:#14643C" aria-hidden="true"></span><code>#14643C</code> 文字</td><td>20, 100, 60</td><td>150°, 66.7%, 23.5%</td><td rowspan="2">6.53∶1</td></tr>
+<tr><td><span class="design-swatch" style="--swatch:#EAF7EF" aria-hidden="true"></span><code>#EAF7EF</code> 背景</td><td>234, 247, 239</td><td>143.1°, 44.8%, 94.3%</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">警告</th><td><span class="design-swatch" style="--swatch:#795100" aria-hidden="true"></span><code>#795100</code> 文字</td><td>121, 81, 0</td><td>40.2°, 100%, 23.7%</td><td rowspan="2">6.41∶1</td></tr>
+<tr><td><span class="design-swatch" style="--swatch:#FFF4D6" aria-hidden="true"></span><code>#FFF4D6</code> 背景</td><td>255, 244, 214</td><td>43.9°, 100%, 92%</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">错误</th><td><span class="design-swatch" style="--swatch:#A12622" aria-hidden="true"></span><code>#A12622</code> 文字</td><td>161, 38, 34</td><td>1.9°, 65.1%, 38.2%</td><td rowspan="2">6.52∶1</td></tr>
+<tr><td><span class="design-swatch" style="--swatch:#FDECEA" aria-hidden="true"></span><code>#FDECEA</code> 背景</td><td>253, 236, 234</td><td>6.3°, 82.6%, 95.5%</td></tr>
+</tbody>
+<tbody>
+<tr><th scope="rowgroup" rowspan="2">提示</th><td><span class="design-swatch" style="--swatch:#155BA8" aria-hidden="true"></span><code>#155BA8</code> 文字</td><td>21, 91, 168</td><td>211.4°, 77.8%, 37.1%</td><td rowspan="2">6.06∶1</td></tr>
+<tr><td><span class="design-swatch" style="--swatch:#EAF3FF" aria-hidden="true"></span><code>#EAF3FF</code> 背景</td><td>234, 243, 255</td><td>214.3°, 100%, 95.9%</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<p>普通文字与背景至少 4.5∶1。大文字至少 3∶1，指 24 CSS px 以上的常规文字，或约 18.67 CSS px 以上的粗体。辨认控件所需的边界、状态图形和焦点环，对相邻颜色至少 3∶1。浅灰分隔线用于装饰，灰色功能边框用于辨识控件。成功、警告、错误和提示同时提供文字或可辨认图形。叠在照片或透明层上的文字按合成后的背景重新测量。</p>
+<p>正文链接默认显示蓝色，精细指针悬停时才出现下划线，键盘聚焦时显示焦点环。指向站外网站的链接在末尾显示小箭头，站内链接和页内锚点沿用普通链接样式。</p>
+
+<h3>字体与排版</h3>
+<p>英文与拉丁数字使用 Google Sans，中文使用 Noto Sans SC。依次回退到系统界面字体和通用无衬线字体。文章、小屏界面和表单继承同一字体族。字号使用 rem 与 clamp()，下表以默认根字号 16px 标注。</p>
+<div class="design-type-samples" aria-label="排版实样">
+<div><span class="design-sample-meta">H1 · 32–56px</span><p class="design-type-title">英国 giffgaff 电话卡</p></div>
+<div><span class="design-sample-meta">H2 · 24–36px</span><p class="design-type-section">相关使用指南</p></div>
+<div><span class="design-sample-meta">H3 · 20–24px</span><p class="design-type-subsection">选择激活方式</p></div>
+<div class="design-type-small">
+<div><span class="design-sample-meta">H4 · 18–20px</span><p>激活前准备</p></div>
+<div><span class="design-sample-meta">H5 · 16–18px</span><p>设备兼容</p></div>
+<div><span class="design-sample-meta">H6 · 14–16px</span><p>适用机型</p></div>
+</div>
+<div><span class="design-sample-meta">正文 · 16–17px</span><p>先检查设备是否兼容，再选择适合你的套餐与交付方式。</p></div>
+<div><span class="design-sample-meta">辅助说明 · 14px</span><p class="design-type-caption">价格以美元（USD）结算。</p></div>
+</div>
+<div class="design-table" role="region" aria-label="排版字号表，可横向滚动" tabindex="0">
+<table>
+<caption>文字角色与排版值</caption>
+<thead><tr><th scope="col">角色</th><th scope="col">字号</th><th scope="col">行高</th><th scope="col">字重</th><th scope="col">字距</th></tr></thead>
+<tbody>
+<tr><th scope="row">H1 页面标题</th><td>32–56px</td><td>1.17</td><td>720</td><td>英文 −.035em</td></tr>
+<tr><th scope="row">H1 首页首屏</th><td>32–68px</td><td>1.12</td><td>720</td><td>英文 −.045em</td></tr>
+<tr><th scope="row">H2 章节</th><td>24–36px</td><td>1.25</td><td>680</td><td>英文 −.024em</td></tr>
+<tr><th scope="row">H3 小节</th><td>20–24px</td><td>1.35</td><td>650</td><td>英文 −.015em</td></tr>
+<tr><th scope="row">H4 分组</th><td>18–20px</td><td>1.4</td><td>650</td><td>0</td></tr>
+<tr><th scope="row">H5 子分组</th><td>16–18px</td><td>1.45</td><td>650</td><td>0</td></tr>
+<tr><th scope="row">H6 深层标题</th><td>14–16px</td><td>1.5</td><td>650</td><td>0</td></tr>
+<tr><th scope="row">界面正文</th><td>16–17px</td><td>1.65</td><td>400</td><td>0</td></tr>
+<tr><th scope="row">长文正文</th><td>17–19px</td><td>1.8</td><td>400</td><td>0</td></tr>
+<tr><th scope="row">卡片标题</th><td>15–18px</td><td>1.4</td><td>600–650</td><td>0</td></tr>
+<tr><th scope="row">辅助说明</th><td>14px</td><td>1.5</td><td>400–500</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>每页有一个主 H1，标题按内容层级依序嵌套。中文段落字距保持自然，负字距只用于纯拉丁标题。中英文相邻时可按语义留半角空格，品牌名、网址、订单号和 TxID 保持原样。价格、数量、倒计时和表格数字使用 <code>font-variant-numeric: tabular-nums</code>，同类金额按行尾对齐。连续英文或标识符用可断行的容器，显示换行时保留复制原值。</p>
+
+<h3 id="layout" tabindex="-1">间距与栅格</h3>
+<p>以 4px 为基础单位，优先使用 4、8、12、16、24、32、48、64px。整体外框最大 86rem（1376px，含边距），长文阅读栏最大 42rem（672px）。页边距采用 <code>clamp(1rem, 3.5vw, 3.5rem)</code>，顶栏、主内容和页脚内侧共享对齐线。左右边距分别取页面边距与设备安全区的较大值。</p>
+<ul class="design-grid-samples" aria-label="移动、平板、桌面栅格示意">
+<li><div class="design-grid-bars" style="--sample-columns:4" aria-hidden="true"></div><strong>手机 · 4 列</strong><span>12px 水槽</span></li>
+<li><div class="design-grid-bars" style="--sample-columns:8" aria-hidden="true"></div><strong>平板 · 8 列</strong><span>20px 水槽</span></li>
+<li><div class="design-grid-bars" style="--sample-columns:12" aria-hidden="true"></div><strong>桌面 · 12 列</strong><span>24px 水槽</span></li>
+</ul>
+<div class="design-table" role="region" aria-label="响应式栅格，可横向滚动" tabindex="0">
+<table>
+<caption>按可用宽度切换的布局栅格</caption>
+<thead><tr><th scope="col">屏幕</th><th scope="col">断点</th><th scope="col">列数</th><th scope="col">水槽</th><th scope="col">内容排列</th></tr></thead>
+<tbody>
+<tr><th scope="row">手机</th><td>&lt; 48rem</td><td>4</td><td>12px</td><td>主内容按顺序堆叠，卡片按可读宽度换列。</td></tr>
+<tr><th scope="row">平板</th><td>48rem–&lt; 60rem</td><td>8</td><td>20px</td><td>商品和结算可并列。顶栏到 56rem 才切换为桌面导航。</td></tr>
+<tr><th scope="row">桌面</th><td>≥ 60rem</td><td>12</td><td>24px</td><td>文章目录可与阅读栏并排。正文保留独立阅读宽度。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>层级与质感</h3>
+<ul>
+<li><strong>内容层。</strong> 页面和正文用实色背景。媒体框使用 12–20px 圆角，一般卡片和面板使用 18–26px。可点击的胶囊按钮使用全圆角。边框为 1px，按装饰与控件的用途取色。</li>
+<li><strong>浮动导航层。</strong> 固定顶栏或浮动控件可使用约 88% 不透明度的浅色表面和 10–16px 背景模糊。模糊按需使用，文字和图标保持实色。需要更高对比度、不支持模糊或系统要求减少透明度时，使用同色的不透明表面。</li>
+<li><strong>浮层和全屏层。</strong> 菜单和面板用单层阴影 <code>0 12px 36px rgb(20 20 40 / .07)</code>。模态可用 32% 深色遮罩和 6px 模糊，大图使用 62% 深色遮罩和 5px 模糊。模态优先使用原生对话框顶层，避免浮层之间互相覆盖。</li>
+</ul>
+<figure class="design-radius-example">
+<div class="design-radius-outer" aria-hidden="true"><div>12px</div></div>
+<figcaption><strong>嵌套圆角</strong><span>内外边缘需要平行时，内圆角取外圆角减去内边距，最小为 0。例图外圆角 24px、内边距 12px，内圆角为 12px。<a href="https://jasperpeng.uk/tools/design-spec/design-spec#radius">参考 JasperPeng 圆角示例</a>。</span></figcaption>
+</figure>
+<p class="design-reference">参考 <a href="https://developer.apple.com/design/human-interface-guidelines/color">Apple 颜色</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/typography">Apple 排版</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/layout">Apple 布局</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple 材质</a>、<a href="https://www.apple.com/">Apple 官网</a>、<a href="https://openai.com/brand/">OpenAI 品牌</a>、<a href="https://www.anthropic.com/">Anthropic 官网</a>、<a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum">WCAG 文字对比度</a>与<a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast">非文本对比度</a>。</p>
+</section>
+
+<section aria-labelledby="controls">
+<h2 id="controls" tabindex="-1">02 核心组件库</h2>
+<p>每组操作突出一个主动作。可用的控件提供默认、悬停、聚焦、按下和持久选中状态。悬停限支持精细指针的设备。键盘聚焦使用 2px 实色轮廓，默认外偏移 3px。禁用使用原生状态并在附近解释前置条件。报错保留输入、关联具体控件和错误说明。危险操作用名称明确后果。</p>
+
+<h3 id="button-pills" tabindex="-1">胶囊按钮</h3>
+<ul class="design-pill-samples" aria-label="胶囊按钮层级实样">
+<li><span class="pill dark" aria-hidden="true">登录</span><strong>一级 · 实心</strong><span>登录用近黑底白字，购买用主蓝底白字。</span></li>
+<li><span class="pill auth-secondary" aria-hidden="true">注册</span><strong>二级 · 描边</strong><span>注册用白底、1px 功能边框和近黑文字。</span></li>
+<li><span class="pill design-pill-ghost" aria-hidden="true">找回密码</span><strong>三级 · 轻量</strong><span>透明底，用于找回密码、验证码登录等辅助入口。</span></li>
+</ul>
+<div class="design-table" role="region" aria-label="胶囊按钮尺寸，可横向滚动" tabindex="0">
+<table>
+<caption>胶囊按钮尺寸与对齐</caption>
+<thead><tr><th scope="col">场景</th><th scope="col">可见尺寸</th><th scope="col">触控区域</th><th scope="col">布局</th></tr></thead>
+<tbody>
+<tr><th scope="row">常规按钮</th><td>最小高度 44px</td><td>至少 44 × 44px</td><td>左右内边距 18px，文字居中。</td></tr>
+<tr><th scope="row">表单主动作</th><td>高 46–50px</td><td>与可见按钮同尺寸</td><td>可与同组输入框等宽等高，如登录与注册表单的提交按钮。</td></tr>
+<tr><th scope="row">紧凑顶栏</th><td>登录入口高 36px，宽至少 84px</td><td>保留至少 44px 高的热区</td><td>和相邻图标按钮垂直居中。</td></tr>
+<tr><th scope="row">仅图标动作</th><td>20–24px 图标，外框可为圆形</td><td>至少 44 × 44px</td><td>图标居中，提供可读的操作名称。</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>形状与分组。</strong> 胶囊圆角使用 <code>--control-radius</code>，同排按钮等高，宜留 8px 间距。图标与文字间距 8px。窄屏空间不足时按任务顺序换行或叠放，保留完整文案和可见焦点。</li>
+<li><strong>层级与状态。</strong> 同一组最多一个实心主动作。悬停和按下调整表面色，聚焦显示独立蓝色轮廓。加载保留原位，显示进度图形与「正在提交…」等文案，并阻止重复提交。禁用时在附近说明原因或启用条件。</li>
+<li><strong>标签与操作。</strong> 「置顶」等静态胶囊用文本标记。「全部」等筛选胶囊用可切换按钮，选中状态同步到 <code>aria-pressed</code>。跨页跳转使用链接，提交或切换操作使用按钮。</li>
+</ul>
+<p class="design-reference">参考 <a href="https://jasperpeng.uk/tools/design-spec/design-spec#components">JasperPeng 组件规范</a>的尺寸分档、对齐与演示方式。</p>
+
+<h3>基础交互组件</h3>
+<div class="design-playground" data-design-demo>
+<div class="design-playground-controls">
+<h4>表单状态预览</h4>
+<p>切换状态，查看输入框、购买按钮和反馈文案怎样变化。</p>
+<fieldset>
+<legend>选择状态</legend>
+<label><input type="radio" name="design-state" value="default" checked><span>默认</span></label>
+<label><input type="radio" name="design-state" value="hover"><span>悬停</span></label>
+<label><input type="radio" name="design-state" value="focus"><span>聚焦</span></label>
+<label><input type="radio" name="design-state" value="active"><span>按下</span></label>
+<label><input type="radio" name="design-state" value="disabled"><span>禁用</span></label>
+<label><input type="radio" name="design-state" value="loading"><span>加载中</span></label>
+<label><input type="radio" name="design-state" value="error"><span>报错</span></label>
+</fieldset>
+</div>
+<form class="design-demo-form">
+<label for="design-demo-email">交付邮箱</label>
+<input id="design-demo-email" type="email" placeholder="name@example.com" autocomplete="off" required>
+<small class="field-error" id="design-demo-error" hidden>请输入有效的交付邮箱。</small>
+<button type="submit" class="shop-primary">提交示例</button>
+<p class="design-demo-status" role="status"></p>
+</form>
+</div>
+<div class="design-table design-table--components" role="region" aria-label="基础组件状态，可横向滚动" tabindex="0">
+<table>
+<caption>基础组件、变体与状态</caption>
+<thead><tr><th scope="col">组件</th><th scope="col">默认、悬停与按下</th><th scope="col">聚焦、选中、禁用与错误</th></tr></thead>
+<tbody>
+<tr><th scope="row">主按钮</th><td>常规主动作近黑实底，购买动作蓝色实底，均用白字。悬停轻调背景，按下用更深的表面反馈。</td><td>外侧焦点环与按钮保留间隔。禁用保留文案。提交失败恢复按钮，错误在操作旁显示。</td></tr>
+<tr><th scope="row">次按钮与幽灵按钮</th><td>次按钮用浅色表面或边框，幽灵按钮用透明底。悬停用浅灰，按下用更深灰。持久选中添加可辨认标记。</td><td>焦点沿触控区域外侧显示。禁用取消交互反馈。结果失败显示邻近提示。</td></tr>
+<tr><th scope="row">加载按钮</th><td>保留按钮尺寸和原位，显示「正在提交…」或同义短句。加载指示与文字同显。</td><td>保留当前焦点并阻止重复提交。完成后播报结果。失败恢复原动作与输入。</td></tr>
+<tr><th scope="row">输入框</th><td>标签始终可见，说明字段单位。悬停增强边框，按下进入编辑。</td><td>聚焦显示轮廓。错误使用红色边框、说明与 <code>aria-invalid</code>，通过 <code>aria-describedby</code> 关联。可复制的只读字段保留选取和复制。</td></tr>
+<tr><th scope="row">选择器</th><td>短列表优先原生选择器。商品规格用带标签的选项组。悬停与按下给出表面反馈。</td><td>选择后显示图形或文字标记。不可售规格可保留并说明原因。出错保留已选项，提供重选或重试。</td></tr>
+<tr><th scope="row">单选框／复选框</th><td>单选用圆点，复选用勾选标记，部分选择用短线。标签与图形共用触控范围。</td><td>Tab 进入选项组，方向键切换单选，空格切换复选。组错误绑定说明。禁用项保留必要的解释。</td></tr>
+<tr><th scope="row">开关</th><td>表示即时生效的二元设置。滑块位置和可见文字共同表明开关状态。</td><td>用键盘切换并播报状态。等待保存时防止重复操作，失败时回到原状态并说明。暂不可用时说明条件。</td></tr>
+<tr><th scope="row">滑块</th><td>用于范围调节，显示最小值、最大值或刻度与当前值。按下进入拖动。</td><td>优先原生 <code>input type="range"</code>，支持方向键调整。要求精确值时同时提供数字输入。禁用与越界说明放在控件旁。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>导航与反馈组件</h3>
+<div class="design-table design-table--components" role="region" aria-label="导航和反馈组件状态，可横向滚动" tabindex="0">
+<table>
+<caption>导航、浮层与结果反馈</caption>
+<thead><tr><th scope="col">组件</th><th scope="col">默认与交互状态</th><th scope="col">边界、无障碍与错误处理</th></tr></thead>
+<tbody>
+<tr><th scope="row">顶部导航栏</th><td>桌面显示分类和常用操作，窄屏用菜单按钮展开。悬停、聚焦和按下有可见反馈，当前页有标识。</td><td>当前链接用 <code>aria-current="page"</code>，菜单按钮同步 <code>aria-expanded</code>。收起后焦点回到入口，支持 Esc。</td></tr>
+<tr><th scope="row">侧边栏</th><td>持续显示当前分区和展开范围。窄屏收为可展开的目录或抽屉。</td><td>链接按内容顺序排列，可用 Tab 访问。当前章节用 <code>aria-current="location"</code>，移动端跳转后保留目标标题可见。</td></tr>
+<tr><th scope="row">面包屑</th><td>祖先为链接，悬停和聚焦呈现可见样式，末项显示当前页。窄屏可收起中间层级，保留返回入口。</td><td>放在命名明确的导航区。当前页标为 <code>aria-current="page"</code>，分隔符从读屏顺序隐藏。</td></tr>
+<tr><th scope="row">分页</th><td>显示当前页、上一页和下一页，首尾不可用项明确禁用。翻页后保留筛选排序。</td><td>用带网址的链接支持返回恢复状态。局部加载时标记忙碌，失败保留原列表并给出重试。</td></tr>
+<tr><th scope="row">标签页</th><td>显示持久选中标识，悬停和按下效果与选中可区分。面板切换后保留对应内容。</td><td>本地面板用 <code>tablist</code> 与方向键。普通跨页导航使用链接。异步面板先聚焦、确认后加载，失败信息留在面板。</td></tr>
+<tr><th scope="row">弹窗</th><td>用标题说明任务，操作区有明确关闭或取消。搜索宽度上限 640px，登录为 480px。</td><td>打开后把焦点移入，背景不可交互。Esc 或关闭按钮退出并归还焦点。错误在弹窗内给出，长内容可独立滚动。</td></tr>
+<tr><th scope="row">抽屉</th><td>适合移动导航与多项筛选，沿入口方向打开或收起。内容和底部动作置于安全区内。</td><td>模态抽屉采用弹窗焦点规则。非模态抽屉通过展开按钮控制。支持关闭按钮，并保留需要恢复的输入。</td></tr>
+<tr><th scope="row">轻提示</th><td>短暂反馈「已加入购物车」等低风险结果，出现时保持当前焦点。</td><td>使用 <code>role="status"</code> 或现有的礼貌播报区域。重要失败和可恢复操作留在原界面，等待处理。</td></tr>
+<tr><th scope="row">骨架屏</th><td>按最终内容尺寸预留空间，加载完成原位替换。减少动态效果时使用静态样式。</td><td>骨架对读屏隐藏。内容区域标记忙碌，失败后显示重试入口。</td></tr>
+<tr><th scope="row">空状态</th><td>说明当前情况，提供一个相关动作。区分初次使用、筛选无结果和加载失败。</td><td>保留已有筛选与输入，动作支持键盘访问。筛选无结果时可清除筛选，网络失败时可重试。</td></tr>
+</tbody>
+</table>
+</div>
+<p class="design-reference">参考 <a href="https://developer.apple.com/design/human-interface-guidelines/buttons">Apple 按钮</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple 无障碍</a>及 <a href="https://developers.openai.com/plugins/concepts/ui-guidelines">OpenAI 界面指南</a>。</p>
+</section>
+
+<section aria-labelledby="interaction">
+<h2 id="interaction" tabindex="-1">03 交互与动效规则</h2>
+<h3>交互行为与焦点</h3>
+<ul>
+<li><strong>表单校验。</strong> 输入时更新字数或格式帮助，用户离开编辑过的字段后校验。提交时检查整表并聚焦错误摘要或首个无效字段。修正字段后及时清除错误。服务端失败时保留已填资料，说明原因和重试方式。</li>
+<li><strong>筛选与排序。</strong> 将筛选、排序和页码作为独立状态。筛选变化时回到第一页，排序保持筛选，返回列表时恢复条件、结果位置和触发项。跨页列表有对应网址时承载可分享条件。局部更新保留焦点，礼貌播报结果数量。</li>
+<li><strong>长文本。</strong> 卡片标题可限制为两行，摘要可限制为三行，详情提供全文。重要标签、金额、订单状态和操作名称优先换行。可展开的说明使用「展开详情／收起详情」并同步 <code>aria-expanded</code>。完整内容也能用键盘和触屏进入。</li>
+<li><strong>键盘导航。</strong> Tab 与 Shift + Tab 沿阅读顺序移动，Enter 激活链接，Enter 或空格激活按钮，方向键用于选项组和标签页。站内搜索支持 Ctrl/Cmd + K，打开后聚焦搜索框，方向键浏览结果，Enter 打开当前结果，Esc 关闭。关闭浮层后回到入口，入口已移除时移至附近的逻辑位置。</li>
+<li><strong>状态变化。</strong> 规格切换后同步更新库存、总价与交付方式。加购后保持当前页并反馈成功，购物车入口仍可访问。提交与补交凭证时明确显示处理中、成功或失败，防止连续触发。</li>
+</ul>
+
+<h3 id="flows" tabindex="-1">主要页面与流程</h3>
+<ul>
+<li><strong>首页。</strong> 先呈现主标题和主要入口，再显示海报、产品及研究内容。<a href="./">查看首页</a>。</li>
+<li><strong>产品。</strong> 列表按地区和类别组织。详情按产品说明、规格、数量、交付和加购组织。相关激活、兼容或使用指南放在决策位置。<a href="products">查看产品</a>。</li>
+<li><strong>研究。</strong> 置顶优先，其余按发布时间倒序。长文用小标题与目录组织。关联产品入口留在读者需要的上下文。<a href="research">查看研究</a>。</li>
+<li><strong>结算。</strong> 宽屏允许订单摘要停驻，手机按步骤叠放。确认前显示商品、税费、运费和总额。订单详情持续显示付款截止时间与超时后的凭证入口。<a href="cart">查看购物车</a>。</li>
+<li><strong>登录与账户。</strong> 访客可浏览商品和编辑购物车，进入结算时提示登录。登录成功后，顶栏显示「个人中心」，并回到原来的结算或订单入口。登录弹窗中，「登录」使用深色一级胶囊按钮，「注册」及其提交动作使用白底描边的二级胶囊。「验证码登录」和「找回密码」使用轻量按钮。</li>
+<li><strong>内容后台。</strong> 相同字段保持相同顺序、布局和反馈。商品与文章的页面地址字段均允许手动填写，右侧使用同款「自动生成」按钮。生成时优先读取英文名称或标题，保存前可修改。</li>
+</ul>
+
+<h3>动效</h3>
+<div class="design-table" role="region" aria-label="动效时长和缓动曲线，可横向滚动" tabindex="0">
+<table>
+<caption>动效时长、缓动与使用范围</caption>
+<thead><tr><th scope="col">场景</th><th scope="col">时长</th><th scope="col">曲线和做法</th></tr></thead>
+<tbody>
+<tr><th scope="row">按钮、悬停、颜色</th><td>120–180ms，默认 150ms</td><td><code>ease-out</code>。短暂变色或轻微压下，焦点环即时显示。</td></tr>
+<tr><th scope="row">浮层、菜单、抽屉</th><td>180–260ms，默认 220ms</td><td><code>cubic-bezier(.25,.1,.3,1)</code>。顶栏使用 <code>cubic-bezier(.215,.61,.355,1)</code>，进退同轴，退出可略短。</td></tr>
+<tr><th scope="row">相册与内容出现</th><td>相册约 320ms，内容 400–640ms</td><td>移动距离小、方向符合操作来源。长动效只用于非关键内容首次出现，交互即时可用。</td></tr>
+</tbody>
+</table>
+</div>
+<p>优先过渡颜色和透明度，必要时使用 <code>transform</code>。由手势产生的缩放和拖动跟随手指或鼠标。<code>prefers-reduced-motion: reduce</code> 下关闭平移、弹跳、骨架闪动和程序触发的平滑滚动，面板与内容即时切换，结果文字和焦点依然可见。</p>
+<p class="design-reference">参考 <a href="https://developer.apple.com/design/human-interface-guidelines/motion">Apple 动效</a>和 <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple 无障碍</a>。</p>
+</section>
+
+<section aria-labelledby="content">
+<h2 id="content" tabindex="-1">04 内容与文案规范</h2>
+<h3>语气与格式</h3>
+<p>用简洁、具体的中文说明当前情况和接下来的操作。标题先说主题，任务标题可用动词。按钮写明结果，例如「查看激活指南」「加入购物车」「提交订单」「补交 TxID」。同一任务在不同页面使用同一个名称。品牌名、型号与网络名称按原文保留。链接文字写清目的，例如「查看订单」或「阅读 Apple 排版指南」。</p>
+<div class="design-table" role="region" aria-label="日期、时间、货币与数量格式" tabindex="0">
+<table>
+<caption>日期、时间、货币与数量</caption>
+<thead><tr><th scope="col">字段</th><th scope="col">显示示例</th><th scope="col">规则</th></tr></thead>
+<tbody>
+<tr><th scope="row">日期</th><td>2026 年 12 月 4 日</td><td>中文按年、月、日显示。文章列表可只显示日期。</td></tr>
+<tr><th scope="row">时间</th><td>2026 年 12 月 4 日 18:30（北京时间）</td><td>付款截止与确认时间使用 24 小时制，标明北京时间。存储用带时区的时间戳，显示统一转为 Asia/Shanghai。</td></tr>
+<tr><th scope="row">金额</th><td>USD 40.00</td><td>商品单价、优惠、税费、运费和应付总额以美元计算。统一两位小数与千位分隔。货币代码与金额之间保留不换行空格。</td></tr>
+<tr><th scope="row">支付网络</th><td>USDT · 所选网络</td><td>支付方式与所选网络单独列出，结算总额使用 USD。付款页显示该订单的实际收款金额和单位。</td></tr>
+<tr><th scope="row">数量</th><td>数量 2／购物车 × 2</td><td>数量使用阿拉伯数字，商品输入为 1–99 的整数，并受实际库存限制。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>错误、占位与空状态</h3>
+<ul>
+<li><strong>错误文案。</strong> 先说遇到的问题，再说可确认的原因或下一步建议。例如「暂时无法获取订单。请检查网络后重试。」字段错误说明格式，例如「请输入有效的交付邮箱，例如 name@example.com。」</li>
+<li><strong>付款超时。</strong> 结算及订单详情显示「请在 24 小时内完成付款并提交 TxID。待付款订单到期后关闭。若已经转账，可从订单详情补交 TxID。」关闭后显示「订单已关闭。若已付款，请补交 TxID。」</li>
+<li><strong>占位提示。</strong> 说明可填内容或给出示例，例如「搜索商品或指南」。独立标签保持可见，必填、单位和格式放在标签或说明里。</li>
+<li><strong>空状态。</strong> 说明状态并提供动作，例如「购物车还没有商品」配「查看产品」，「找不到符合条件的指南」配「清除筛选」。</li>
+<li><strong>本地化和溢出。</strong> 控件按至少 30% 文案增长测试，窄屏允许换行。使用逻辑方向 CSS 属性。订单号、TxID 和长网址允许在显示时断行，复制完整原值。</li>
+</ul>
+<p class="design-reference">参考 <a href="https://developer.apple.com/design/human-interface-guidelines/writing">Apple 文案</a>和<a href="terms">本站服务条款</a>。</p>
+</section>
+
+<section aria-labelledby="images">
+<h2 id="images" tabindex="-1">05 多媒体与资产规范</h2>
+<h3>图标</h3>
+<p>线性图标使用 24 × 24 的 SVG 视窗，常规尺寸 20 或 24px，紧凑说明可用 16px。24px 网格以 1.5–2px 描边、圆端点和圆拐角为基准，同组统一笔画与视觉重量。SVG 保留 <code>viewBox</code>，单色图标使用 <code>currentColor</code>。14px 辅助文字可搭配 16px 图标，16px 操作文案可搭配 20px 图标，独立图标可用 24px。图标按钮拥有可读名称，装饰图标从辅助技术隐藏。品牌标志和产品图片按各自品牌资产交付。</p>
+
+<h3>图片与视频</h3>
+<div class="design-media-samples" aria-label="同一图片的缩略图与原图">
+<figure>
+<div class="design-media-frame design-media-card"><img src="assets/responsive/55588afca4ccc3e1dd4806ae-card-320.webp" width="320" height="320" alt="Apple 账号设置指南封面的方形缩略图" loading="lazy" decoding="async"></div>
+<figcaption><strong>列表卡片</strong><span>1∶1 · 裁切填充 · WebP 缩略图</span></figcaption>
+</figure>
+<figure>
+<div class="design-media-frame design-media-full"><img src="assets/content/b70fe08c186309aa56af9b50dcd307b0459b9211cbce107eddaf6ae14c93f520.png" width="733" height="604" alt="Apple 账号设置指南封面的完整原图" loading="lazy" decoding="async"></div>
+<figcaption><strong>手机商品相册</strong><span>4∶3 · 完整显示 · 上传原图</span></figcaption>
+</figure>
+</div>
+<div class="design-table design-table--components" role="region" aria-label="图片和视频适配规则，可横向滚动" tabindex="0">
+<table>
+<caption>媒体比例、适配与加载策略</caption>
+<thead><tr><th scope="col">场景</th><th scope="col">容器与画面</th><th scope="col">来源与加载</th></tr></thead>
+<tbody>
+<tr><th scope="row">首页海报</th><td>16∶9，填充裁切。由后台调整垂直取景，让主体在手机与宽屏下保持可见。</td><td>直接使用上传原图。成为首屏主要图像时优先请求并预留尺寸。</td></tr>
+<tr><th scope="row">商品／文章卡片、购物车缩略图</th><td>原则上 1∶1，填充裁切。对不同宽度检查主体与关键信息。</td><td>后台自动生成 160、320、480、720px 的 WebP 缩略图。按 <code>srcset</code> 与 <code>sizes</code> 让浏览器选择，屏外图片延迟加载。</td></tr>
+<tr><th scope="row">商品详情相册</th><td>宽屏 1∶1，窄屏 4∶3。等比完整显示商品与文字。</td><td>使用上传原图。首图优先，其余按需加载。打开查看器后读取所看原图。</td></tr>
+<tr><th scope="row">文章首图与插图</th><td>使用原始比例，图文、截图和图表完整显示。必要时加图注和文字说明。</td><td>使用上传原图。首屏主图按需要优先加载，其他图片按位置惰性加载。</td></tr>
+<tr><th scope="row">大图查看</th><td>居中并适应可见视口，默认完整显示，放大后可以拖动查阅。</td><td>使用原图。单图保留关闭入口，多图增加前后切换。桌面用鼠标滚轮，手机用双指捏合。每张图初次显示时适应窗口。</td></tr>
+<tr><th scope="row">视频（新增时）</th><td>标准画面 16∶9，竖版原素材可用 9∶16。提供播放控件、字幕与需要的文字说明。</td><td>分发优先 MP4（H.264），可按需提供 WebM。预留海报比例，默认 <code>preload="metadata"</code>，有声音的视频由用户主动播放。</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>压缩只用于缩略图。</strong> 首页海报、商品详情、文章正文和查看器统一保留上传原图。后台接受 JPEG、PNG 和 WebP，单张上限 10 MB。卡片使用约 1×–2×显示宽度选择衍生图，优先检查可辨细节、字边与发糊情况。照片卡片的体积目标为 320px 版约 20–40 KB、720px 版约 60–100 KB，复杂图片按质量调整。以获得更小体积为目的时，调整供裁切的卡片资产。</p>
+<p>资产交付写明文件名、比例、像素尺寸、焦点位置、替代文本和原图用途。尺寸可知时写入 <code>width</code> 和 <code>height</code> 以稳定布局。弱网复测同一设备与条件，分别记录首页主图、商品首图和卡片的请求时刻、已传输体积与 LCP。<a href="product-2">查看商品相册</a>、<a href="guide-1">查看文章图片</a>。</p>
+<p class="design-reference">参考 <a href="https://developer.apple.com/design/human-interface-guidelines/icons">Apple 图标</a>和 <a href="https://developer.apple.com/design/human-interface-guidelines/images">Apple 图像</a>。</p>
+</section>
+
+<section aria-labelledby="accessibility">
+<h2 id="accessibility" tabindex="-1">06 无障碍、响应式与研发交接</h2>
+<h3>无障碍验收</h3>
+<ul>
+<li><strong>结构与键盘。</strong> 使用 header、nav、main、footer 等地标，页面开头提供「跳到主要内容」。优先原生控件。用纯键盘走完导航、搜索、规格选择、加购和结算。检查焦点顺序、可见轮廓、浮层归位以及固定顶栏下的目标位置。</li>
+<li><strong>名称与状态。</strong> 标签、按钮和图标均有可读名称。验证商品规格、搜索结果数、加载、错误和成功等状态可读。礼貌播报常规状态，紧急错误在操作附近持续显示。用 VoiceOver 或 NVDA 检查主要路径。</li>
+<li><strong>图片替代文字。</strong> 信息图片说明对当前任务有用的内容，例如「giffgaff SIM 卡与三合一裁切尺寸」。装饰图使用 <code>alt=""</code>。带字图片在正文或图注提供同等信息。打开图片的控件具有区别于图片描述的操作名称。</li>
+<li><strong>视觉适配。</strong> 按 WCAG 2.2 AA 核对对比度、键盘操作、焦点可见与焦点遮挡。检查文本放大 200%、320 CSS px 重排、系统高对比度和减少动态效果。测试文字换行且所有关键操作依然可用。</li>
+</ul>
+
+<h3>跨端适配</h3>
+<ul>
+<li>顶栏图标、关闭、规格、加购等关键触控目标至少 44 × 44 CSS px，相邻控件推荐间隔 8px。前后切图与关闭提供单指触控操作，按左右方向键切图，按 Esc 关闭大图。浏览器的页面放大功能应保留。</li>
+<li>按实际可用宽度决定布局。验证 320、390、768、896、960 和 1440px，并检查手机横屏、分屏和窄窗口。视口高度不足时使用 <code>dvh</code> 和内层滚动，避免固定操作区遮挡内容。</li>
+<li>对有刘海、手势栏或折叠铰链的设备，避开不可触达区域。检测到分隔视口时让表单、对话框和主按钮完整留在同一可用分区，必要时切换到单列。</li>
+<li>小屏优先保留产品名、规格、库存、价格、截止时间和主操作。次要内容可折叠，保留明确入口。可独立横向滚动的表格使用可聚焦容器，页面本身支持重排。</li>
+</ul>
+
+<h3>设计令牌与组件交付</h3>
+<p>以点分层命名原始值、语义和组件别名。设计图用语义名标注，代码沿用当前 CSS 变量，通过下表追溯。需要新值时先补语义和使用范围，再在修改对应页面时落地变量。</p>
+<div class="design-table" role="region" aria-label="设计令牌与现有 CSS 映射，可横向滚动" tabindex="0">
+<table>
+<caption>令牌命名与现有 CSS 映射</caption>
+<thead><tr><th scope="col">基础／语义令牌</th><th scope="col">实现变量或值</th><th scope="col">用法</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>color.neutral.950</code><br><code>color.text.primary</code></th><td><code>--ink</code></td><td>正文、标题与常规主动作。</td></tr>
+<tr><th scope="row"><code>color.text.secondary</code><br><code>color.surface.subtle</code></th><td><code>--muted</code><br><code>--field</code></td><td>辅助文字和浅灰表面。</td></tr>
+<tr><th scope="row"><code>color.action.primary</code><br><code>color.focus.ring</code></th><td><code>--accent</code><br><code>--focus</code></td><td>购买按钮可映射到 <code>button.purchase.background</code>。焦点保留独立语义。</td></tr>
+<tr><th scope="row"><code>color.border.interactive</code><br><code>color.feedback.error.text</code></th><td><code>--control-line</code><br><code>--error-ink</code></td><td>用于需要可辨认边界的控件和字段错误。</td></tr>
+<tr><th scope="row"><code>space.page.gutter</code><br><code>size.control.touch</code></th><td><code>--page-gutter</code><br><code>--control-size</code></td><td>响应式页边距和控件尺寸。</td></tr>
+<tr><th scope="row"><code>radius.media</code><br><code>radius.control.pill</code></th><td><code>--media-radius</code><br><code>--control-radius</code></td><td>媒体框与胶囊控件。</td></tr>
+<tr><th scope="row"><code>type.heading.page</code><br><code>motion.panel.duration</code></th><td><code>--text-title</code><br><code>--motion-panel</code></td><td>通用页标题和浮层过渡时长。</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>组件标注。</strong> 附组件用途、属性 <code>variant</code>、<code>size</code>、<code>state</code>、<code>disabled</code>、<code>loading</code> 及适用的 <code>selected</code> 或 <code>expanded</code>，标明默认值、可组合变体、可见文案、焦点顺序和状态播报。</li>
+<li><strong>工程交接。</strong> 每次交付提供涉及页面和模块、手机与桌面标注、错误和加载态、设计令牌、可复用 SVG、原始图片与缩略图规格。标注 CSS 尺寸、资产像素尺寸与密度、裁切位置和替代文本。</li>
+<li><strong>发布验收。</strong> 用同一份规范检查本地预览、键盘与触屏、网络失败、圆角裁切、减少动态效果和结算关键文案。对账户入口、登录弹窗、购物车和订单分别检查访客态、登录态以及会话过期后的恢复。生成页面后运行 <code>node scripts/check.cjs</code>。通过 GitHub Desktop 审查并发布到站点后核对生产页面。</li>
+<li><strong>版本记录。</strong> 规范版本独立于网站版本。每次更新记录日期、变化、受影响组件、既有实现的迁移项和验收状态。小范围增补提高次版本号，影响既有规则的变更提高主版本号。</li>
+</ul>
+
+<h3>变更记录</h3>
+<p><strong>1.3 · <time datetime="2026-12-04">2026 年 12 月 4 日</time></strong>　扩充 Logo 样张、误用对照、反白与主题蓝用法、照片叠加、纸面样机及联名排版。</p>
+<p><strong>1.2 · <time datetime="2026-12-04">2026 年 12 月 4 日</time></strong>　增补 Logo 组合、独立图形、留白与英文品牌名写法，提供原始品牌图形文件。</p>
+<p><strong>1.1 · <time datetime="2026-12-04">2026 年 12 月 4 日</time></strong>　补充正文链接、胶囊按钮、嵌套圆角和登录状态验收，加入色板、排版、栅格与图片实样和组件状态预览。</p>
+<p><strong>1.0 · <time datetime="2026-12-04">2026 年 12 月 4 日</time></strong>　建立六章规范，记录现有字体、图像与交易流程，补全视觉、交互和交接规则。</p>
+<p class="design-reference">参考 <a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple 无障碍</a>、<a href="https://developer.apple.com/design/human-interface-guidelines/layout">Apple 自适应布局</a>和 <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>。</p>
+</section>
+</article>
+</main>
+<footer id="footer" aria-label="页脚">
+<nav class="footer-crumb" aria-label="当前位置"><a href="./">首页</a> / <span>关于</span> / <span aria-current="page">设计规范</span></nav>
+<div class="footer-links">
+<div>
+<b>研究</b>
+<a href="research">探索研究</a>
+<a href="favorite-articles">收藏夹</a>
+</div>
+<div>
+<b>产品</b>
+<a href="products">浏览产品</a>
+<a href="cart">购物车</a>
+<a href="favorite-products">商品收藏</a>
+</div>
+<div>
+<b>关于</b>
+<a href="terms">服务条款</a>
+<a href="privacy">隐私政策</a>
+<a href="statement">声明</a>
+<a href="design">设计规范</a>
+</div>
+<div>
+<b>联系</b>
+<a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="https://t.me/NijiEhon" target="_blank" rel="noopener noreferrer" aria-label="Telegram（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9.78 18.65.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19l-9.48 5.99-4.1-1.28c-.88-.25-.89-.86.2-1.3L19.81 4.6c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71l-4.14-3.06-1.99 1.93c-.23.23-.42.42-.83.36Z"/></svg><span>Telegram</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a class="contact-link" href="mailto:pengjasper@icloud.com" aria-label="邮箱（打开邮件应用）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><span>邮箱</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+<a href="donate">赞赏支持</a>
+</div>
+<div>
+<b>账户</b>
+<a href="./#login">登录</a>
+<a href="account">个人中心</a>
+</div>
+</div>
+<div class="footer-bottom">
+<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.1.0">v1.1.0</span> <span class="footer-beta">Beta</span></span></p>
+<details class="footer-language">
+<summary aria-label="选择语言，当前：简体中文 中国">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+<span>简体中文 中国</span><span class="language-chevron" aria-hidden="true"></span>
+</summary>
+<div class="language-options"><button type="button" lang="zh-CN" aria-current="true">简体中文 中国 <span aria-hidden="true">✓</span></button></div>
+</details>
+</div>
+</footer>
+</body>
+</html>

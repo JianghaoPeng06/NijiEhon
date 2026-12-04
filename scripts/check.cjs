@@ -12,7 +12,7 @@ for (const file of ['site.js', 'favorites.js', 'media.js', 'product.js', 'shop.j
 const pages = fs.readdirSync(root).filter(file => file.endsWith('.html'));
 const origin = 'https://nijiehon.com';
 const published = JSON.parse(fs.readFileSync(path.join(root, 'tools/admin/published.json'), 'utf8'));
-const indexable = new Set(['index.html', 'products.html', 'research.html', 'terms.html', 'privacy.html', 'statement.html']);
+const indexable = new Set(['index.html', 'products.html', 'research.html', 'terms.html', 'privacy.html', 'statement.html', 'design.html']);
 const expectedRedirects = [];
 for (const [items, prefix] of [[published.products, 'product'], [published.articles, 'guide']]) {
   for (const item of items) {
@@ -72,6 +72,10 @@ for (const file of pages) {
   }
   if (!html.includes('src="site.js"')) continue;
   fullPages++;
+  for (const marker of ['<summary>关于</summary><div>', '<b>关于</b>']) {
+    const menu = html.split(marker)[1]?.split('</div>')[0] || '';
+    assert(menu.includes('<a href="design">设计规范</a>'), `Missing About design link: ${file}`);
+  }
   for (const script of ['auth-config.js', 'assets/vendor/supabase-2.119.2.js', 'auth.js']) assert(html.includes(`src="${script}"`), `Missing ${script}: ${file}`);
   assert(html.includes(`aria-label="网站版本 v${version}"`), `Wrong footer version: ${file}`);
   assert(html.includes('<p class="footer-copyright">NIJIEHON '), `Wrong footer branding: ${file}`);

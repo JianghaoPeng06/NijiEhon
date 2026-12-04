@@ -40,6 +40,7 @@
 <a href="terms">服务条款</a>
 <a href="privacy">隐私政策</a>
 <a href="statement">声明</a>
+<a href="design">设计规范</a>
 </div></details></div>
 <div class="nav-group"><details id="contact-menu"><summary>联系</summary><div>
 <a class="contact-link" href="https://x.com/JianghaoPeng" target="_blank" rel="noopener noreferrer" aria-label="X（新窗口打开）"><svg class="contact-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h4l12 18h-4L4 3ZM20 3l-6.5 7.5M4 21l6.5-7.5"/></svg><span>X</span><svg class="external-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
@@ -75,23 +76,23 @@
 </div>
 <div id="email-login" hidden>
 <p id="login-hint" class="login-hint">使用邮箱和密码登录</p>
-<input id="login-email" name="email" type="email" required autocomplete="username" aria-label="电子邮箱" placeholder="输入您的电子邮箱" data-auth-control disabled>
+<div class="auth-field"><label for="login-email">电子邮箱</label><input id="login-email" name="email" type="email" required autocomplete="username" aria-label="电子邮箱" placeholder="输入您的电子邮箱" data-auth-control disabled></div>
 <div class="password-field">
-<input id="login-password" name="password" type="password" maxlength="72" autocomplete="current-password" aria-label="密码" placeholder="输入密码" data-auth-control disabled>
+<label for="login-password">密码</label><input id="login-password" name="password" type="password" maxlength="72" autocomplete="current-password" aria-label="密码" placeholder="输入密码" data-auth-control disabled>
 <button class="password-toggle" type="button" aria-label="显示密码" aria-controls="login-password" aria-pressed="false" data-auth-control disabled></button>
 </div>
 <div class="password-field" hidden>
-<input id="login-password-confirm" type="password" maxlength="72" autocomplete="new-password" aria-label="确认密码" placeholder="再次输入密码" data-auth-control disabled>
+<label for="login-password-confirm">确认密码</label><input id="login-password-confirm" type="password" maxlength="72" autocomplete="new-password" aria-label="确认密码" placeholder="再次输入密码" data-auth-control disabled>
 <button class="password-toggle" type="button" aria-label="显示确认密码" aria-controls="login-password-confirm" aria-pressed="false" data-auth-control disabled></button>
 </div>
 <div id="email-code-step" hidden>
-<input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-label="邮箱验证码" placeholder="输入邮箱验证码" data-auth-control disabled>
+<label for="login-code">邮箱验证码</label><input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" aria-label="邮箱验证码" placeholder="输入邮箱验证码" data-auth-control disabled>
 <div class="code-actions"><button id="resend-code" type="button" data-auth-control disabled>重新发送验证码</button><button id="change-email" type="button" data-auth-control disabled>更换邮箱</button></div>
 </div>
 <button id="email-submit" class="dark" type="submit" data-auth-control disabled>登录</button>
 <div id="login-options" class="code-actions">
 <button type="button" data-login-mode="password" data-auth-control hidden disabled>密码登录</button>
-<button type="button" data-login-mode="signup" data-auth-control disabled>注册</button>
+<button type="button" class="auth-secondary" data-login-mode="signup" data-auth-control disabled>注册</button>
 <button type="button" data-login-mode="otp" data-auth-control disabled>验证码登录</button>
 <button type="button" data-login-mode="recovery" data-auth-control disabled>找回密码</button>
 </div>
@@ -187,6 +188,7 @@
 <a href="terms">服务条款</a>
 <a href="privacy">隐私政策</a>
 <a href="statement">声明</a>
+<a href="design">设计规范</a>
 </div>
 <div>
 <b>联系</b>

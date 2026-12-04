@@ -4,6 +4,7 @@ import { observeOrderSession, orderRequest, orderStatusLabels } from './order-cl
 import { orderItemLabel } from './order.js';
 import { money } from './shop.js';
 import { recordCommerceEvent } from './commerce.js';
+import { setButtonPending, validateFields } from './form-feedback.js';
 
 const cacheKey = 'nijiehon.checkout-order.v3';
 const attemptKey = 'nijiehon.checkout-attempt';
@@ -19,6 +20,7 @@ const instructions = {
   fulfilled: '订单已交付。如需查询或补发，可联系订单支持。',
   cancelled: '此订单已关闭，请勿继续向原收款地址转账。如已转账，请带上 TxID 联系订单支持。'
 };
+const orderTones = { awaiting_payment: 'info', expired: 'warning', pending_review: 'info', paid: 'success', fulfilled: 'success' };
 const newCheckoutKey = () => Array.from(crypto.getRandomValues(new Uint8Array(32)),
   byte => byte.toString(16).padStart(2, '0')).join('');
 
@@ -64,9 +66,14 @@ export function mountCheckout(checkout, requestedId) {
   const status = find('[data-order-status]');
   const proofStatus = find('[data-proof-status]');
   const txid = proofForm.elements.txid;
+  validateFields(proofForm, { 'order-txid': '请粘贴钱包或交易所提供的完整 TxID。' });
   const panels = [...checkout.querySelectorAll('[data-step]')];
   const chosen = type => find(`input[name="checkout-${type}"]:checked`)?.value;
   const setText = (selector, value) => { find(selector).textContent = value; };
+  const feedback = (element, message = '', tone = '') => {
+    element.dataset.tone = tone;
+    element.textContent = message;
+  };
   let quote;
   let order;
   let session;
@@ -173,6 +180,7 @@ export function mountCheckout(checkout, requestedId) {
     find('[data-order-reference]').hidden = !order;
     setText('[data-order-id]', order?.orderId || '');
     setText('[data-confirmation-status]', order ? orderStatusLabels[order.status] || '' : '');
+    find('[data-confirmation-status]').dataset.tone = orderTones[order?.status] || '';
     const orderInstructions = order?.cents === 0 ? {
       paid: '此订单无需付款。你可以在这里查看交付进度。', cancelled: '此订单已关闭，本站将停止交付。'
     }[order.status] : '';
@@ -191,7 +199,9 @@ export function mountCheckout(checkout, requestedId) {
     setText('#receipt-title', lateProof ? '补交付款凭证' : '提交付款凭证');
     setText('[data-order-proof-hint]', lateProof ? '仅在已转账时，填写钱包或交易所记录里的完整 TxID。本站将人工核查到账。' :
       '转账后，在钱包或交易所的交易记录中复制完整 TxID，粘贴到这里并提交。本站核对到账后安排交付。');
-    proofButton.textContent = order?.status === 'pending_review' ? '更新 TxID' : lateProof ? '补交 TxID' : '提交 TxID';
+    if (!proofButton.hasAttribute('aria-busy')) {
+      proofButton.textContent = order?.status === 'pending_review' ? '更新 TxID' : lateProof ? '补交 TxID' : '提交 TxID';
+    }
     const canCancel = order && (order.status === 'awaiting_payment' || (order.status === 'paid' && order.cents === 0));
     find('[data-order-actions]').hidden = !order;
     find('[data-can-cancel]').hidden = !canCancel;
@@ -204,7 +214,7 @@ export function mountCheckout(checkout, requestedId) {
   function openStep(next) {
     if (!session?.account || !quote || existingOrder || order || !checkoutStarted) return;
     step = next;
-    status.textContent = '';
+    feedback(status);
     render();
     find(`#checkout-${next}`).focus();
   }
@@ -236,7 +246,7 @@ export function mountCheckout(checkout, requestedId) {
     shipping = event.detail;
     if (wasOnReview && revisionChanged) {
       openStep('delivery');
-      status.textContent = '收货地址已变更，请重新核对。';
+      feedback(status, '收货地址已变更，请重新核对。');
     } else render();
   });
   document.dispatchEvent(new Event('nijiehon:request-shipping-address'));
@@ -248,10 +258,10 @@ export function mountCheckout(checkout, requestedId) {
       stored?.accountId === current?.account?.id ? stored?.orderId : null);
     existingOrder = null;
     loadingOrder = !!id && !!current?.account;
-    status.textContent = '';
+    feedback(status);
     render();
     if (!loadingOrder) return;
-    status.textContent = '正在读取订单…';
+    feedback(status, '正在读取订单…');
     try {
       const result = await orderRequest(current, '/lookup', { orderId: id });
       if (lookupVersion !== version) return;
@@ -259,10 +269,10 @@ export function mountCheckout(checkout, requestedId) {
         order = result;
         txid.value = order.txid || '';
       } else if (['awaiting_payment', 'pending_review', 'paid'].includes(result.status)) existingOrder = result;
-      status.textContent = '';
+      feedback(status);
     } catch (error) {
       if (lookupVersion !== version) return;
-      status.textContent = error.message;
+      feedback(status, error.message, 'error');
     } finally {
       if (lookupVersion === version) {
         loadingOrder = false;
@@ -280,8 +290,8 @@ export function mountCheckout(checkout, requestedId) {
     order = null;
     step = quote?.cents === 0 ? 'delivery' : 'method';
     if (cancelDialog.open) cancelDialog.close();
-    status.textContent = '';
-    proofStatus.textContent = '';
+    feedback(status);
+    feedback(proofStatus);
     checkout.querySelectorAll('.checkout-choices input').forEach(radio => { radio.checked = false; });
     restore();
   });
@@ -289,7 +299,7 @@ export function mountCheckout(checkout, requestedId) {
   createForm.addEventListener('submit', async event => {
     event.preventDefault();
     const current = session;
-    if (!current?.account || !checkoutStarted || !quote || step !== 'review' || existingOrder || order || createButton.disabled) return;
+    if (!current?.account || !checkoutStarted || !quote || step !== 'review' || existingOrder || order || createButton.disabled || createButton.hasAttribute('aria-busy')) return;
     const selected = quote;
     const free = selected.cents === 0;
     if (selected.physical && !shippingAvailable()) { openStep('delivery'); return; }
@@ -304,8 +314,8 @@ export function mountCheckout(checkout, requestedId) {
       pending = { fingerprint, key: newCheckoutKey() };
       saveStorage(attemptKey, pending);
     }
-    createButton.disabled = true;
-    status.textContent = '正在保存订单…';
+    const finish = setButtonPending(createButton, '正在提交…');
+    feedback(status, '正在保存订单…');
     try {
       const result = await orderRequest(current, '', { ...payload, key: pending.key });
       stored = { signature: selected.signature, accountId: current.account.id, orderId: result.orderId };
@@ -316,9 +326,9 @@ export function mountCheckout(checkout, requestedId) {
         location.replace(orderLink(result.orderId));
       }
     } catch (error) {
-      if (current.account.id === session?.account?.id) status.textContent = error.message;
+      if (current.account.id === session?.account?.id) feedback(status, error.message, 'error');
     } finally {
-      createButton.disabled = false;
+      finish();
     }
   });
 
@@ -326,25 +336,25 @@ export function mountCheckout(checkout, requestedId) {
     event.preventDefault();
     const current = session;
     const id = order?.orderId;
-    if (!id || !current?.account || proofButton.disabled || cancelButton.disabled) return;
-    proofButton.disabled = true;
-    proofStatus.textContent = '正在提交付款凭证…';
+    if (!id || !current?.account || proofButton.hasAttribute('aria-busy') || cancelButton.disabled) return;
+    const finish = setButtonPending(proofButton, '正在提交…');
+    feedback(proofStatus, '正在提交付款凭证…');
     try {
       const result = await orderRequest(current, '/proof', { orderId: id, txid: txid.value.trim() });
       if (order?.orderId === id && session?.account?.id === current.account.id) {
         order = result;
-        render();
-        proofStatus.textContent = '凭证已提交。你可以在「我的订单」查看进度。';
+        feedback(proofStatus, '凭证已提交。你可以在「我的订单」查看进度。', 'success');
       }
     } catch (error) {
-      if (session?.account?.id === current.account.id) proofStatus.textContent = error.message;
+      if (session?.account?.id === current.account.id) feedback(proofStatus, error.message, 'error');
     } finally {
-      proofButton.disabled = false;
+      finish();
+      render();
     }
   });
 
   find('[data-cancel-order]').addEventListener('click', () => {
-    if (!order || proofButton.disabled) return;
+    if (!order || proofButton.hasAttribute('aria-busy')) return;
     cancelStatus.textContent = '';
     setText('[data-cancel-description]', order.cents === 0 ? '取消后，本站将停止交付。' :
       '仅在尚未转账时取消订单。取消后，请勿再向该订单转账。');
@@ -383,7 +393,7 @@ export function mountCheckout(checkout, requestedId) {
     if (requestedId) { render(); return; }
     order = null;
     step = quote?.cents === 0 ? 'delivery' : 'method';
-    status.textContent = '';
+    feedback(status);
     restore();
   };
 }
