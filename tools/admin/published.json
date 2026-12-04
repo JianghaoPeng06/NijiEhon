@@ -19,7 +19,7 @@
       "keywords": "Ultra Mobile PayGo +1 SIM eSIM 美国 紫卡 电话卡 包激活 Wi-Fi Calling",
       "status": "published",
       "englishTitle": "Ultra Mobile PayGo SIM (+1)",
-      "weight": 4,
+      "weight": 3,
       "region": "美国",
       "category": "通信",
       "url": "https://www.ultramobile.com/paygo/",
@@ -190,7 +190,7 @@
           "alt": ""
         }
       ],
-      "weight": 5,
+      "weight": 3,
       "region": "多地区",
       "category": "账户",
       "url": "https://account.apple.com/",
@@ -379,51 +379,6 @@
       "sample": false
     },
     {
-      "slug": "item-11y31ql",
-      "title": "测试",
-      "summary": "测试商品",
-      "image": "assets/content/0b13fcda7218568d4b2a98e5a6339799853f2b50816722911265dd95713c2e95.png",
-      "imageAlt": "logo",
-      "keywords": "测试",
-      "status": "draft",
-      "weight": 1,
-      "region": "多地区",
-      "category": "工具",
-      "url": "",
-      "currency": "USD",
-      "priceMode": "priced",
-      "unit": "",
-      "dimensions": [
-        {
-          "name": "规格",
-          "values": [
-            "2规格"
-          ]
-        }
-      ],
-      "variants": [
-        {
-          "id": "legacy-2%E8%A7%84%E6%A0%BC",
-          "selections": [
-            0
-          ],
-          "channels": [
-            "digital"
-          ],
-          "price": "28",
-          "stock": "available",
-          "note": "规格备注",
-          "deliveryNote": "连接方式备注",
-          "legacyName": "2规格",
-          "legacyChannel": "digital"
-        }
-      ],
-      "body": "商品说明，一段话",
-      "delivery": "交付方式",
-      "notice": "购买须知",
-      "sample": true
-    },
-    {
       "slug": "redpocket",
       "title": "美国 RedPocket 红包卡（+1）",
       "summary": "美国 +1 号码。实体 SIM 和 eSIM 均按含激活协助及首年套餐的规格准备。适合低频通信及按年续费。",
@@ -432,7 +387,7 @@
       "keywords": "RedPocket Red Pocket +1 美国 红包卡 实体 SIM eSIM 年付",
       "status": "published",
       "englishTitle": "RedPocket USA SIM (+1)",
-      "weight": 3,
+      "weight": 4,
       "region": "美国",
       "category": "通信",
       "url": "https://www.redpocket.com/annualplans",
@@ -490,7 +445,7 @@
       "keywords": "T-Mobile TMobile +1 美国 预付费 实体 SIM eSIM Wi-Fi Calling",
       "status": "published",
       "englishTitle": "T-Mobile USA SIM (+1)",
-      "weight": 3,
+      "weight": 4,
       "region": "美国",
       "category": "通信",
       "url": "https://prepaid.t-mobile.com/connect",
@@ -961,7 +916,7 @@
       "author": "Codex by OpenAI",
       "date": "2026-11-28T15:00:00.000Z",
       "read": null,
-      "pinned": true,
+      "pinned": false,
       "tags": [
         "人工智能",
         "Gemini",
@@ -1452,6 +1407,7 @@
   ],
   "retired": [
     "guide-2.html",
-    "product-3.html"
+    "product-3.html",
+    "product-item-11y31ql.html"
   ]
 }

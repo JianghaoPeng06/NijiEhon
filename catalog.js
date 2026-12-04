@@ -201,30 +201,6 @@ export const catalog = [
     ]
   },
   {
-    "slug": "item-11y31ql",
-    "href": "product-item-11y31ql",
-    "title": "测试",
-    "image": "assets/responsive/312503203d82680446578df0-card-160.webp",
-    "status": "draft",
-    "sample": true,
-    "options": [
-      {
-        "id": "legacy-2%E8%A7%84%E6%A0%BC:digital",
-        "name": "2规格",
-        "selections": [
-          0
-        ],
-        "cents": 2800,
-        "fulfillment": "digital",
-        "channelLabel": "线上交付",
-        "stock": "available",
-        "note": "规格备注",
-        "deliveryNote": "连接方式备注",
-        "legacyName": "2规格"
-      }
-    ]
-  },
-  {
     "slug": "redpocket",
     "href": "product-redpocket",
     "title": "美国 RedPocket 红包卡（+1）",

@@ -377,7 +377,6 @@ const searchItems = [
   ["product-2","Apple 账号设置指南","产品","苹果 Apple ID Apple 账户 注册教学 注册协助 安全设置 了解 Apple 账号的创建和安全设置。可查看自主注册教程，也可了解注册流程答疑。 账户 多地区"],
   ["product-google-account","Google 账号设置指南","产品","谷歌 Google 账户 注册教学 注册协助 恢复邮箱 了解 Google 账号的创建、验证和恢复设置。可查看自主注册教程，也可了解注册流程答疑。 账户 多地区"],
   ["product-ai-account","AI 工具入门服务","产品","ChatGPT Claude Gemini Grok Muse AI 入门 自主注册 环境自检 订阅 留学生 提供 ChatGPT、Claude、Gemini、Grok、Muse 等工具的入门与自助配置指引。请在平台支持的地区通过官方渠道使用。 数字服务 多地区"],
-  ["product-item-11y31ql","测试","产品","测试 测试商品 工具 多地区"],
   ["product-redpocket","美国 RedPocket 红包卡（+1）","产品","RedPocket Red Pocket +1 美国 红包卡 实体 SIM eSIM 年付 美国 +1 号码。实体 SIM 和 eSIM 均按含激活协助及首年套餐的规格准备。适合低频通信及按年续费。 通信 美国"],
   ["product-t-mobile","美国 T-Mobile 电话卡（+1）","产品","T-Mobile TMobile +1 美国 预付费 实体 SIM eSIM Wi-Fi Calling 美国 +1 号码。实体 SIM 和 eSIM 均按含激活协助及首月 USD 15 预付套餐的规格准备。 通信 美国"],
   // END ADMIN: search
