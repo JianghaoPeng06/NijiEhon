@@ -18,6 +18,7 @@
       "imageAlt": "",
       "keywords": "Ultra Mobile PayGo +1 SIM eSIM 美国 紫卡 电话卡 包激活 Wi-Fi Calling",
       "status": "published",
+      "pageSlug": "ultra-mobile-paygo-sim-1",
       "englishTitle": "Ultra Mobile PayGo SIM (+1)",
       "highlights": "月租｜USD 3 / 月\n通话｜100 分钟 / 月\n短信｜100 条 / 月\n美国境内流量｜100 MB / 月\nWi-Fi Calling｜支持，需兼容设备\n国际漫游｜通话及短信另计",
       "weight": 3,
@@ -89,6 +90,7 @@
       "imageAlt": "",
       "keywords": "giffgaff +44 SIM eSIM 英国 电话卡 手机卡 未激活 包激活 保号",
       "status": "published",
+      "pageSlug": "giffgaff-uk-sim-44",
       "englishTitle": "giffgaff UK SIM (+44)",
       "highlights": "计费方式｜按量或自选月包\n英国通话（按量）｜25p / 分钟\n英国短信（按量）｜10p / 条\n英国流量（按量）｜10p / MB\nWi-Fi Calling｜仅英国境内\n国际漫游｜按目的地和套餐",
       "weight": 4,
@@ -177,6 +179,10 @@
       "imageAlt": "",
       "keywords": "苹果 Apple ID Apple 账户 注册教学 注册协助 安全设置",
       "status": "published",
+      "pageSlug": "apple-setup-guide",
+      "pageAliases": [
+        "apple-account-setup-guide"
+      ],
       "englishTitle": "Apple Account Setup Guide",
       "gallery": [
         {
@@ -254,6 +260,10 @@
       "imageAlt": "蓝天下的河流与两岸城市建筑",
       "keywords": "谷歌 Google 账户 注册教学 注册协助 恢复邮箱",
       "status": "published",
+      "pageSlug": "google-setup-guide",
+      "pageAliases": [
+        "google-account-setup-guide"
+      ],
       "englishTitle": "Google Account Setup Guide",
       "highlights": "自主注册指引\n验证与恢复设置\n可选流程答疑",
       "weight": 3,

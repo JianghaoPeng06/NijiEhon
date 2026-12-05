@@ -2,7 +2,7 @@
 export const catalog = [
   {
     "slug": "0",
-    "href": "product-0",
+    "href": "product-ultra-mobile-paygo-sim-1",
     "title": "美国 Ultra Mobile PayGo 电话卡（+1）",
     "image": "assets/responsive/051654048874c73e7859b269-card-160.webp",
     "status": "published",
@@ -42,7 +42,7 @@ export const catalog = [
   },
   {
     "slug": "1",
-    "href": "product-1",
+    "href": "product-giffgaff-uk-sim-44",
     "title": "英国 giffgaff 电话卡（+44）",
     "image": "assets/responsive/d958d53412fc527d2facde0f-card-160.webp",
     "status": "published",
@@ -97,7 +97,7 @@ export const catalog = [
   },
   {
     "slug": "2",
-    "href": "product-2",
+    "href": "product-apple-setup-guide",
     "title": "Apple 账号设置指南",
     "image": "assets/responsive/55588afca4ccc3e1dd4806ae-card-160.webp",
     "status": "published",
@@ -133,7 +133,7 @@ export const catalog = [
   },
   {
     "slug": "google-account",
-    "href": "product-google-account",
+    "href": "product-google-setup-guide",
     "title": "Google 账号设置指南",
     "image": "assets/responsive/ab205be434a852581db7ef3f-card-160.webp",
     "status": "published",
