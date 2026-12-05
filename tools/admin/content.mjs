@@ -407,6 +407,18 @@ function bodyBlock(block, item, { headingTag = 'h2', hero = false, sectionId = '
   }
 }
 
+function quantityStepper(id, value) {
+  const input = id ? `id="${id}" name="quantity"` : 'data-control="quantity" aria-label="数量"';
+  return `<div class="shop-quantity">
+${id ? `<label for="${id}">数量</label>` : '<span>数量</span>'}
+<div class="quantity-stepper">
+<button type="button" data-quantity-step="-1"${id ? '' : ' data-control="quantity-down"'} aria-label="减少数量" disabled>−</button>
+<input ${input} type="number" min="1" max="99" step="1"${value === undefined ? '' : ` value="${value}"`} inputmode="numeric"${id ? ' required' : ''}>
+<button type="button" data-quantity-step="1"${id ? '' : ' data-control="quantity-up"'} aria-label="增加数量">+</button>
+</div>
+</div>`;
+}
+
 function purchaseForm(item) {
   const options = purchaseOptions(item);
   const initial = options.find(option => option.stock === 'available') || options[0];
@@ -442,14 +454,7 @@ function purchaseForm(item) {
 ${fields}
 ${cardNotes ? '' : '<p class="shop-hint" data-variant-note hidden></p>'}
 ${item.priceMode !== 'hidden' ? `<p class="selected-price">组合单价 <strong data-unit-price>${unitPrice}</strong></p>` : ''}
-<div class="shop-quantity">
-<label for="purchase-quantity">数量</label>
-<div class="quantity-stepper">
-<button type="button" data-quantity-step="-1" aria-label="减少数量" disabled>−</button>
-<input id="purchase-quantity" name="quantity" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" required>
-<button type="button" data-quantity-step="1" aria-label="增加数量">+</button>
-</div>
-</div>
+${quantityStepper('purchase-quantity', 1)}
 <fieldset class="purchase-options" data-delivery><legend>交付渠道</legend>
 <p data-single-channel hidden></p>
 ${Object.entries(channelLabels).map(([key, name]) => radio('fulfillment', key, name, { checked: key === initial.fulfillment })).join('')}
@@ -683,7 +688,7 @@ function cartPage(shell, products, fees, images) {
 <div class="cart-item-detail"><h2><a class="cart-item-title"></a></h2><p class="cart-variant"></p><p class="shop-stock" hidden></p></div>
 <div class="cart-item-controls">
 <strong class="cart-line-total"></strong>
-<label class="shop-quantity">数量 <input type="number" min="1" max="99" step="1" inputmode="numeric" data-control="quantity"></label>
+${quantityStepper()}
 <div class="cart-item-actions"><button type="button" data-control="edit" aria-haspopup="dialog" aria-controls="cart-edit">编辑选项</button><button type="button" data-control="remove">移除</button></div>
 </div>
 </li>
@@ -693,7 +698,7 @@ function cartPage(shell, products, fees, images) {
 <form class="cart-edit-form" method="dialog">
 <p class="shop-hint" data-edit-product></p>
 <label>规格<select name="variant" required autofocus></select></label>
-<label class="shop-quantity">数量 <input name="quantity" type="number" min="1" max="99" step="1" inputmode="numeric" required></label>
+${quantityStepper('cart-edit-quantity')}
 <div class="purchase-total"><span>商品小计</span><output aria-live="polite"></output></div>
 <button class="shop-primary" type="submit">保存更改</button>
 <p class="shop-status" role="status"></p>

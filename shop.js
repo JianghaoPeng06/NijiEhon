@@ -6,6 +6,27 @@ export const money = cents => usd.format(cents / 100);
 export const quantityWithinLimits = value => Math.min(99, Math.max(1, Math.trunc(Number(value) || 1)));
 export const stockLabels = { planned: '筹备中', restock: '待补货' };
 
+export function syncQuantityStepper(input) {
+  const count = quantityWithinLimits(input.value);
+  const [decrease, increase] = input.parentElement.querySelectorAll('[data-quantity-step]');
+  decrease.disabled = input.disabled || count <= Number(input.min);
+  increase.disabled = input.disabled || count >= Number(input.max);
+  return count;
+}
+
+export function handleQuantityStep(event, updateEvent = 'input') {
+  const button = event.target.closest('[data-quantity-step]');
+  if (!button) return false;
+  const input = button.parentElement.querySelector('input');
+  if (button.disabled || input.disabled) return true;
+  const focused = document.activeElement === button;
+  const count = quantityWithinLimits(input.value) + Number(button.dataset.quantityStep);
+  input.value = quantityWithinLimits(count);
+  input.dispatchEvent(new Event(updateEvent, { bubbles: true }));
+  if (focused && button.disabled && input.isConnected) input.focus();
+  return true;
+}
+
 export function canKeepCartOption(option) {
   return !!option && (Object.hasOwn(stockLabels, option.stock) || (option.stock === 'available' && option.cents !== null));
 }

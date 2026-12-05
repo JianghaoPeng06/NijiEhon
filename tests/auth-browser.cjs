@@ -234,7 +234,7 @@ async function connect(id) {
   })()`);
   await main.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
-  assert(await main.run('document.activeElement.matches(".search-results a") && document.activeElement.getAttribute("href") === "product-1"'));
+  assert(await main.run('document.activeElement.matches(".search-results a") && document.activeElement.getAttribute("href") === "product-giffgaff-uk-sim-44"'));
   await main.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await main.until('!document.querySelector("#site-search").open && document.activeElement.matches("header .search")');
@@ -564,7 +564,7 @@ async function connect(id) {
     const cards = [...document.querySelectorAll(".grid .cover, .article-list .mini")];
     return cards.length > 3 && cards.every(card => card.clientWidth > 0 && Math.abs(card.clientWidth - card.clientHeight) < 1);
   })()`), 'research covers and thumbnails stay square');
-  await main.navigate('product-1.html');
+  await main.navigate('product-giffgaff-uk-sim-44');
   await main.send('Page.bringToFront');
   assert(await main.run(`(() => {
     const price = document.querySelector(".product-price").getBoundingClientRect();
@@ -623,7 +623,7 @@ async function connect(id) {
   await main.run('document.querySelector(".lightbox-close").click()');
   await main.until('document.activeElement.matches(".article-hero .image-zoom")');
 
-  await main.navigate('product-2');
+  await main.navigate('product-apple-setup-guide');
   await main.run('document.querySelector(".gallery-stage [data-gallery-slide]:not([hidden])").click()');
   await main.until('document.querySelector(".image-lightbox").open && !document.querySelector(".lightbox-steps").hidden');
   await main.run('document.querySelector(".lightbox-steps [data-step=\\"1\\"]").click()');

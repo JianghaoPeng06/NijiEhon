@@ -1,5 +1,5 @@
 import { catalog } from './catalog.js';
-import { canKeepCartOption, matchesCartOption, money, observeCart, quantityWithinLimits, readCart, stockLabels, updateCart } from './shop.js';
+import { canKeepCartOption, handleQuantityStep, matchesCartOption, money, observeCart, quantityWithinLimits, readCart, stockLabels, syncQuantityStepper, updateCart } from './shop.js';
 import { mountCheckout, requestedOrderId } from './checkout.js';
 
 const products = new Map(catalog.map(item => [item.slug, item]));
@@ -87,6 +87,7 @@ if (page) {
     quantity.value = line.quantity;
     quantity.disabled = !retained;
     quantity.setAttribute('aria-label', `${name.textContent} · ${description}的数量`);
+    syncQuantityStepper(quantity);
     const editButton = item.querySelector('[data-control="edit"]');
     editButton.disabled = !product?.options.some(option => canKeepOption(product, option));
     editButton.setAttribute('aria-label', `编辑 ${name.textContent} · ${description}的选项`);
@@ -116,7 +117,9 @@ if (page) {
     status.textContent = '';
     if (focusIndex !== undefined && focusControl) {
       const row = list.children[Math.min(Number(focusIndex), lines.length - 1)];
-      (row?.querySelector(`[data-control="${focusControl}"]`) || empty.querySelector('a')).focus();
+      const control = row?.querySelector(`[data-control="${focusControl}"]`);
+      const focus = control?.disabled && control.hasAttribute('data-quantity-step') ? row.querySelector('[data-control="quantity"]') : control;
+      (focus || empty.querySelector('a')).focus();
     }
     const selected = lines.filter(item => item.available && item.line.selected);
     const physical = selected.some(item => item.option.fulfillment === 'physical');
@@ -159,8 +162,9 @@ if (page) {
 
   function updateEditTotal() {
     const option = currentEditOption();
+    const count = syncQuantityStepper(editQuantity);
     editForm.querySelector('output').value = option?.cents != null
-      ? money(option.cents * quantityWithinLimits(editQuantity.value)) : '价格待公布';
+      ? money(option.cents * count) : '价格待公布';
     editStatus.textContent = '';
   }
 
@@ -184,6 +188,7 @@ if (page) {
   }
 
   editForm.addEventListener('input', updateEditTotal);
+  editQuantity.parentElement.addEventListener('click', handleQuantityStep);
   editForm.addEventListener('submit', event => {
     event.preventDefault();
     const option = currentEditOption();
@@ -243,8 +248,18 @@ if (page) {
     }
   }
 
+  list.addEventListener('input', event => {
+    if (event.target.matches('[data-control="quantity"]')) syncQuantityStepper(event.target);
+  });
   list.addEventListener('change', event => handle(event, 'input[data-control]'));
-  list.addEventListener('click', event => handle(event, 'button[data-control]'));
+  list.addEventListener('pointerdown', event => {
+    const stepper = event.target.closest('[data-quantity-step]')?.parentElement;
+    // Keep a typed value from replacing the cart row before the click runs.
+    if (stepper?.querySelector('input') === document.activeElement) event.preventDefault();
+  });
+  list.addEventListener('click', event => {
+    if (!handleQuantityStep(event, 'change')) handle(event, 'button[data-control]');
+  });
   observeCart(render);
   page.removeAttribute('aria-busy');
 }

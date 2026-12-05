@@ -75,7 +75,14 @@
 <div class="cart-item-detail"><h2><a class="cart-item-title"></a></h2><p class="cart-variant"></p><p class="shop-stock" hidden></p></div>
 <div class="cart-item-controls">
 <strong class="cart-line-total"></strong>
-<label class="shop-quantity">数量 <input type="number" min="1" max="99" step="1" inputmode="numeric" data-control="quantity"></label>
+<div class="shop-quantity">
+<span>数量</span>
+<div class="quantity-stepper">
+<button type="button" data-quantity-step="-1" data-control="quantity-down" aria-label="减少数量" disabled>−</button>
+<input data-control="quantity" aria-label="数量" type="number" min="1" max="99" step="1" inputmode="numeric">
+<button type="button" data-quantity-step="1" data-control="quantity-up" aria-label="增加数量">+</button>
+</div>
+</div>
 <div class="cart-item-actions"><button type="button" data-control="edit" aria-haspopup="dialog" aria-controls="cart-edit">编辑选项</button><button type="button" data-control="remove">移除</button></div>
 </div>
 </li>
@@ -85,7 +92,14 @@
 <form class="cart-edit-form" method="dialog">
 <p class="shop-hint" data-edit-product></p>
 <label>规格<select name="variant" required autofocus></select></label>
-<label class="shop-quantity">数量 <input name="quantity" type="number" min="1" max="99" step="1" inputmode="numeric" required></label>
+<div class="shop-quantity">
+<label for="cart-edit-quantity">数量</label>
+<div class="quantity-stepper">
+<button type="button" data-quantity-step="-1" aria-label="减少数量" disabled>−</button>
+<input id="cart-edit-quantity" name="quantity" type="number" min="1" max="99" step="1" inputmode="numeric" required>
+<button type="button" data-quantity-step="1" aria-label="增加数量">+</button>
+</div>
+</div>
 <div class="purchase-total"><span>商品小计</span><output aria-live="polite"></output></div>
 <button class="shop-primary" type="submit">保存更改</button>
 <p class="shop-status" role="status"></p>
@@ -315,7 +329,7 @@
 </div>
 </div>
 <div class="footer-bottom">
-<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.4.0">v1.4.0</span> <span class="footer-beta">Beta</span></span></p>
+<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.4.1">v1.4.1</span> <span class="footer-beta">Beta</span></span></p>
 <details class="footer-language">
 <summary aria-label="选择语言，当前：简体中文 中国">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>

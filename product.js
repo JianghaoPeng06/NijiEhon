@@ -1,4 +1,4 @@
-import { canKeepCartOption, matchesCartOption, money, quantityWithinLimits, stockLabels, updateCart } from './shop.js';
+import { canKeepCartOption, handleQuantityStep, matchesCartOption, money, stockLabels, syncQuantityStepper, updateCart } from './shop.js';
 import { recordCommerceEvent } from './commerce.js';
 import { validateFields } from './form-feedback.js';
 
@@ -6,7 +6,6 @@ const form = document.querySelector('[data-purchase]');
 const quantity = form.elements.quantity;
 const total = form.querySelector('output');
 const button = form.querySelector('button[type="submit"]');
-const [decrease, increase] = form.querySelectorAll('[data-quantity-step]');
 const status = form.querySelector('[role="status"]');
 const slug = form.dataset.purchase;
 const title = document.querySelector('.product-information h1').textContent;
@@ -65,11 +64,9 @@ function renderSelection(changedGroup = groups.length) {
   setNote('[data-channel-note]', option?.deliveryNote);
   const price = !option ? '—' : option.cents === null ? '价格待公布' : money(option.cents);
   if (unitPrice) unitPrice.textContent = price;
-  const count = quantityWithinLimits(quantity.value);
-  total.value = option?.cents != null ? money(option.cents * count) : price;
   quantity.disabled = !option;
-  decrease.disabled = !option || count <= Number(quantity.min);
-  increase.disabled = !option || count >= Number(quantity.max);
+  const count = syncQuantityStepper(quantity);
+  total.value = option?.cents != null ? money(option.cents * count) : price;
   let restriction = '';
   if (form.hasAttribute('data-draft-preview')) restriction = '这是后台预览。';
   else if (form.hasAttribute('data-view-only')) restriction = '草稿商品可查看规格与价格。';
@@ -88,12 +85,7 @@ form.addEventListener('change', event => {
   renderSelection(group ? Number(group.dataset.dimension) : groups.length);
 });
 quantity.addEventListener('input', () => renderSelection());
-for (const step of [decrease, increase]) {
-  step.addEventListener('click', () => {
-    quantity.value = quantityWithinLimits(quantityWithinLimits(quantity.value) + Number(step.dataset.quantityStep));
-    quantity.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-}
+quantity.parentElement.addEventListener('click', handleQuantityStep);
 form.addEventListener('submit', event => {
   event.preventDefault();
   const option = renderSelection();

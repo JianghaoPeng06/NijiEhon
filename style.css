@@ -1031,11 +1031,10 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .purchase-option-price > :empty { display: none }
 .shop-stock { color: var(--warning-ink); font-size: .875rem; font-weight: 550 }
 .shop-quantity { display: flex; align-items: center; gap: .55rem; font-size: .9375rem; white-space: nowrap }
-.shop-quantity input { width: 5.25rem; min-height: var(--control-size); padding-inline: .625rem; text-align: center }
 .quantity-stepper { display: inline-grid; grid-template-columns: var(--control-size) minmax(2.75rem, 3.5rem) var(--control-size); align-items: center; border: 1px solid var(--control-line); border-radius: var(--control-radius); background: var(--field) }
 .quantity-stepper:has([aria-invalid="true"]) { border-color: var(--error-ink) }
 .quantity-stepper button { padding: 0; border: 0; min-width: 0; --rest-surface: transparent; font-size: 1.2rem }
-.quantity-stepper input { width: 100%; padding-inline: .25rem; border: 0; background: transparent; appearance: textfield; font-variant-numeric: tabular-nums }
+.quantity-stepper input { width: 100%; min-height: var(--control-size); padding-inline: .25rem; border: 0; background: transparent; appearance: textfield; text-align: center; font-variant-numeric: tabular-nums }
 .quantity-stepper input::-webkit-inner-spin-button, .quantity-stepper input::-webkit-outer-spin-button { appearance: none; margin: 0 }
 .purchase-total { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding-top: .75rem; border-top: 1px solid var(--line); font-weight: 650 }
 .purchase-total output, .cart-line-total, .checkout-summary dd { font-variant-numeric: tabular-nums }
