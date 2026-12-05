@@ -429,7 +429,7 @@
             "physical"
           ],
           "price": "77",
-          "stock": "planned",
+          "stock": "available",
           "note": "快递寄送，收卡后按指引开通。",
           "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
         },
@@ -442,7 +442,7 @@
             "digital"
           ],
           "price": "74",
-          "stock": "planned",
+          "stock": "available",
           "note": "安装资料发往订单邮箱。",
           "deliveryNote": "核款后请按随单指引安装。"
         }
@@ -488,7 +488,7 @@
             "physical"
           ],
           "price": "64",
-          "stock": "planned",
+          "stock": "available",
           "note": "快递寄送，收卡后按指引开通。",
           "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
         },
@@ -501,7 +501,7 @@
             "digital"
           ],
           "price": "64",
-          "stock": "planned",
+          "stock": "available",
           "note": "安装资料发往订单邮箱。",
           "deliveryNote": "核款后请按随单指引安装。"
         }

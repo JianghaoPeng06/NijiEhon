@@ -231,7 +231,7 @@ export const catalog = [
         "cents": 7700,
         "fulfillment": "physical",
         "channelLabel": "货物运输",
-        "stock": "planned",
+        "stock": "available",
         "note": "快递寄送，收卡后按指引开通。",
         "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
       },
@@ -244,7 +244,7 @@ export const catalog = [
         "cents": 7400,
         "fulfillment": "digital",
         "channelLabel": "线上交付",
-        "stock": "planned",
+        "stock": "available",
         "note": "安装资料发往订单邮箱。",
         "deliveryNote": "核款后请按随单指引安装。"
       }
@@ -267,7 +267,7 @@ export const catalog = [
         "cents": 6400,
         "fulfillment": "physical",
         "channelLabel": "货物运输",
-        "stock": "planned",
+        "stock": "available",
         "note": "快递寄送，收卡后按指引开通。",
         "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
       },
@@ -280,7 +280,7 @@ export const catalog = [
         "cents": 6400,
         "fulfillment": "digital",
         "channelLabel": "线上交付",
-        "stock": "planned",
+        "stock": "available",
         "note": "安装资料发往订单邮箱。",
         "deliveryNote": "核款后请按随单指引安装。"
       }
