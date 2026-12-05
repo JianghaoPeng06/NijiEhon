@@ -24,6 +24,34 @@ test('sparse paths, skipped dimensions and channel-specific cart identities surv
   ]);
 });
 
+test('product structured data uses the priced in-stock options from the purchase form', () => {
+  const image = 'assets/placeholders/ultra-mobile.jpg';
+  const source = { ...product, title: '测试商品 </script>', image, dimensions, variants };
+  const renderProduct = changes => {
+    const item = normalizeRecord('products', { ...source, ...changes });
+    return render({ ...data, products: [item], articles: [], retired: [] }, read).get('product-branch-test.html');
+  };
+  const markup = /<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/;
+  const schema = JSON.parse(renderProduct().match(markup)[1]);
+  assert.equal(schema['@type'], 'Product');
+  assert.equal(schema.name, source.title);
+  assert.deepEqual(schema.image, [`https://nijiehon.com/${image}`]);
+  assert.deepEqual(schema.offers.map(offer => [new URL(offer.url).searchParams.get('option'), offer.price]), [
+    ['hard:physical', 19.99], ['digital:digital', 4.5], ['digital:physical', 4.5]
+  ]);
+  for (const offer of schema.offers) {
+    assert.equal(offer['@type'], 'Offer');
+    assert.equal(offer.priceCurrency, 'USD');
+    assert.equal(offer.availability, 'https://schema.org/InStock');
+    assert.equal(new URL(offer.url).pathname, '/product-branch-test');
+  }
+  for (const changes of [
+    { status: 'draft' }, { sample: true }, { priceMode: 'hidden' },
+    { variants: variants.map(row => ({ ...row, stock: 'restock' })) },
+    { variants: variants.map(row => ({ ...row, price: '0' })) }
+  ]) assert.doesNotMatch(renderProduct(changes), markup);
+});
+
 test('reject duplicate paths, unknown selections, missing prices and empty channel lists', () => {
   for (const edit of [{ selections: [0, 0] }, { selections: [0, 2] }, { price: '' }, { channels: [] }]) {
     assert.throws(() => normalizeRecord('products', { ...product, dimensions, variants: [variants[0], { ...variants[1], ...edit }] }));

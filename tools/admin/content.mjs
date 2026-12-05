@@ -293,6 +293,31 @@ function purchaseOptions(item) {
   });
 }
 
+function productStructuredData(item, file, description) {
+  if (item.sample || !item.image) return '';
+  const url = canonicalUrl(file);
+  const options = purchaseOptions(item);
+  const offers = options.filter(option => option.stock === 'available' && option.cents > 0).map(option => ({
+    '@type': 'Offer',
+    name: `${option.name} · ${option.channelLabel}`,
+    url: options.length === 1 ? url : `${url}?${new URLSearchParams({ option: option.id })}`,
+    priceCurrency: currency,
+    price: option.cents / 100,
+    availability: 'https://schema.org/InStock'
+  }));
+  if (!offers.length) return '';
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: item.title,
+    description: description.replace(/\s+/g, ' ').trim(),
+    image: [item.image, ...(item.gallery || []).map(photo => photo.image)].map(image => new URL(image, siteOrigin).href),
+    url,
+    offers: offers.length === 1 ? offers[0] : offers
+  };
+  return `\n<script type="application/ld+json">\n${JSON.stringify(data, null, 2).replaceAll('<', '\\u003c')}\n</script>`;
+}
+
 export function webCatalog(products, images) {
   return products.map(item => ({
     slug: item.slug, href: pageHref(pageRoute('products', item)),
@@ -629,9 +654,11 @@ function checkoutStep(id, title, markup) {
 }
 
 function cartPage(shell, products, fees, images) {
-  return pageShell(shell, '购物车', `<div class="cart-page" data-cart>
+  return pageShell(shell, '购物车', `<div class="cart-page" data-cart aria-busy="true">
 <div data-cart-bag>
 <h1 id="cart-title" tabindex="-1">购物车</h1>
+<p class="cart-loading">正在读取购物车…</p>
+<noscript><p>请开启 JavaScript 查看购物车。</p></noscript>
 <section class="cart-empty" aria-labelledby="cart-empty-title" hidden>
 <h2 id="cart-empty-title">你的购物车是空的</h2>
 <a class="pill shop-primary" href="products.html">浏览产品</a>
@@ -819,7 +846,8 @@ export function detail(shell, collection, item, products, articles, images) {
   const firstParagraph = article ? item.blocks.find(block => block.type === 'text')?.text : item.body;
   const excerpt = Array.from((firstParagraph || '').replace(/\s+/g, ' ').trim());
   const summary = item.summary || (excerpt.length > 160 ? excerpt.slice(0, 159).join('') + '…' : excerpt.join('')) || item.title;
-  return searchHead(html, file, indexable ? summary : '', shareMetadata(item, file, summary, article));
+  const productData = indexable && !article ? productStructuredData(item, file, summary) : '';
+  return searchHead(html, file, indexable ? summary : '', shareMetadata(item, file, summary, article) + productData);
 }
 
 function redirectPage(file) {

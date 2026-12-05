@@ -246,4 +246,5 @@ if (page) {
   list.addEventListener('change', event => handle(event, 'input[data-control]'));
   list.addEventListener('click', event => handle(event, 'button[data-control]'));
   observeCart(render);
+  page.removeAttribute('aria-busy');
 }

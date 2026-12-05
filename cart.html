@@ -58,9 +58,11 @@
 <button class="nav-toggle" type="button" aria-label="打开导航" aria-controls="site-navigation" aria-expanded="false"><span aria-hidden="true"></span></button>
 </header>
 <main id="main-content" tabindex="-1">
-<div class="cart-page" data-cart>
+<div class="cart-page" data-cart aria-busy="true">
 <div data-cart-bag>
 <h1 id="cart-title" tabindex="-1">购物车</h1>
+<p class="cart-loading">正在读取购物车…</p>
+<noscript><p>请开启 JavaScript 查看购物车。</p></noscript>
 <section class="cart-empty" aria-labelledby="cart-empty-title" hidden>
 <h2 id="cart-empty-title">你的购物车是空的</h2>
 <a class="pill shop-primary" href="products">浏览产品</a>
@@ -313,7 +315,7 @@
 </div>
 </div>
 <div class="footer-bottom">
-<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.3.0">v1.3.0</span> <span class="footer-beta">Beta</span></span></p>
+<p class="footer-copyright">NIJIEHON <span class="copyright-mark">©</span> 2026 <span class="footer-version"><span aria-label="网站版本 v1.4.0">v1.4.0</span> <span class="footer-beta">Beta</span></span></p>
 <details class="footer-language">
 <summary aria-label="选择语言，当前：简体中文 中国">
 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>

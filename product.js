@@ -125,4 +125,12 @@ form.addEventListener('submit', event => {
   }
 });
 window.addEventListener('pageshow', () => renderSelection());
+const requestedId = new URLSearchParams(location.search).get('option');
+const requested = options.find(option => option.id === requestedId && option.stock === 'available' && option.cents > 0);
+if (requested) {
+  for (const [index, group] of groups.entries()) {
+    group.querySelector(`input[value="${requested.selections[index]}"]`).checked = true;
+  }
+  form.elements.fulfillment.value = requested.fulfillment;
+}
 renderSelection();

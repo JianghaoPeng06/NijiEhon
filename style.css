@@ -1040,6 +1040,12 @@ fieldset.purchase-options { display: grid; gap: .625rem; margin: 0; padding: 0; 
 .shop-recommendations { padding-top: 1.5rem; border-top: 1px solid var(--line) }
 
 .cart-page { max-width: 64rem; margin-inline: auto }
+.cart-loading { display: none; color: var(--muted) }
+@media (scripting: enabled) {
+  .cart-page[aria-busy="true"] { min-block-size: 100svh }
+  .cart-page[aria-busy="true"] .cart-loading { display: block }
+  .cart-page[aria-busy="true"] + .shop-recommendations { visibility: hidden }
+}
 .cart-items { display: grid; gap: var(--space-small); margin-block: var(--space-medium) var(--space-large); padding: 0; list-style: none }
 .cart-item {
   display: grid;
