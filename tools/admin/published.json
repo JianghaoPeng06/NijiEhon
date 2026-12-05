@@ -19,6 +19,7 @@
       "keywords": "Ultra Mobile PayGo +1 SIM eSIM 美国 紫卡 电话卡 包激活 Wi-Fi Calling",
       "status": "published",
       "englishTitle": "Ultra Mobile PayGo SIM (+1)",
+      "highlights": "月租｜USD 3 / 月\n通话｜100 分钟 / 月\n短信｜100 条 / 月\n美国境内流量｜100 MB / 月\nWi-Fi Calling｜支持，需兼容设备\n国际漫游｜通话及短信另计",
       "weight": 3,
       "region": "美国",
       "category": "通信",
@@ -53,8 +54,8 @@
           ],
           "price": "50",
           "stock": "restock",
-          "note": "",
-          "deliveryNote": "",
+          "note": "实体卡快递寄送。",
+          "deliveryNote": "签收后保留卡套，凭订单号通过 Telegram 联系 Jasper 安排开通。",
           "legacyName": "包激活实体卡",
           "legacyChannel": "physical"
         },
@@ -69,13 +70,13 @@
           ],
           "price": "63",
           "stock": "restock",
-          "note": "",
-          "deliveryNote": "",
+          "note": "安装资料通过邮箱交付。",
+          "deliveryNote": "安装资料发往订单邮箱，收到后按随单指引操作。",
           "legacyName": "包激活 eSIM",
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 首月包含什么\n\n实体 SIM 和 eSIM 均含激活协助和首月 USD 3 基础套餐。号码由运营商随机分配；后续月租、超额和境外使用费用另计，请核对运营商账户与 PayGo 钱包余额。\n\n## 如何交付和开通\n\n实体卡签收后，保留卡套并凭订单号[通过 Telegram 联系 Jasper](https://t.me/NijiEhon) 协助开通。eSIM 通过订单邮箱交付，收到安装资料后请按指引操作。购买前请核对是否无锁、手机销售地区、完整型号及对所选卡型的支持。\n\n## 境外使用与保号\n\nWi-Fi Calling 取决于设备、运营商及所在网络。境外蜂窝漫游和套餐内使用的计费条件可能不同。出行前核对目的地覆盖、费用和续费日期，再测试普通短信及通话。",
+      "body": "## 购卡与交付\n\n实体 SIM 和 eSIM 的购卡价均含激活协助及首月 USD 3 基础套餐。美国 +1 号码由运营商随机分配，后续月租通过运营商账户续费。\n\n## Wi-Fi Calling 与国际漫游\n\n- Wi-Fi Calling 需要设备、线路和 Wi-Fi 网络支持。启用后先确认手机显示 Wi-Fi 通话已连接，再测试普通通话和短信。拨打不同目的地的费用请按运营商规则查询。\n- 蜂窝漫游使用当地合作网络。境外语音、短信和彩信的漫游费用从 PayGo 钱包余额扣除。PayGo 不提供境外蜂窝数据漫游。出行前请核对目的地覆盖、接听与拨打资费、短信资费、钱包余额和续费日期。\n\n[查看 PayGo 套餐与漫游资费入口](https://www.ultramobile.com/paygo/) · [查看 Ultra Mobile Wi-Fi Calling 说明](https://www.ultramobile.com/wifi-calling-text/)\n\n## 购买前风险告知与售后说明\n\n购买前请核对手机完整型号、销售地区、运营商锁及卡型兼容性。境外通话和短信取决于目的地网络与线路状态，能收到普通短信也不代表第三方平台会接受该号码或发送验证码。收到卡片或安装资料后，请按指引开通，遇到异常先停止重复激活或删除 eSIM。\n\n如有错发、运输损坏、安装资料不可用或未完成约定的交付，请保留订单号、发生时间和已遮盖个人信息的截图，[通过 Telegram 联系订单支持](https://t.me/NijiEhon)。按约交付后，运营商或第三方平台的规则变动通常不构成退款或换卡事由。交付、商品质量及退款处理以[退货、退款与售后条款](https://nijiehon.com/terms#refunds)为准。",
       "delivery": "货物运输",
       "notice": "请在下单前确认设备及用途。第三方平台有独立的号码验证规则，平台可能拒绝注册或无法发送验证码。",
       "sample": false
@@ -89,6 +90,7 @@
       "keywords": "giffgaff +44 SIM eSIM 英国 电话卡 手机卡 未激活 包激活 保号",
       "status": "published",
       "englishTitle": "giffgaff UK SIM (+44)",
+      "highlights": "计费方式｜按量或自选月包\n英国通话（按量）｜25p / 分钟\n英国短信（按量）｜10p / 条\n英国流量（按量）｜10p / MB\nWi-Fi Calling｜仅英国境内\n国际漫游｜按目的地和套餐",
       "weight": 4,
       "region": "英国",
       "category": "通信",
@@ -124,8 +126,8 @@
           ],
           "price": "15",
           "stock": "available",
-          "note": "",
-          "deliveryNote": "",
+          "note": "自行开通，首次充值或套餐另付。",
+          "deliveryNote": "收到实体卡后，使用卡套上的激活码在 giffgaff 官网开通。",
           "legacyName": "未激活实体卡",
           "legacyChannel": "physical"
         },
@@ -140,8 +142,8 @@
           ],
           "price": "40",
           "stock": "available",
-          "note": "",
-          "deliveryNote": "",
+          "note": "含 GBP 10 账户余额。",
+          "deliveryNote": "收卡后凭订单号通过 Telegram 联系 Jasper，按交付指引开通。",
           "legacyName": "包激活实体卡",
           "legacyChannel": "physical"
         },
@@ -156,13 +158,13 @@
           ],
           "price": "40",
           "stock": "available",
-          "note": "",
-          "deliveryNote": "",
+          "note": "在 giffgaff App 安装，余额或套餐请先咨询。",
+          "deliveryNote": "核款后请查看订单邮箱并按随单指引操作。",
           "legacyName": "包激活 eSIM",
           "legacyChannel": "digital"
         }
       ],
-      "body": "## 三种规格怎么选\n\n- 未激活实体 SIM：收到后使用卡套上的激活码，在 giffgaff 官网自行开通。首次充值或套餐费用由你向运营商支付。\n- 包激活实体 SIM：收卡后凭订单[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)，按交付指引完成开通。激活后含 GBP 10 账户余额，余额可依运营商规则使用。\n- 包激活 eSIM：核款后查看订单邮箱，按交付指引在 giffgaff App 中安装和激活。具体余额或套餐请在购买前[通过 Telegram 向本站确认](https://t.me/NijiEhon)。\n\n## 在英国以外使用\n\n核对手机完整型号、销售地区、运营商锁、漫游覆盖与费用。收到普通短信并不代表某个平台接受该号码。长期备用时，请在运营商规定的期限内完成符合条件的保活动作，并记录上次有效使用日期。\n\n## 设置参考\n\n- [giffgaff 实体卡官方激活入口](https://www.giffgaff.com/activate)\n- [giffgaff 官方 eSIM 设置指南](https://help.giffgaff.com/en/articles/261570-switching-to-an-esim-with-giffgaff)\n- [giffgaff 号码失效与保号说明](https://help.giffgaff.com/en/articles/242797-understanding-why-your-number-has-been-deactivated)",
+      "body": "## Wi-Fi Calling 与国际漫游\n\n- giffgaff 官方说明，Wi-Fi Calling 仅在英国支持，需要兼容设备和有效套餐或账户余额。在英国以外，请按目的地核对蜂窝漫游覆盖和资费。\n- 欧盟及部分目的地的套餐漫游有适用资格和额度限制。其他地区的通话、短信和数据费用请按目的地单独查价，并确认账户余额或已购买的附加服务。长期备用时，请记录上次有效使用时间，按运营商规则保持号码有效。\n\n[查看英国按量资费](https://www.giffgaff.com/pricing) · [查看 giffgaff Wi-Fi Calling 说明](https://help.giffgaff.com/en/articles/258841-understanding-wifi-calling-and-volte) · [查询目的地漫游资费](https://www.giffgaff.com/roaming/)\n\n## 购买前风险告知与售后说明\n\n请核对手机完整型号、销售地区、运营商锁及所选卡型。包激活规格按交付指引操作。即使能接收普通短信，第三方平台仍可能拒绝英国预付费号码或要求其他验证。激活或安装异常时，请保留卡套或安装资料，避免重复激活、删除或转移 eSIM。\n\n如有错发、运输损坏、安装资料不可用或未完成约定的交付，请保留订单号、发生时间和已遮盖个人信息的截图，[通过 Telegram 联系订单支持](https://t.me/NijiEhon)。按约交付后，运营商或第三方平台的规则变动通常不构成退款或换卡事由。交付、商品质量及退款处理以[退货、退款与售后条款](https://nijiehon.com/terms#refunds)为准。\n\n## 设置参考\n\n- [giffgaff 实体卡官方激活入口](https://www.giffgaff.com/activate)\n- [giffgaff 官方 eSIM 设置指南](https://help.giffgaff.com/en/articles/261570-switching-to-an-esim-with-giffgaff)\n- [giffgaff 号码失效与保号说明](https://help.giffgaff.com/en/articles/242797-understanding-why-your-number-has-been-deactivated)",
       "delivery": "",
       "notice": "请勿重复激活、删除 eSIM 或公开分享安装资料。资费、漫游及保号以运营商规则为准。",
       "sample": false
@@ -190,6 +192,7 @@
           "alt": ""
         }
       ],
+      "highlights": "自主注册指引\n账号安全设置\n可选流程答疑",
       "weight": 3,
       "region": "多地区",
       "category": "账户",
@@ -217,7 +220,7 @@
           ],
           "price": "3",
           "stock": "available",
-          "note": "",
+          "note": "按 Apple 官方步骤自主注册与设置。",
           "deliveryNote": "",
           "legacyName": "注册教学",
           "legacyChannel": "digital"
@@ -232,7 +235,7 @@
           ],
           "price": "13",
           "stock": "available",
-          "note": "",
+          "note": "一次注册、验证与安全设置答疑。",
           "deliveryNote": "",
           "legacyName": "注册协助",
           "legacyChannel": "digital"
@@ -252,6 +255,7 @@
       "keywords": "谷歌 Google 账户 注册教学 注册协助 恢复邮箱",
       "status": "published",
       "englishTitle": "Google Account Setup Guide",
+      "highlights": "自主注册指引\n验证与恢复设置\n可选流程答疑",
       "weight": 3,
       "region": "多地区",
       "category": "账户",
@@ -279,7 +283,7 @@
           ],
           "price": "3",
           "stock": "available",
-          "note": "",
+          "note": "按 Google 官方步骤自主注册与设置。",
           "deliveryNote": "",
           "legacyName": "注册教学",
           "legacyChannel": "digital"
@@ -294,7 +298,7 @@
           ],
           "price": "11",
           "stock": "available",
-          "note": "",
+          "note": "一次验证、恢复方式和注册流程答疑。",
           "deliveryNote": "",
           "legacyName": "注册协助",
           "legacyChannel": "digital"
@@ -313,6 +317,7 @@
       "imageAlt": "室内玻璃旋梯",
       "keywords": "ChatGPT Claude Gemini Grok Muse AI 入门 自主注册 环境自检 订阅 留学生",
       "status": "published",
+      "highlights": "ChatGPT 等工具入门\n自助配置图文指引\n订阅费用另计",
       "weight": 4,
       "region": "多地区",
       "category": "数字服务",
@@ -373,7 +378,7 @@
           "deliveryNote": ""
         }
       ],
-      "body": "## 开始前准备\n\n确认你所在地区和设备符合所选平台的要求，准备本人可访问的邮箱，再按官方流程完成注册和验证。\n\n## 订阅与资料安全\n\n订阅、续费和付款由你在官方平台自主办理。请自行保管密码、验证码和付款资料。",
+      "body": "## 开始前准备\n\n图文指引涵盖 ChatGPT、Claude、Gemini、Grok 和 Muse。确认你所在地区和设备符合所选平台的要求，准备本人可访问的邮箱，再按官方流程完成注册和验证。\n\n## 订阅与资料安全\n\n订阅、续费和付款由你在官方平台自主办理。请自行保管密码、验证码和付款资料。",
       "delivery": "",
       "notice": "服务范围为图文指引和配置答疑。平台订阅、用量费用与通信套餐费用以官方报价为准。本站购物车仅作流程演示。",
       "sample": false
@@ -387,6 +392,7 @@
       "keywords": "RedPocket Red Pocket +1 美国 红包卡 实体 SIM eSIM 年付",
       "status": "published",
       "englishTitle": "RedPocket USA SIM (+1)",
+      "highlights": "续费周期｜按年\n通话、短信和流量｜开售时确认\nWi-Fi Calling｜需兼容设备及账户开通\n国际漫游｜视线路和目的地",
       "weight": 4,
       "region": "美国",
       "category": "通信",
@@ -414,7 +420,7 @@
           ],
           "price": "77",
           "stock": "planned",
-          "note": "含激活协助",
+          "note": "快递寄送，收卡后按指引开通。",
           "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
         },
         {
@@ -427,11 +433,11 @@
           ],
           "price": "74",
           "stock": "planned",
-          "note": "含激活协助",
-          "deliveryNote": "安装资料发送至订单邮箱。"
+          "note": "安装资料发往订单邮箱。",
+          "deliveryNote": "核款后请按随单指引安装。"
         }
       ],
-      "body": "## 购卡包含什么\n\n两种规格均包含激活协助及首年 USD 30 套餐费用。首年后的续费另计。套餐额度、起算日与到期日请在交接时核对，RedPocket 与 Ultra Mobile 分别管理。\n\n## 选卡与激活\n\n实体 SIM 通过快递寄送，签收后凭订单号[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)。eSIM 使用订单邮箱交付安装资料。先确认手机已解除运营商锁，并支持相应卡型和网络。收到安装资料后，请按指引办理。\n\n## 漫游和验证码\n\nRedPocket 的漫游资格和额度取决于所用网络、账户套餐与目的地。请按你的实际账号和预计使用地区核对。第三方验证码可能因平台规则、预付费号码限制、网络或设备原因无法接收。\n\n- [RedPocket 官方漫游帮助](https://help.redpocket.com/international-roaming)",
+      "body": "## 购卡与交付\n\n实体 SIM 和 eSIM 均按包含激活协助及首年 USD 30 套餐费用的规格筹备。首年后的续费另计，具体套餐和额度在开放购买时确认。\n\n## Wi-Fi Calling 与国际漫游\n\n- Wi-Fi Calling 需要设备兼容，账户也要开通该功能。通话和普通短信支持情况及计费请按实际线路核对。\n- 蜂窝漫游按网络、套餐和目的地区分。RedPocket 官方说明，符合条件的线路需在美国境内先从账户选择目的地并开通漫游。若已离开美国，请在购买开放后先确认交付线路是否已具备所需条件，再决定是否购买。\n- 使用前应分别核对接收短信、拨打与接听电话、数据用量及超额费用。年费覆盖的套餐期限与境外各项额度需分开确认。\n\n[查看 RedPocket Wi-Fi Calling 说明](https://help.redpocket.com/what-is-wifi-calling-and-can-i-use-it-with-my-red-pocket-service) · [查看 RedPocket 官方漫游要求](https://help.redpocket.com/international-roaming)\n\n## 购买前风险告知与售后说明\n\n请先确认手机已解除运营商锁，并支持所选卡型和网络。境外覆盖、套餐资格和平台验证规则可能变化，收到普通短信也不代表特定平台的验证码可用。开放购买后，收到卡片或安装资料请按交付指引操作，遇到异常先暂停重复激活或转移 eSIM。\n\n如有错发、运输损坏、安装资料不可用或未完成约定的交付，请保留订单号、发生时间和已遮盖个人信息的截图，[通过 Telegram 联系订单支持](https://t.me/NijiEhon)。按约交付后，运营商或第三方平台的规则变动通常不构成退款或换卡事由。交付、商品质量及退款处理以[退货、退款与售后条款](https://nijiehon.com/terms#refunds)为准。",
       "delivery": "",
       "notice": "当前为商品预览，图片为选型示意。实际套餐、购买资格及交付条件以开放购买时的确认内容为准。",
       "sample": false
@@ -445,6 +451,7 @@
       "keywords": "T-Mobile TMobile +1 美国 预付费 实体 SIM eSIM Wi-Fi Calling",
       "status": "published",
       "englishTitle": "T-Mobile USA SIM (+1)",
+      "highlights": "月租｜USD 15 / 月\n美国境内通话｜不限量\n美国境内短信｜不限量\n美国境内流量｜5 GB / 月\nWi-Fi Calling｜支持，需兼容设备\n国际漫游｜无境外数据漫游",
       "weight": 4,
       "region": "美国",
       "category": "通信",
@@ -472,7 +479,7 @@
           ],
           "price": "64",
           "stock": "planned",
-          "note": "含激活协助",
+          "note": "快递寄送，收卡后按指引开通。",
           "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
         },
         {
@@ -485,11 +492,11 @@
           ],
           "price": "64",
           "stock": "planned",
-          "note": "含激活协助",
-          "deliveryNote": "安装资料发送至订单邮箱。"
+          "note": "安装资料发往订单邮箱。",
+          "deliveryNote": "核款后请按随单指引安装。"
         }
       ],
-      "body": "## 首月套餐与号码\n\n购卡包含首月 USD 15 预付套餐和激活协助。后续续费或套餐外费用另计。办理时如希望号码归属某个美国州，可提供州与相应邮编。最终分配由运营商决定。\n\n## 如何交付\n\n收到实体卡后，请凭订单号[通过 Telegram 联系 Jasper](https://t.me/NijiEhon)。eSIM 通过订单邮箱交付安装资料，购买前请确认手机无锁并支持 T-Mobile eSIM。办理时使用本人可访问的邮箱。\n\n## 在美国境外使用\n\n请单独核对所在地区的蜂窝漫游和 Wi-Fi Calling 资格。开启 Wi-Fi Calling 前，按官方提示检查设备、账户与网络条件。后续套餐调整由运营商决定，购卡价格不包含转低价套餐的承诺。\n\n- [T-Mobile 官方 Wi-Fi Calling 帮助](https://www.t-mobile.com/support/coverage/wi-fi-calling-from-t-mobile)",
+      "body": "## 购卡与交付\n\n实体 SIM 和 eSIM 均按包含激活协助及首月 USD 15 预付套餐的规格筹备。后续续费和附加服务按运营商资费另计。\n\n## Wi-Fi Calling 与国际漫游\n\n- Wi-Fi Calling 取决于设备、账户及所用网络。按官方提示完成设置并确认手机显示服务已连接，再测试通话。费用还取决于拨打的号码和适用资费。\n- Connect by T-Mobile 官方说明，该系列套餐不提供国际数据漫游。从美国向国外拨打电话的加购项目，和人在境外接入蜂窝网络是两种服务。赴境外前请按实际套餐核对目的地的通话、短信和费用。\n- 购卡规格未包含转换到其他低价套餐的承诺。境外长期使用及保号条件请在购买开放后先核实。\n\n[查看 T-Mobile Wi-Fi Calling 帮助](https://www.t-mobile.com/support/coverage/wi-fi-calling-from-t-mobile) · [查看 Connect by T-Mobile 套餐与国际使用说明](https://prepaid.t-mobile.com/connect)\n\n## 购买前风险告知与售后说明\n\n请核对手机是否无锁、是否支持 T-Mobile 网络和所选卡型，以及预计激活和使用的地区。如希望号码归属某个美国州，可提供州和相应邮编供办理时参考，最终由运营商分配。第三方平台可能不接受预付费号码，开通服务不保证收到特定平台的验证码。收到交付资料后，请按指引处理，避免重复提交激活或擅自迁移 eSIM。\n\n如有错发、运输损坏、安装资料不可用或未完成约定的交付，请保留订单号、发生时间和已遮盖个人信息的截图，[通过 Telegram 联系订单支持](https://t.me/NijiEhon)。按约交付后，运营商或第三方平台的规则变动通常不构成退款或换卡事由。交付、商品质量及退款处理以[退货、退款与售后条款](https://nijiehon.com/terms#refunds)为准。",
       "delivery": "",
       "notice": "当前为商品预览，图片为选型示意。境外通信、长期保号和第三方验证码接收可能受限。",
       "sample": false

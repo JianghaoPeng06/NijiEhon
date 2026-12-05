@@ -19,6 +19,8 @@ export const catalog = [
         "fulfillment": "physical",
         "channelLabel": "货物运输",
         "stock": "restock",
+        "note": "实体卡快递寄送。",
+        "deliveryNote": "签收后保留卡套，凭订单号通过 Telegram 联系 Jasper 安排开通。",
         "legacyName": "包激活实体卡"
       },
       {
@@ -32,6 +34,8 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "restock",
+        "note": "安装资料通过邮箱交付。",
+        "deliveryNote": "安装资料发往订单邮箱，收到后按随单指引操作。",
         "legacyName": "包激活 eSIM"
       }
     ]
@@ -55,6 +59,8 @@ export const catalog = [
         "fulfillment": "physical",
         "channelLabel": "货物运输",
         "stock": "available",
+        "note": "自行开通，首次充值或套餐另付。",
+        "deliveryNote": "收到实体卡后，使用卡套上的激活码在 giffgaff 官网开通。",
         "legacyName": "未激活实体卡"
       },
       {
@@ -68,6 +74,8 @@ export const catalog = [
         "fulfillment": "physical",
         "channelLabel": "货物运输",
         "stock": "available",
+        "note": "含 GBP 10 账户余额。",
+        "deliveryNote": "收卡后凭订单号通过 Telegram 联系 Jasper，按交付指引开通。",
         "legacyName": "包激活实体卡"
       },
       {
@@ -81,6 +89,8 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
+        "note": "在 giffgaff App 安装，余额或套餐请先咨询。",
+        "deliveryNote": "核款后请查看订单邮箱并按随单指引操作。",
         "legacyName": "包激活 eSIM"
       }
     ]
@@ -103,6 +113,7 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
+        "note": "按 Apple 官方步骤自主注册与设置。",
         "legacyName": "注册教学"
       },
       {
@@ -115,6 +126,7 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
+        "note": "一次注册、验证与安全设置答疑。",
         "legacyName": "注册协助"
       }
     ]
@@ -137,6 +149,7 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
+        "note": "按 Google 官方步骤自主注册与设置。",
         "legacyName": "注册教学"
       },
       {
@@ -149,6 +162,7 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "available",
+        "note": "一次验证、恢复方式和注册流程答疑。",
         "legacyName": "注册协助"
       }
     ]
@@ -218,7 +232,7 @@ export const catalog = [
         "fulfillment": "physical",
         "channelLabel": "货物运输",
         "stock": "planned",
-        "note": "含激活协助",
+        "note": "快递寄送，收卡后按指引开通。",
         "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
       },
       {
@@ -231,8 +245,8 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "planned",
-        "note": "含激活协助",
-        "deliveryNote": "安装资料发送至订单邮箱。"
+        "note": "安装资料发往订单邮箱。",
+        "deliveryNote": "核款后请按随单指引安装。"
       }
     ]
   },
@@ -254,7 +268,7 @@ export const catalog = [
         "fulfillment": "physical",
         "channelLabel": "货物运输",
         "stock": "planned",
-        "note": "含激活协助",
+        "note": "快递寄送，收卡后按指引开通。",
         "deliveryNote": "签收后请通过 Telegram 联系 Jasper。"
       },
       {
@@ -267,8 +281,8 @@ export const catalog = [
         "fulfillment": "digital",
         "channelLabel": "线上交付",
         "stock": "planned",
-        "note": "含激活协助",
-        "deliveryNote": "安装资料发送至订单邮箱。"
+        "note": "安装资料发往订单邮箱。",
+        "deliveryNote": "核款后请按随单指引安装。"
       }
     ]
   }

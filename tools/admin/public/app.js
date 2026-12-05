@@ -148,7 +148,8 @@ const productInfo = `
   <label>商品名称<input name="title" maxlength="100" required></label>
   ${englishTitleField('英文商品名称')}
   ${statusField}<p class="hint">草稿仅供浏览，上架可购买，下架后隐藏。</p>
-  <label>简介<textarea name="summary" rows="2" maxlength="500"></textarea></label>`;
+  <label>简介<textarea name="summary" rows="2" maxlength="500"></textarea></label>
+  <label>商品要点<textarea name="highlights" rows="3" maxlength="160" placeholder="每行一条"></textarea><span class="hint">条目显示在商品标题下方。每行填写「项目｜数值」可排成套餐表。留空时显示简介。</span></label>`;
 const keywords = '<label>搜索关键词<input name="keywords" maxlength="200" placeholder="多个关键词用空格分隔"></label>';
 const weight = `<label>推荐权重<select name="weight"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select><span class="hint">仅用于商品推荐，5 优先于 1。</span></label>`;
 const productMetadata = `

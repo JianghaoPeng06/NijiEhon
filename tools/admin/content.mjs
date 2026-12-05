@@ -120,6 +120,7 @@ export function normalizeRecord(collection, values) {
   const { dimensions, variants } = normalizeOptions(values, priced);
   const priceMode = priced ? 'priced' : 'hidden';
   const unit = field(values.unit, '计价单位', 16);
+  const highlights = field(values.highlights, '商品要点', 160).split(/\r?\n/).map(line => line.trim()).filter(Boolean).join('\n');
   const weight = choice(Number(values.weight ?? 3), [1, 2, 3, 4, 5], '推荐权重');
   const images = values.images ?? [{ image: record.image, alt: record.imageAlt }, ...(values.gallery || [])];
   if (!Array.isArray(images) || images.length > 30) throw new Error('每件商品最多可添加 30 张图片。');
@@ -128,7 +129,7 @@ export function normalizeRecord(collection, values) {
   }));
   record.image = cover?.image || '';
   record.imageAlt = cover?.alt || '';
-  return { ...record, ...(englishTitle ? { englishTitle } : {}), ...(gallery.length ? { gallery } : {}), weight, region, category, url, currency, priceMode, unit, dimensions, variants, body: field(values.body, '商品说明', 40000), delivery: field(values.delivery, '交付方式', 150), notice: field(values.notice, '购买须知', 2000), sample: values.sample === true };
+  return { ...record, ...(englishTitle ? { englishTitle } : {}), ...(gallery.length ? { gallery } : {}), ...(highlights ? { highlights } : {}), weight, region, category, url, currency, priceMode, unit, dimensions, variants, body: field(values.body, '商品说明', 40000), delivery: field(values.delivery, '交付方式', 150), notice: field(values.notice, '购买须知', 2000), sample: values.sample === true };
 }
 
 export function verifyArticleCover(item) {
@@ -410,7 +411,7 @@ function purchaseForm(item) {
   const options = purchaseOptions(item);
   const initial = options.find(option => option.stock === 'available') || options[0];
   const viewOnly = item.status === 'draft';
-  const cardNotes = item.dimensions.length === 1 && (item.publicItem?.slug ?? item.slug) === 'ai-account';
+  const cardNotes = item.dimensions.length === 1 && item.variants.some(variant => variant.note);
   const radio = (name, value, title, { checked, disabled, note, stock, hidden } = {}) => {
     const copy = note
       ? `<span class="purchase-option-copy"><span class="purchase-option-name">${escape(title)}</span><small class="purchase-option-note">${escape(note)}</small></span>`
@@ -487,6 +488,17 @@ ${multi ? `<div class="gallery-controls" hidden>
 </section>`;
 }
 
+function productIntro(item) {
+  if (!item.highlights) return item.summary ? `<p class="product-intro">${escape(item.summary)}</p>` : '';
+  const highlights = item.highlights.split('\n');
+  const rows = highlights.map(line => line.match(/^(.+?)\s*｜\s*(.+)$/));
+  if (rows.every(Boolean)) {
+    return `<dl class="product-plan" aria-label="运营商套餐">${rows.map(([, label, value]) =>
+      `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
+  }
+  return `<ul class="product-highlights" role="list" aria-label="商品要点">${highlights.map(line => `<li>${escape(line)}</li>`).join('')}</ul>`;
+}
+
 function productDetails(item, products, articles, images) {
   const photo = productGallery(item, images);
   const info = [item.region, item.category].filter(Boolean).map(escape).join(' · ');
@@ -498,13 +510,13 @@ ${photo || ''}
 <div class="product-information">
 ${info ? `<p class="product-kicker">${info}</p>` : ''}
 <h1>${escape(item.title)}</h1>
+${productIntro(item)}
 <div class="product-offer">
 <p class="product-price">${item.sample ? '<span>样例价格</span> ' : ''}${displayPrice(item)}</p>
 ${detailActions('products', item)}
 </div>
-${item.summary ? `<p class="product-intro">${escape(item.summary)}</p>` : ''}
-${item.category === '通信' && item.status === 'published' ? '<p class="shop-hint">下单前请核对设备兼容性与使用地区。<a href="usage-guides">使用指南</a> · <a href="statement#sim-risks">使用风险与售后</a></p>' : ''}
 ${purchaseForm(item)}
+${item.category === '通信' && item.status === 'published' ? '<p class="shop-hint">下单前请核对设备兼容性与使用地区。<a href="usage-guides">使用指南</a> · <a href="statement#sim-risks">使用风险与售后</a></p>' : ''}
 ${item.body ? `<section class="product-description"><h2>商品说明</h2><div class="content-body">${legacyBlocks(item.body).map(block => bodyBlock(block, item, { headingTag: 'h3' })).join('\n')}</div></section>` : ''}
 ${item.notice ? `<p class="product-notice"><strong>购买须知</strong> ${escape(item.notice).replace(/\r?\n/g, '<br>')}</p>` : ''}
 ${guides.length ? `<section class="product-description"><h2>相关使用指南</h2><ul>${guides.join('')}</ul></section>` : ''}
